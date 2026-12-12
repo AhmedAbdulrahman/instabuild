@@ -2,7 +2,7 @@
  * Terminal Config Section - Custom terminal configurations with theme synchronization
  *
  * This component provides UI for enabling custom terminal prompts that automatically
- * sync with Automaker's 40 themes. It's an opt-in feature that generates shell configs
+ * sync with Instabuild's 40 themes. It's an opt-in feature that generates shell configs
  * in .automaker/terminal/ without modifying user's existing RC files.
  */
 
@@ -641,7 +641,7 @@ export function TerminalConfigSection() {
         open={showEnableConfirm}
         onOpenChange={setShowEnableConfirm}
         title="Enable custom terminal configurations"
-        description="Automaker will generate per-project shell configuration files for your terminal."
+        description="Instabuild will generate per-project shell configuration files for your terminal."
         icon={Info}
         confirmText="Enable"
         onConfirm={() => applyEnabledUpdate(true)}

@@ -412,7 +412,7 @@ export function ProjectSelectorWithOptions({
               data-testid="remove-from-automaker"
             >
               <LogOut className="w-4 h-4 mr-2" />
-              <span>Remove from Automaker</span>
+              <span>Remove from Instabuild</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => setShowDeleteProjectDialog(true)}

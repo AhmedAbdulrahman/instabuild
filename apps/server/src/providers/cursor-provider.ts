@@ -462,7 +462,7 @@ export class CursorProvider extends CliProvider {
   }
 
   /**
-   * Convert Cursor event to AutoMaker ProviderMessage format
+   * Convert Cursor event to Instabuild ProviderMessage format
    * Made public as required by CliProvider abstract method
    */
   normalizeEvent(event: unknown): ProviderMessage | null {
@@ -861,7 +861,7 @@ export class CursorProvider extends CliProvider {
     if (options.mcpServers && Object.keys(options.mcpServers).length > 0) {
       const serverCount = Object.keys(options.mcpServers).length;
       logger.warn(
-        `MCP servers configured (${serverCount}) but not yet supported by Cursor CLI in AutoMaker. ` +
+        `MCP servers configured (${serverCount}) but not yet supported by Cursor CLI in Instabuild. ` +
           `MCP support for Cursor will be added in a future release. ` +
           `The configured MCP servers will be ignored for this execution.`
       );

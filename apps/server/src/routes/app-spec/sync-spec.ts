@@ -2,7 +2,7 @@
  * Sync spec with current codebase and feature state
  *
  * Updates the spec file based on:
- * - Completed Automaker features
+ * - Completed Instabuild features
  * - Code analysis for tech stack and implementations
  * - Roadmap phase status updates
  */
@@ -123,14 +123,14 @@ export async function syncSpec(
   logger.info(`Current spec has ${currentTechStack.length} technologies`);
   logger.info(`Current spec has ${currentRoadmapPhases.length} roadmap phases`);
 
-  // Load completed Automaker features
+  // Load completed Instabuild features
   const featureLoader = new FeatureLoader();
   const allFeatures = await featureLoader.getAll(projectPath);
   const completedFeatures = allFeatures.filter(
     (f) => f.status === 'done' || f.status === 'verified'
   );
 
-  logger.info(`Found ${completedFeatures.length} completed/verified features in Automaker`);
+  logger.info(`Found ${completedFeatures.length} completed/verified features in Instabuild`);
 
   events.emit('spec-regeneration:event', {
     type: 'spec_regeneration_progress',
@@ -138,7 +138,7 @@ export async function syncSpec(
     projectPath,
   });
 
-  // Build new implemented features list from completed Automaker features
+  // Build new implemented features list from completed Instabuild features
   const newImplementedFeatures: ImplementedFeature[] = [];
   const existingNames = new Set(currentImplementedFeatures.map((f) => f.name.toLowerCase()));
 

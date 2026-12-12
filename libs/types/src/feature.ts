@@ -1,5 +1,5 @@
 /**
- * Feature types for AutoMaker feature management
+ * Feature types for Instabuild feature management
  */
 
 import type { PlanningMode, ThinkingLevel } from './settings.js';

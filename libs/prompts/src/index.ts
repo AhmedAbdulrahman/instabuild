@@ -1,6 +1,6 @@
 /**
  * @automaker/prompts
- * AI prompt templates for AutoMaker
+ * AI prompt templates for Instabuild
  */
 
 // Enhancement prompts

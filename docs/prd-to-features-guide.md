@@ -1,13 +1,13 @@
-# PRD to Automaker Features Guide
+# PRD to Instabuild Features Guide
 
-This guide helps Claude generate properly structured Automaker features from a Product Requirements Document (PRD). Use this in new projects to create feature folders that Automaker can execute.
+This guide helps Claude generate properly structured Instabuild features from a Product Requirements Document (PRD). Use this in new projects to create feature folders that Instabuild can execute.
 
 ## Quick Start
 
 1. Place your PRD file in the project (e.g., `PRD.md` or `.automaker/context/PRD.md`)
 2. Create `.automaker/features/` directory
 3. Use this guide to generate `feature.json` files for each feature phase
-4. Run features in Automaker sequentially or in parallel based on dependencies
+4. Run features in Instabuild sequentially or in parallel based on dependencies
 
 ---
 
@@ -68,10 +68,10 @@ This guide helps Claude generate properly structured Automaker features from a P
 | `category`      | string | Yes      | Grouping category for the feature                                                 |
 | `title`         | string | Yes      | Short, descriptive title (3-8 words)                                              |
 | `description`   | string | Yes      | Detailed implementation requirements                                              |
-| `status`        | string | Yes      | Current state. **Must be `backlog` for Automaker to execute**                     |
+| `status`        | string | Yes      | Current state. **Must be `backlog` for Instabuild to execute**                    |
 | `priority`      | number | Yes      | Execution priority (1 = highest, higher numbers = lower priority)                 |
-| `imagePaths`    | array  | Yes      | Must be empty `[]` - Automaker populates this automatically                       |
-| `textFilePaths` | array  | Yes      | Must be empty `[]` - Automaker populates this automatically                       |
+| `imagePaths`    | array  | Yes      | Must be empty `[]` - Instabuild populates this automatically                      |
+| `textFilePaths` | array  | Yes      | Must be empty `[]` - Instabuild populates this automatically                      |
 
 ### Optional Fields
 
@@ -375,7 +375,7 @@ echo "Created feature: $FEATURE_ID"
 - Use `ultrathink` for simple tasks (wastes tokens)
 - Create circular dependencies
 - Put multiple unrelated changes in one feature
-- Put values in `imagePaths` or `textFilePaths` (must be empty `[]`, Automaker populates them)
+- Put values in `imagePaths` or `textFilePaths` (must be empty `[]`, Instabuild populates them)
 
 ---
 
@@ -401,7 +401,7 @@ backlog → pending → running → completed → verified
                            ↘ waiting_approval → completed
 ```
 
-**Important:** Features must start in `backlog` status to be executable by Automaker. The system moves them through the pipeline automatically.
+**Important:** Features must start in `backlog` status to be executable by Instabuild. The system moves them through the pipeline automatically.
 
 ---
 

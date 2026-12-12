@@ -786,7 +786,7 @@ export function getProviderStyle(entry: LogEntry): { badge?: string; icon?: stri
     };
   }
 
-  // Default (Claude/AutoMaker)
+  // Default (Claude/Instabuild)
   return {
     badge: 'Claude',
     icon: 'bot',

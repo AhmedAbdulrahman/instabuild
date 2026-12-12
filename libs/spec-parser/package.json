@@ -2,7 +2,7 @@
   "name": "@automaker/spec-parser",
   "version": "1.0.0",
   "type": "module",
-  "description": "XML spec parser for AutoMaker - parses and generates app_spec.txt XML",
+  "description": "XML spec parser for Instabuild - parses and generates app_spec.txt XML",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -22,7 +22,7 @@
     "spec-parser",
     "xml"
   ],
-  "author": "AutoMaker Team",
+  "author": "Instabuild Team",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=22.0.0 <23.0.0"

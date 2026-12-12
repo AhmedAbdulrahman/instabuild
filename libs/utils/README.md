@@ -1,10 +1,10 @@
 # @automaker/utils
 
-Shared utility functions for AutoMaker.
+Shared utility functions for Instabuild.
 
 ## Overview
 
-This package provides common utility functions used across AutoMaker's server and UI. It includes error handling, logging, conversation utilities, image handling, and prompt building.
+This package provides common utility functions used across Instabuild's server and UI. It includes error handling, logging, conversation utilities, image handling, and prompt building.
 
 ## Installation
 

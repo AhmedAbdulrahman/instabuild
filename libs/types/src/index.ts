@@ -1,6 +1,6 @@
 /**
  * @automaker/types
- * Shared type definitions for AutoMaker
+ * Shared type definitions for Instabuild
  */
 
 // Provider types

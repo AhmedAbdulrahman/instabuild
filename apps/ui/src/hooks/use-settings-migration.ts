@@ -14,7 +14,7 @@
  * 6. Returns a promise that resolves when hydration is complete
  *
  * IMPORTANT: localStorage values are intentionally NOT deleted after migration.
- * This allows users to switch back to older versions of Automaker if needed.
+ * This allows users to switch back to older versions of Instabuild if needed.
  *
  * Sync functions for incremental updates:
  * - syncSettingsToServer: Writes global settings to file
@@ -57,7 +57,7 @@ interface MigrationState {
 }
 
 // NOTE: We intentionally do NOT clear any localStorage keys after migration.
-// This allows users to switch back to older versions of Automaker that relied on localStorage.
+// This allows users to switch back to older versions of Instabuild that relied on localStorage.
 // The `localStorageMigrated` flag in server settings prevents re-migration on subsequent app loads.
 
 // Global promise that resolves when migration is complete
@@ -615,7 +615,7 @@ export function useSettingsMigration(): MigrationState {
             if (result.success) {
               logger.info('Synced merged settings to server with migration marker');
               // NOTE: We intentionally do NOT clear localStorage values
-              // This allows users to switch back to older versions of Automaker
+              // This allows users to switch back to older versions of Instabuild
             } else {
               logger.warn('Failed to sync merged settings to server:', result.error);
             }

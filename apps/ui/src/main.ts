@@ -210,7 +210,7 @@ async function handleAppReady(): Promise<void> {
     const isNodeError = errorMessage.includes('Node.js');
 
     dialog.showErrorBox(
-      'Automaker Failed to Start',
+      'Instabuild Failed to Start',
       `The application failed to start.\n\n${errorMessage}\n\n${
         isNodeError
           ? 'Please install Node.js from https://nodejs.org or via a package manager (Homebrew, nvm, fnm).'

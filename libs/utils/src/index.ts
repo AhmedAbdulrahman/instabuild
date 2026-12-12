@@ -1,6 +1,6 @@
 /**
  * @automaker/utils
- * Shared utility functions for AutoMaker
+ * Shared utility functions for Instabuild
  */
 
 // Error handling

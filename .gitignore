@@ -11,7 +11,7 @@ out/
 .next/
 .turbo/
 
-# Automaker
+# Instabuild
 .automaker/images/
 .automaker/
 /.automaker/*

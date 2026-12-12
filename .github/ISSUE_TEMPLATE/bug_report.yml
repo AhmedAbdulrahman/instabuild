@@ -1,5 +1,5 @@
 name: Bug Report
-description: File a bug report to help us improve Automaker
+description: File a bug report to help us improve Instabuild
 title: '[Bug]: '
 labels: ['bug']
 body:
@@ -26,7 +26,7 @@ body:
     id: run-mode
     attributes:
       label: Run Mode
-      description: How are you running Automaker?
+      description: How are you running Instabuild?
       options:
         - Electron (Desktop App)
         - Web (Browser)
@@ -39,7 +39,7 @@ body:
     id: app-version
     attributes:
       label: App Version
-      description: What version of Automaker are you using? (e.g., 0.1.0)
+      description: What version of Instabuild are you using? (e.g., 0.1.0)
       placeholder: '0.1.0'
     validations:
       required: true

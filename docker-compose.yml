@@ -1,5 +1,5 @@
-# Automaker Docker Compose
-# Runs Automaker in complete isolation from your host filesystem.
+# Instabuild Docker Compose
+# Runs Instabuild in complete isolation from your host filesystem.
 # The container cannot access any files on your laptop - only Docker-managed volumes.
 #
 # Usage:

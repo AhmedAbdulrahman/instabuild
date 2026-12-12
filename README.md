@@ -1,27 +1,27 @@
 <p align="center">
-  <img src="apps/ui/public/readme_logo.svg" alt="Automaker Logo" height="80" />
+  <img src="apps/ui/public/readme_logo.svg" alt="Instabuild Logo" height="80" />
 </p>
 
 > **[!TIP]**
 >
 > **Learn more about Agentic Coding!**
 >
-> Automaker itself was built by a group of engineers using AI and agentic coding techniques to build features faster than ever. By leveraging tools like Cursor IDE and Claude Code CLI, the team orchestrated AI agents to implement complex functionality in days instead of weeks.
+> Instabuild itself was built by a group of engineers using AI and agentic coding techniques to build features faster than ever. By leveraging tools like Cursor IDE and Claude Code CLI, the team orchestrated AI agents to implement complex functionality in days instead of weeks.
 >
 > **Learn how:** Master these same techniques and workflows in the [Agentic Jumpstart course](https://agenticjumpstart.com/?utm=automaker-gh).
 
-# Automaker
+# Instabuild
 
 **Stop typing code. Start directing AI agents.**
 
 > **[!IMPORTANT]**
 >
-> **Claude Agent SDK billing changes on June 15, 2026.** If you use Automaker's **Claude** provider, agent usage moves to a separate monthly credit pool (no longer your subscription limits) that you must claim once. Other providers (Codex, Copilot, Cursor, Gemini, OpenCode) are unaffected. → [See details](#powered-by-claude-agent-sdk)
+> **Claude Agent SDK billing changes on June 15, 2026.** If you use Instabuild's **Claude** provider, agent usage moves to a separate monthly credit pool (no longer your subscription limits) that you must claim once. Other providers (Codex, Copilot, Cursor, Gemini, OpenCode) are unaffected. → [See details](#powered-by-claude-agent-sdk)
 
 <details open>
 <summary><h2>Table of Contents</h2></summary>
 
-- [What Makes Automaker Different?](#what-makes-automaker-different)
+- [What Makes Instabuild Different?](#what-makes-instabuild-different)
   - [The Workflow](#the-workflow)
   - [Powered by Claude Agent SDK](#powered-by-claude-agent-sdk)
   - [Why This Matters](#why-this-matters)
@@ -62,31 +62,31 @@
 
 </details>
 
-Automaker is an autonomous AI development studio that transforms how you build software. Instead of manually writing every line of code, you describe features on a Kanban board and watch as AI agents powered by Claude Agent SDK automatically implement them. Built with React, Vite, Electron, and Express, Automaker provides a complete workflow for managing AI agents through a desktop application (or web browser), with features like real-time streaming, git worktree isolation, plan approval, and multi-agent task execution.
+Instabuild is an autonomous AI development studio that transforms how you build software. Instead of manually writing every line of code, you describe features on a Kanban board and watch as AI agents powered by Claude Agent SDK automatically implement them. Built with React, Vite, Electron, and Express, Instabuild provides a complete workflow for managing AI agents through a desktop application (or web browser), with features like real-time streaming, git worktree isolation, plan approval, and multi-agent task execution.
 
-![Automaker UI](https://i.imgur.com/jdwKydM.png)
+![Instabuild UI](https://i.imgur.com/jdwKydM.png)
 
-## What Makes Automaker Different?
+## What Makes Instabuild Different?
 
-Traditional development tools help you write code. Automaker helps you **orchestrate AI agents** to build entire features autonomously. Think of it as having a team of AI developers working for you—you define what needs to be built, and Automaker handles the implementation.
+Traditional development tools help you write code. Instabuild helps you **orchestrate AI agents** to build entire features autonomously. Think of it as having a team of AI developers working for you—you define what needs to be built, and Instabuild handles the implementation.
 
 ### The Workflow
 
 1. **Add Features** - Describe features you want built (with text, images, or screenshots)
-2. **Move to "In Progress"** - Automaker automatically assigns an AI agent to implement the feature
+2. **Move to "In Progress"** - Instabuild automatically assigns an AI agent to implement the feature
 3. **Watch It Build** - See real-time progress as the agent writes code, runs tests, and makes changes
 4. **Review & Verify** - Review the changes, run tests, and approve when ready
 5. **Ship Faster** - Build entire applications in days, not weeks
 
 ### Powered by Claude Agent SDK
 
-Automaker leverages the [Claude Agent SDK](https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk) to give AI agents full access to your codebase. Agents can read files, write code, execute commands, run tests, and make git commits—all while working in isolated git worktrees to keep your main branch safe. The SDK provides autonomous AI agents that can use tools, make decisions, and complete complex multi-step tasks without constant human intervention.
+Instabuild leverages the [Claude Agent SDK](https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk) to give AI agents full access to your codebase. Agents can read files, write code, execute commands, run tests, and make git commits—all while working in isolated git worktrees to keep your main branch safe. The SDK provides autonomous AI agents that can use tools, make decisions, and complete complex multi-step tasks without constant human intervention.
 
 > **[!IMPORTANT]**
 >
 > **Claude Agent SDK billing change (effective June 15, 2026)**
 >
-> This applies **only to Automaker's Claude provider**, which is built on the Claude Agent SDK. If you run agents with other providers (Codex, Copilot, Cursor, Gemini, OpenCode), they are billed through those services and are unaffected. Anthropic is moving programmatic Agent SDK usage out of your normal subscription rate limits and onto a **separate, dollar-denominated monthly credit pool**. Interactive use (Claude.ai chat, Claude Code in your terminal/IDE) keeps using your existing subscription limits, but the Agent SDK, the `claude -p` command, and apps built on it like Automaker draw from this new credit instead.
+> This applies **only to Instabuild's Claude provider**, which is built on the Claude Agent SDK. If you run agents with other providers (Codex, Copilot, Cursor, Gemini, OpenCode), they are billed through those services and are unaffected. Anthropic is moving programmatic Agent SDK usage out of your normal subscription rate limits and onto a **separate, dollar-denominated monthly credit pool**. Interactive use (Claude.ai chat, Claude Code in your terminal/IDE) keeps using your existing subscription limits, but the Agent SDK, the `claude -p` command, and apps built on it like Instabuild draw from this new credit instead.
 >
 > - **Monthly credit by plan:** Pro `$20`, Max 5x `$100`, Max 20x `$200` (Team Standard `$20`, Team Premium `$100`, Enterprise `$20–$200`). Credit is metered at standard API rates, refreshes each billing cycle, and does **not** roll over.
 > - **You must claim the credit once.** It is a one-time opt-in through your Claude account; after that it refreshes automatically each cycle. Team/Enterprise admins receive instructions by email, and each member claims their own credit.
@@ -96,7 +96,7 @@ Automaker leverages the [Claude Agent SDK](https://www.npmjs.com/package/@anthro
 
 ### Why This Matters
 
-The future of software development is **agentic coding**—where developers become architects directing AI agents rather than manual coders. Automaker puts this future in your hands today, letting you experience what it's like to build software 10x faster with AI agents handling the implementation while you focus on architecture and business logic.
+The future of software development is **agentic coding**—where developers become architects directing AI agents rather than manual coders. Instabuild puts this future in your hands today, letting you experience what it's like to build software 10x faster with AI agents handling the implementation while you focus on architecture and business logic.
 
 ## Community & Support
 
@@ -106,7 +106,7 @@ In the Discord, you can:
 
 - 💬 Discuss agentic coding patterns and best practices
 - 🧠 Share ideas for AI-driven development workflows
-- 🛠️ Get help setting up or extending Automaker
+- 🛠️ Get help setting up or extending Instabuild
 - 🚀 Show off projects built with AI agents
 - 🤝 Collaborate with other developers and contributors
 
@@ -120,26 +120,26 @@ In the Discord, you can:
 
 - **Node.js 22+** (required: >=22.0.0 <23.0.0)
 - **npm** (comes with Node.js)
-- **[Claude Code CLI](https://code.claude.com/docs/en/overview)** - Install and authenticate with your Anthropic subscription. Automaker integrates with your authenticated Claude Code CLI to access Claude models.
+- **[Claude Code CLI](https://code.claude.com/docs/en/overview)** - Install and authenticate with your Anthropic subscription. Instabuild integrates with your authenticated Claude Code CLI to access Claude models.
 
 ### Quick Start
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/AutoMaker-Org/automaker.git
-cd automaker
+git clone https://github.com/AhmedAbdulrahman/instabuild.git
+cd instabuild
 
 # 2. Install dependencies
 npm install
 
-# 3. Start Automaker
+# 3. Start Instabuild
 npm run dev
 # Choose between:
 #   1. Web Application (browser at localhost:3007)
 #   2. Desktop Application (Electron - recommended)
 ```
 
-**Authentication:** Automaker integrates with your authenticated Claude Code CLI. Make sure you have [installed and authenticated](https://code.claude.com/docs/en/quickstart) the Claude Code CLI before running Automaker. Your CLI credentials will be detected automatically.
+**Authentication:** Instabuild integrates with your authenticated Claude Code CLI. Make sure you have [installed and authenticated](https://code.claude.com/docs/en/quickstart) the Claude Code CLI before running Instabuild. Your CLI credentials will be detected automatically.
 
 **For Development:** `npm run dev` starts the development server with Vite live reload and hot module replacement for fast refresh and instant updates as you make changes.
 
@@ -147,7 +147,7 @@ npm run dev
 
 ### Development Mode
 
-Start Automaker in development mode:
+Start Instabuild in development mode:
 
 ```bash
 npm run dev
@@ -245,18 +245,18 @@ npm run build:electron:linux   # Linux (AppImage + DEB + RPM, x64)
 
 ```bash
 # Download the RPM package
-wget https://github.com/AutoMaker-Org/automaker/releases/latest/download/Automaker-<version>-x86_64.rpm
+wget https://github.com/AhmedAbdulrahman/instabuild/releases/latest/download/Instabuild-<version>-x86_64.rpm
 
 # Install with dnf (Fedora)
-sudo dnf install ./Automaker-<version>-x86_64.rpm
+sudo dnf install ./Instabuild-<version>-x86_64.rpm
 
 # Or with yum (RHEL/CentOS)
-sudo yum localinstall ./Automaker-<version>-x86_64.rpm
+sudo yum localinstall ./Instabuild-<version>-x86_64.rpm
 ```
 
 #### Docker Deployment
 
-Docker provides the most secure way to run Automaker by isolating it from your host filesystem.
+Docker provides the most secure way to run Instabuild by isolating it from your host filesystem.
 
 ```bash
 # Build and run with Docker Compose
@@ -274,7 +274,7 @@ docker-compose down
 
 ##### Authentication
 
-Automaker integrates with your authenticated Claude Code CLI. To use CLI authentication in Docker, mount your Claude CLI config directory (see [Claude CLI Authentication](#claude-cli-authentication) below).
+Instabuild integrates with your authenticated Claude Code CLI. To use CLI authentication in Docker, mount your Claude CLI config directory (see [Claude CLI Authentication](#claude-cli-authentication) below).
 
 ##### Working with Projects (Host Directory Access)
 
@@ -314,7 +314,7 @@ services:
 > id -g  # outputs your GID (e.g., 1000)
 > ```
 >
-> Create a `.env` file in the automaker directory:
+> Create a `.env` file in the instabuild directory:
 >
 > ```
 > UID=1000
@@ -470,13 +470,13 @@ npm run lint
 
 ### Authentication Setup
 
-Automaker integrates with your authenticated Claude Code CLI and uses your Anthropic subscription.
+Instabuild integrates with your authenticated Claude Code CLI and uses your Anthropic subscription.
 
 Install and authenticate the Claude Code CLI following the [official quickstart guide](https://code.claude.com/docs/en/quickstart).
 
-Once authenticated, Automaker will automatically detect and use your CLI credentials. No additional configuration needed!
+Once authenticated, Instabuild will automatically detect and use your CLI credentials. No additional configuration needed!
 
-> **Note:** As of **June 15, 2026**, Claude Agent SDK usage (used by Automaker's **Claude** provider) is billed from a separate monthly credit pool rather than your interactive subscription limits, and the credit must be claimed once via your Claude account. See [Claude Agent SDK billing change](#powered-by-claude-agent-sdk) above for details.
+> **Note:** As of **June 15, 2026**, Claude Agent SDK usage (used by Instabuild's **Claude** provider) is billed from a separate monthly credit pool rather than your interactive subscription limits, and the credit must be claimed once via your Claude account. See [Claude Agent SDK billing change](#powered-by-claude-agent-sdk) above for details.
 
 ## Features
 
@@ -578,7 +578,7 @@ Once authenticated, Automaker will automatically detect and use your CLI credent
 
 ## Available Views
 
-Automaker provides several specialized views accessible via the sidebar or keyboard shortcuts:
+Instabuild provides several specialized views accessible via the sidebar or keyboard shortcuts:
 
 | View               | Shortcut | Description                                                                                      |
 | ------------------ | -------- | ------------------------------------------------------------------------------------------------ |
@@ -609,10 +609,10 @@ All shortcuts are customizable in Settings. Default shortcuts:
 
 ### Monorepo Structure
 
-Automaker is built as an npm workspace monorepo with two main applications and seven shared packages:
+Instabuild is built as an npm workspace monorepo with two main applications and seven shared packages:
 
 ```text
-automaker/
+instabuild/
 ├── apps/
 │   ├── ui/          # React + Vite + Electron frontend
 │   └── server/      # Express + WebSocket backend
@@ -654,7 +654,7 @@ automaker/
 
 ### Data Storage
 
-Automaker uses a file-based storage system (no database required):
+Instabuild uses a file-based storage system (no database required):
 
 #### Per-Project Data
 
@@ -703,7 +703,7 @@ data/
 >
 > We have reviewed this codebase for security vulnerabilities, but you assume all risk when running this software. You should review the code yourself before running it.
 >
-> **We do not recommend running Automaker directly on your local computer** due to the risk of AI agents having access to your entire file system. Please sandbox this application using Docker or a virtual machine.
+> **We do not recommend running Instabuild directly on your local computer** due to the risk of AI agents having access to your entire file system. Please sandbox this application using Docker or a virtual machine.
 >
 > **[Read the full disclaimer](./DISCLAIMER.md)**
 
@@ -713,7 +713,7 @@ data/
 
 ### Documentation
 
-- [Contributing Guide](./CONTRIBUTING.md) - How to contribute to Automaker
+- [Contributing Guide](./CONTRIBUTING.md) - How to contribute to Instabuild
 - [Project Documentation](./docs/) - Architecture guides, patterns, and developer docs
 - [Shared Packages Guide](./docs/llm-shared-packages.md) - Using monorepo packages
 

@@ -367,7 +367,7 @@ export function ProjectContextMenu({
 
   const handleConfirmRemoveFromAutomaker = useCallback(() => {
     removeProject(project.id);
-    toast.success('Project removed from Automaker', {
+    toast.success('Project removed from Instabuild', {
       description: `${project.name} has been removed. The folder remains on disk.`,
     });
   }, [removeProject, project.id, project.name]);
@@ -547,7 +547,7 @@ export function ProjectContextMenu({
               data-testid="remove-from-automaker-button"
             >
               <LogOut className="w-4 h-4" />
-              <span>Remove from Automaker</span>
+              <span>Remove from Instabuild</span>
             </button>
           </div>
         </div>
@@ -569,11 +569,11 @@ export function ProjectContextMenu({
         open={showRemoveFromAutomakerDialog}
         onOpenChange={handleRemoveFromAutomakerDialogClose}
         onConfirm={handleConfirmRemoveFromAutomaker}
-        title="Remove from Automaker"
-        description={`Remove "${project.name}" from Automaker? The folder will remain on disk and can be re-added later by opening it.`}
+        title="Remove from Instabuild"
+        description={`Remove "${project.name}" from Instabuild? The folder will remain on disk and can be re-added later by opening it.`}
         icon={LogOut}
         iconClassName="text-muted-foreground"
-        confirmText="Remove from Automaker"
+        confirmText="Remove from Instabuild"
         confirmVariant="secondary"
       />
     </>

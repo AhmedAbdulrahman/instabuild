@@ -1,6 +1,6 @@
 /**
  * @automaker/platform
- * Platform-specific utilities for AutoMaker
+ * Platform-specific utilities for Instabuild
  */
 
 // Path utilities

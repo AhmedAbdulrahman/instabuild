@@ -9,7 +9,7 @@ out/
 .turbo/
 release/
 
-# Automaker
+# Instabuild
 .automaker/
 
 # Logs

@@ -1,5 +1,5 @@
 /**
- * Pipeline types for AutoMaker custom workflow steps
+ * Pipeline types for Instabuild custom workflow steps
  */
 
 export interface PipelineStep {

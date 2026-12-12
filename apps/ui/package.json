@@ -7,7 +7,7 @@
     "type": "git",
     "url": "https://github.com/AutoMaker-Org/automaker.git"
   },
-  "author": "AutoMaker Team",
+  "author": "Instabuild Team",
   "license": "SEE LICENSE IN LICENSE",
   "desktopName": "automaker.desktop",
   "private": true,
@@ -170,7 +170,7 @@
   },
   "build": {
     "appId": "com.automaker.app",
-    "productName": "Automaker",
+    "productName": "Instabuild",
     "artifactName": "${productName}-${version}-${arch}.${ext}",
     "npmRebuild": false,
     "publish": null,
@@ -289,7 +289,7 @@
         "libuuid"
       ],
       "compression": "xz",
-      "vendor": "AutoMaker Team",
+      "vendor": "Instabuild Team",
       "afterInstall": "scripts/rpm-after-install.sh"
     },
     "nsis": {

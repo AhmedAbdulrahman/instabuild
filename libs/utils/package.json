@@ -2,7 +2,7 @@
   "name": "@automaker/utils",
   "version": "1.0.0",
   "type": "module",
-  "description": "Shared utility functions for AutoMaker",
+  "description": "Shared utility functions for Instabuild",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -33,7 +33,7 @@
     "automaker",
     "utils"
   ],
-  "author": "AutoMaker Team",
+  "author": "Instabuild Team",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=22.0.0 <23.0.0"

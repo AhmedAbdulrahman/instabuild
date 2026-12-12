@@ -1,10 +1,10 @@
 # @automaker/platform
 
-Platform-specific utilities for AutoMaker.
+Platform-specific utilities for Instabuild.
 
 ## Overview
 
-This package provides platform-specific utilities including path management, subprocess handling, and security validation. It handles AutoMaker's directory structure and system operations.
+This package provides platform-specific utilities including path management, subprocess handling, and security validation. It handles Instabuild's directory structure and system operations.
 
 ## Installation
 
@@ -16,7 +16,7 @@ npm install @automaker/platform
 
 ### Path Management
 
-AutoMaker directory structure utilities.
+Instabuild directory structure utilities.
 
 ```typescript
 import {
@@ -33,7 +33,7 @@ import {
   ensureAutomakerDir,
 } from '@automaker/platform';
 
-// Get AutoMaker directory: /project/.automaker
+// Get Instabuild directory: /project/.automaker
 const automakerDir = getAutomakerDir('/project/path');
 
 // Get features directory: /project/.automaker/features
@@ -126,7 +126,7 @@ async function executeFeature(projectPath: string, featureId: string) {
   // Validate project path
   const safePath = validatePath(projectPath);
 
-  // Ensure AutoMaker directory exists
+  // Ensure Instabuild directory exists
   await ensureAutomakerDir(safePath);
 
   // Get feature directory
@@ -191,7 +191,7 @@ await secureFs.mkdir('/workspace/project/new-dir', { recursive: true });
 
 ## Directory Structure
 
-AutoMaker uses the following directory structure:
+Instabuild uses the following directory structure:
 
 ```
 /project/

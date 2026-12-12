@@ -2,7 +2,7 @@
   "name": "@automaker/model-resolver",
   "version": "1.0.0",
   "type": "module",
-  "description": "Model resolution utilities for AutoMaker",
+  "description": "Model resolution utilities for Instabuild",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -16,7 +16,7 @@
     "model",
     "resolver"
   ],
-  "author": "AutoMaker Team",
+  "author": "Instabuild Team",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=22.0.0 <23.0.0"

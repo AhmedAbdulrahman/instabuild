@@ -2,7 +2,7 @@
   "name": "@automaker/platform",
   "version": "1.0.0",
   "type": "module",
-  "description": "Platform-specific utilities for AutoMaker",
+  "description": "Platform-specific utilities for Instabuild",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -15,7 +15,7 @@
     "automaker",
     "platform"
   ],
-  "author": "AutoMaker Team",
+  "author": "Instabuild Team",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=22.0.0 <23.0.0"
