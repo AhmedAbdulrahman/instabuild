@@ -132,7 +132,7 @@ describe('dependency-resolver.ts', () => {
       expect(result.blockedFeatures.has('f4')).toBe(false); // f3 is completed
     });
 
-    it('should not block features whose dependencies are verified', () => {
+    it('should block features whose dependencies are only verified (not Done)', () => {
       const features = [
         createFeature('f1', { status: 'verified' }),
         createFeature('f2', { status: 'backlog', dependencies: ['f1'] }),
@@ -140,7 +140,7 @@ describe('dependency-resolver.ts', () => {
 
       const result = resolveDependencies(features);
 
-      expect(result.blockedFeatures.size).toBe(0);
+      expect(result.blockedFeatures.get('f2')).toEqual(['f1']);
     });
 
     it('should detect circular dependencies (simple cycle)', () => {
@@ -267,24 +267,24 @@ describe('dependency-resolver.ts', () => {
       expect(areDependenciesSatisfied(allFeatures[2], allFeatures)).toBe(true);
     });
 
-    it('should return true when all dependencies are verified', () => {
+    it('should return false when all dependencies are only verified (not Done)', () => {
       const allFeatures = [
         createFeature('f1', { status: 'verified' }),
         createFeature('f2', { status: 'verified' }),
         createFeature('f3', { status: 'backlog', dependencies: ['f1', 'f2'] }),
       ];
 
-      expect(areDependenciesSatisfied(allFeatures[2], allFeatures)).toBe(true);
+      expect(areDependenciesSatisfied(allFeatures[2], allFeatures)).toBe(false);
     });
 
-    it('should return true when dependencies are mix of completed and verified', () => {
+    it('should return false when dependencies are mix of completed and verified', () => {
       const allFeatures = [
         createFeature('f1', { status: 'completed' }),
         createFeature('f2', { status: 'verified' }),
         createFeature('f3', { status: 'backlog', dependencies: ['f1', 'f2'] }),
       ];
 
-      expect(areDependenciesSatisfied(allFeatures[2], allFeatures)).toBe(true);
+      expect(areDependenciesSatisfied(allFeatures[2], allFeatures)).toBe(false);
     });
 
     it('should return false when any dependency is in_progress', () => {
@@ -350,14 +350,14 @@ describe('dependency-resolver.ts', () => {
       expect(getBlockingDependencies(allFeatures[2], allFeatures)).toEqual([]);
     });
 
-    it('should return empty array when all dependencies are verified', () => {
+    it('should return verified dependencies as blocking (not Done)', () => {
       const allFeatures = [
         createFeature('f1', { status: 'verified' }),
         createFeature('f2', { status: 'verified' }),
         createFeature('f3', { status: 'backlog', dependencies: ['f1', 'f2'] }),
       ];
 
-      expect(getBlockingDependencies(allFeatures[2], allFeatures)).toEqual([]);
+      expect(getBlockingDependencies(allFeatures[2], allFeatures)).toEqual(['f1', 'f2']);
     });
 
     it('should return blocking dependencies in backlog status', () => {
@@ -373,7 +373,7 @@ describe('dependency-resolver.ts', () => {
     it('should return blocking dependencies in in_progress status', () => {
       const allFeatures = [
         createFeature('f1', { status: 'in_progress' }),
-        createFeature('f2', { status: 'verified' }),
+        createFeature('f2', { status: 'completed' }),
         createFeature('f3', { status: 'backlog', dependencies: ['f1', 'f2'] }),
       ];
 
@@ -423,10 +423,9 @@ describe('dependency-resolver.ts', () => {
         createFeature('f5', { status: 'backlog', dependencies: ['f1', 'f2', 'f3', 'f4'] }),
       ];
 
+      // Only Done (completed) counts; verified is not yet merged, so it blocks
       const blocking = getBlockingDependencies(allFeatures[4], allFeatures);
-      expect(blocking).toHaveLength(2);
-      expect(blocking).toContain('f3');
-      expect(blocking).toContain('f4');
+      expect(blocking).toEqual(['f2', 'f3', 'f4']);
     });
   });
 });
