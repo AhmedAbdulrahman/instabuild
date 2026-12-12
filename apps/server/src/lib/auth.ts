@@ -8,6 +8,7 @@
  * Auto-generates an API key on first run if none is configured.
  */
 
+import { readEnv } from '@instabuild/platform';
 import type { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
 import path from 'path';
@@ -104,9 +105,10 @@ loadSessions();
  */
 function ensureApiKey(): string {
   // First check environment variable (Electron passes it this way)
-  if (process.env.AUTOMAKER_API_KEY) {
+  const envApiKey = readEnv('INSTABUILD_API_KEY');
+  if (envApiKey) {
     logger.info('Using API key from environment variable');
-    return process.env.AUTOMAKER_API_KEY;
+    return envApiKey;
   }
 
   // Try to read from file
@@ -141,8 +143,8 @@ const API_KEY = ensureApiKey();
 const BOX_CONTENT_WIDTH = 67;
 
 // Print API key to console for web mode users (unless suppressed for production logging)
-if (!isEnvTrue(process.env.AUTOMAKER_HIDE_API_KEY)) {
-  const autoLoginEnabled = isEnvTrue(process.env.AUTOMAKER_AUTO_LOGIN);
+if (!isEnvTrue(readEnv('INSTABUILD_HIDE_API_KEY'))) {
+  const autoLoginEnabled = isEnvTrue(readEnv('INSTABUILD_AUTO_LOGIN'));
   const autoLoginStatus = autoLoginEnabled ? 'enabled (auto-login active)' : 'disabled';
 
   // Build box lines with exact padding
@@ -154,10 +156,10 @@ if (!isEnvTrue(process.env.AUTOMAKER_HIDE_API_KEY)) {
   const line3 = 'In Electron mode, authentication is handled automatically.'.padEnd(
     BOX_CONTENT_WIDTH
   );
-  const line4 = `Auto-login (AUTOMAKER_AUTO_LOGIN): ${autoLoginStatus}`.padEnd(BOX_CONTENT_WIDTH);
+  const line4 = `Auto-login (INSTABUILD_AUTO_LOGIN): ${autoLoginStatus}`.padEnd(BOX_CONTENT_WIDTH);
   const tipHeader = '💡 Tips'.padEnd(BOX_CONTENT_WIDTH);
-  const line5 = 'Set AUTOMAKER_API_KEY env var to use a fixed key'.padEnd(BOX_CONTENT_WIDTH);
-  const line6 = 'Set AUTOMAKER_AUTO_LOGIN=true to skip the login prompt'.padEnd(BOX_CONTENT_WIDTH);
+  const line5 = 'Set INSTABUILD_API_KEY env var to use a fixed key'.padEnd(BOX_CONTENT_WIDTH);
+  const line6 = 'Set INSTABUILD_AUTO_LOGIN=true to skip the login prompt'.padEnd(BOX_CONTENT_WIDTH);
 
   logger.info(`
 ╔═════════════════════════════════════════════════════════════════════╗
@@ -180,7 +182,7 @@ if (!isEnvTrue(process.env.AUTOMAKER_HIDE_API_KEY)) {
 ╚═════════════════════════════════════════════════════════════════════╝
 `);
 } else {
-  logger.info('API key banner hidden (AUTOMAKER_HIDE_API_KEY=true)');
+  logger.info('API key banner hidden (INSTABUILD_HIDE_API_KEY=true)');
 }
 
 /**
@@ -383,7 +385,7 @@ function checkAuthentication(
  */
 export function authMiddleware(req: Request, res: Response, next: NextFunction): void {
   // Allow disabling auth for local/trusted networks
-  if (isEnvTrue(process.env.AUTOMAKER_DISABLE_AUTH)) {
+  if (isEnvTrue(readEnv('INSTABUILD_DISABLE_AUTH'))) {
     next();
     return;
   }
@@ -433,7 +435,7 @@ export function isAuthEnabled(): boolean {
  * Get authentication status for health endpoint
  */
 export function getAuthStatus(): { enabled: boolean; method: string } {
-  const disabled = isEnvTrue(process.env.AUTOMAKER_DISABLE_AUTH);
+  const disabled = isEnvTrue(readEnv('INSTABUILD_DISABLE_AUTH'));
   return {
     enabled: !disabled,
     method: disabled ? 'disabled' : 'api_key_or_session',
@@ -444,7 +446,7 @@ export function getAuthStatus(): { enabled: boolean; method: string } {
  * Check if a request is authenticated (for status endpoint)
  */
 export function isRequestAuthenticated(req: Request): boolean {
-  if (isEnvTrue(process.env.AUTOMAKER_DISABLE_AUTH)) return true;
+  if (isEnvTrue(readEnv('INSTABUILD_DISABLE_AUTH'))) return true;
   const result = checkAuthentication(
     req.headers as Record<string, string | string[] | undefined>,
     req.query as Record<string, string | undefined>,
@@ -462,6 +464,6 @@ export function checkRawAuthentication(
   query: Record<string, string | undefined>,
   cookies: Record<string, string | undefined>
 ): boolean {
-  if (isEnvTrue(process.env.AUTOMAKER_DISABLE_AUTH)) return true;
+  if (isEnvTrue(readEnv('INSTABUILD_DISABLE_AUTH'))) return true;
   return checkAuthentication(headers, query, cookies).authenticated;
 }

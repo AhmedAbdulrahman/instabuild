@@ -1,7 +1,7 @@
 /**
  * Mock Provider - No-op AI provider for E2E and CI testing
  *
- * When AUTOMAKER_MOCK_AGENT=true, the server uses this provider instead of
+ * When INSTABUILD_MOCK_AGENT=true, the server uses this provider instead of
  * real backends (Claude, Codex, etc.) so tests never call external APIs.
  */
 

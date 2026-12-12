@@ -13,5 +13,5 @@ tool_timeout_sec = 60
 enabled_tools = ["UpdateFeatureStatus"]
 
 [mcp_servers.automaker-tools.env]
-AUTOMAKER_PROJECT_PATH = "/path/to/project"
+INSTABUILD_PROJECT_PATH = "/path/to/project"
 `;

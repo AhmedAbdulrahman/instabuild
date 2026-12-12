@@ -151,8 +151,8 @@
 - `DATA_DIR` - Data storage directory (default ./data)
 - `ANTHROPIC_BASE_URL` - Custom Claude endpoint
 - `ALLOWED_ROOT_DIRECTORY` - Restrict file operations to directory
-- `AUTOMAKER_MOCK_AGENT` - Enable mock agent for testing
-- `AUTOMAKER_AUTO_LOGIN` - Skip login prompt in dev
+- `INSTABUILD_MOCK_AGENT` - Enable mock agent for testing
+- `INSTABUILD_AUTO_LOGIN` - Skip login prompt in dev
 
 **Secrets location:**
 

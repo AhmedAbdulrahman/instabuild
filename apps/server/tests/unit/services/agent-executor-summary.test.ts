@@ -17,6 +17,7 @@ vi.mock('../../../src/lib/secure-fs.js', () => ({
 
 vi.mock('@instabuild/platform', () => ({
   getFeatureDir: vi.fn(),
+  readEnv: vi.fn(),
 }));
 
 vi.mock('@instabuild/utils', async (importOriginal) => {

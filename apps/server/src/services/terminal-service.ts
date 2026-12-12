@@ -20,6 +20,7 @@ import {
   getTerminalDir,
   ensureRcFilesUpToDate,
   type TerminalConfig,
+  legacyEnvName,
 } from '@instabuild/platform';
 
 const logger = createLogger('Terminal');
@@ -51,7 +52,7 @@ const DEFAULT_CUSTOM_ALIASES = '';
 const DEFAULT_CUSTOM_ENV_VARS: Record<string, string> = {};
 const PROMPT_THEME_CUSTOM = 'custom';
 const PROMPT_THEME_PREFIX = 'omp-';
-const OMP_THEME_ENV_VAR = 'AUTOMAKER_OMP_THEME';
+const OMP_THEME_ENV_VAR = 'INSTABUILD_OMP_THEME';
 
 // Maximum scrollback buffer size (characters)
 const MAX_SCROLLBACK_SIZE = 50000; // ~50KB per terminal
@@ -453,7 +454,13 @@ export class TerminalService extends EventEmitter {
     // These settings ensure consistent terminal behavior across platforms
     // First, create a clean copy of process.env excluding Instabuild-specific variables
     // that could pollute user shells (e.g., PORT would affect Next.js/other dev servers)
-    const automakerEnvVars = ['PORT', 'DATA_DIR', 'AUTOMAKER_API_KEY', 'NODE_PATH'];
+    const automakerEnvVars = [
+      'PORT',
+      'DATA_DIR',
+      'INSTABUILD_API_KEY',
+      legacyEnvName('INSTABUILD_API_KEY'),
+      'NODE_PATH',
+    ];
     const cleanEnv: Record<string, string> = {};
     for (const [key, value] of Object.entries(process.env)) {
       if (value !== undefined && !automakerEnvVars.includes(key)) {
@@ -513,23 +520,23 @@ export class TerminalService extends EventEmitter {
           if (shellName.includes(SHELL_NAME_BASH)) {
             const bashRcFilePath = getRcFilePath(options.cwd || cwd, SHELL_NAME_BASH);
             terminalConfigEnv.BASH_ENV = bashRcFilePath;
-            terminalConfigEnv.AUTOMAKER_CUSTOM_PROMPT = effectiveConfig.customPrompt
+            terminalConfigEnv.INSTABUILD_CUSTOM_PROMPT = effectiveConfig.customPrompt
               ? 'true'
               : 'false';
-            terminalConfigEnv.AUTOMAKER_THEME = currentTheme;
+            terminalConfigEnv.INSTABUILD_THEME = currentTheme;
             shellArgs = applyBashRcFileArgs(shellArgs, bashRcFilePath);
           } else if (shellName.includes(SHELL_NAME_ZSH)) {
             terminalConfigEnv.ZDOTDIR = getTerminalDir(options.cwd || cwd);
-            terminalConfigEnv.AUTOMAKER_CUSTOM_PROMPT = effectiveConfig.customPrompt
+            terminalConfigEnv.INSTABUILD_CUSTOM_PROMPT = effectiveConfig.customPrompt
               ? 'true'
               : 'false';
-            terminalConfigEnv.AUTOMAKER_THEME = currentTheme;
+            terminalConfigEnv.INSTABUILD_THEME = currentTheme;
           } else if (shellName === SHELL_NAME_SH) {
             terminalConfigEnv.ENV = getRcFilePath(options.cwd || cwd, SHELL_NAME_SH);
-            terminalConfigEnv.AUTOMAKER_CUSTOM_PROMPT = effectiveConfig.customPrompt
+            terminalConfigEnv.INSTABUILD_CUSTOM_PROMPT = effectiveConfig.customPrompt
               ? 'true'
               : 'false';
-            terminalConfigEnv.AUTOMAKER_THEME = currentTheme;
+            terminalConfigEnv.INSTABUILD_THEME = currentTheme;
           }
 
           // Add custom env vars from config

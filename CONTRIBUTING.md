@@ -547,7 +547,7 @@ For CI environments, Instabuild supports a mock agent mode:
 
 ```bash
 # Enable mock agent mode for CI testing
-AUTOMAKER_MOCK_AGENT=true npm run test
+INSTABUILD_MOCK_AGENT=true npm run test
 ```
 
 This allows tests to run without requiring a real Claude API connection.

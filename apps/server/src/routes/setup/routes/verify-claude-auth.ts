@@ -6,7 +6,7 @@
 import type { Request, Response } from 'express';
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import { createLogger } from '@instabuild/utils';
-import { getClaudeAuthIndicators } from '@instabuild/platform';
+import { getClaudeAuthIndicators, readEnv } from '@instabuild/platform';
 import { getApiKey } from '../common.js';
 import {
   createSecureAuthEnv,
@@ -81,7 +81,7 @@ export function createVerifyClaudeAuthHandler() {
   return async (req: Request, res: Response): Promise<void> => {
     try {
       // In E2E/CI mock mode, skip real API calls
-      if (process.env.AUTOMAKER_MOCK_AGENT === 'true') {
+      if (readEnv('INSTABUILD_MOCK_AGENT') === 'true') {
         res.json({ success: true, authenticated: true });
         return;
       }

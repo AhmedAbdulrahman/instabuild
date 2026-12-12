@@ -366,11 +366,11 @@ export async function authenticateWithApiKey(page: Page, apiKey: string): Promis
 
 /**
  * Authenticate using the API key from environment variable
- * Falls back to a test default if AUTOMAKER_API_KEY is not set
+ * Falls back to a test default if INSTABUILD_API_KEY is not set
  */
 export async function authenticateForTests(page: Page): Promise<boolean> {
   // Use the API key from environment, or a test default
-  const apiKey = process.env.AUTOMAKER_API_KEY || 'test-api-key-for-e2e-tests';
+  const apiKey = process.env.INSTABUILD_API_KEY || 'test-api-key-for-e2e-tests';
   return authenticateWithApiKey(page, apiKey);
 }
 

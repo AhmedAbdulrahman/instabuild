@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createCreateHandler } from '@/routes/worktree/routes/create.js';
-import { AUTOMAKER_INITIAL_COMMIT_MESSAGE } from '@/routes/worktree/common.js';
+import { INSTABUILD_INITIAL_COMMIT_MESSAGE } from '@/routes/worktree/common.js';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import * as fs from 'fs/promises';
@@ -56,6 +56,6 @@ describe('worktree create route - repositories without commits', () => {
     expect(Number(commitCount.trim())).toBeGreaterThan(0);
 
     const { stdout: latestMessage } = await execAsync('git log -1 --pretty=%B', { cwd: repoPath! });
-    expect(latestMessage.trim()).toBe(AUTOMAKER_INITIAL_COMMIT_MESSAGE);
+    expect(latestMessage.trim()).toBe(INSTABUILD_INITIAL_COMMIT_MESSAGE);
   });
 });

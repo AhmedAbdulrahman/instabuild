@@ -28,7 +28,12 @@ import {
   type ThinkingLevel,
   getThinkingTokenBudget,
 } from '@instabuild/types';
-import { isPathAllowed, PathNotAllowedError, getAllowedRootDirectory } from '@instabuild/platform';
+import {
+  isPathAllowed,
+  PathNotAllowedError,
+  getAllowedRootDirectory,
+  readEnv,
+} from '@instabuild/platform';
 
 /**
  * Result of sandbox compatibility check
@@ -184,11 +189,11 @@ export const MAX_TURNS = {
  * Model presets for different use cases
  *
  * These can be overridden via environment variables:
- * - AUTOMAKER_MODEL_SPEC: Model for spec generation
- * - AUTOMAKER_MODEL_FEATURES: Model for feature generation
- * - AUTOMAKER_MODEL_SUGGESTIONS: Model for suggestions
- * - AUTOMAKER_MODEL_CHAT: Model for chat
- * - AUTOMAKER_MODEL_DEFAULT: Fallback model for all operations
+ * - INSTABUILD_MODEL_SPEC: Model for spec generation
+ * - INSTABUILD_MODEL_FEATURES: Model for feature generation
+ * - INSTABUILD_MODEL_SUGGESTIONS: Model for suggestions
+ * - INSTABUILD_MODEL_CHAT: Model for chat
+ * - INSTABUILD_MODEL_DEFAULT: Fallback model for all operations
  */
 export function getModelForUseCase(
   useCase: 'spec' | 'features' | 'suggestions' | 'chat' | 'auto' | 'default',
@@ -201,12 +206,12 @@ export function getModelForUseCase(
 
   // Check environment variable override for this use case
   const envVarMap: Record<string, string | undefined> = {
-    spec: process.env.AUTOMAKER_MODEL_SPEC,
-    features: process.env.AUTOMAKER_MODEL_FEATURES,
-    suggestions: process.env.AUTOMAKER_MODEL_SUGGESTIONS,
-    chat: process.env.AUTOMAKER_MODEL_CHAT,
-    auto: process.env.AUTOMAKER_MODEL_AUTO,
-    default: process.env.AUTOMAKER_MODEL_DEFAULT,
+    spec: readEnv('INSTABUILD_MODEL_SPEC'),
+    features: readEnv('INSTABUILD_MODEL_FEATURES'),
+    suggestions: readEnv('INSTABUILD_MODEL_SUGGESTIONS'),
+    chat: readEnv('INSTABUILD_MODEL_CHAT'),
+    auto: readEnv('INSTABUILD_MODEL_AUTO'),
+    default: readEnv('INSTABUILD_MODEL_DEFAULT'),
   };
 
   const envModel = envVarMap[useCase] || envVarMap.default;

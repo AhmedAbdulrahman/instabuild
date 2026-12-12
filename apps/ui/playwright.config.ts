@@ -82,12 +82,12 @@ export default defineConfig({
                     // Ensure server can find git in CI/minimal env (worktree list, etc.)
                     PATH: e2eServerPath,
                     // Enable mock agent in CI to avoid real API calls
-                    AUTOMAKER_MOCK_AGENT: mockAgent ? 'true' : 'false',
+                    INSTABUILD_MOCK_AGENT: mockAgent ? 'true' : 'false',
                     // Set a test API key for web mode authentication
-                    AUTOMAKER_API_KEY:
-                      process.env.AUTOMAKER_API_KEY || 'test-api-key-for-e2e-tests',
+                    INSTABUILD_API_KEY:
+                      process.env.INSTABUILD_API_KEY || 'test-api-key-for-e2e-tests',
                     // Hide the API key banner to reduce log noise
-                    AUTOMAKER_HIDE_API_KEY: 'true',
+                    INSTABUILD_HIDE_API_KEY: 'true',
                     // Explicitly unset ALLOWED_ROOT_DIRECTORY to allow all paths for testing
                     // (prevents inheriting a restricted root from the surrounding environment)
                     ALLOWED_ROOT_DIRECTORY: '',
@@ -106,10 +106,10 @@ export default defineConfig({
             timeout: 120000,
             env: {
               ...process.env,
-              // Must set AUTOMAKER_WEB_PORT to match the port Playwright waits for
-              AUTOMAKER_WEB_PORT: String(port),
-              // Must set AUTOMAKER_SERVER_PORT so Vite proxy forwards to the correct backend port
-              AUTOMAKER_SERVER_PORT: String(serverPort),
+              // Must set INSTABUILD_WEB_PORT to match the port Playwright waits for
+              INSTABUILD_WEB_PORT: String(port),
+              // Must set INSTABUILD_SERVER_PORT so Vite proxy forwards to the correct backend port
+              INSTABUILD_SERVER_PORT: String(serverPort),
               VITE_SKIP_SETUP: 'true',
               // Always skip electron plugin during tests - prevents duplicate server spawning
               VITE_SKIP_ELECTRON: 'true',

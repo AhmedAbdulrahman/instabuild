@@ -190,8 +190,8 @@
   - `PORT` - Server port (default: 3008)
   - `DATA_DIR` - Data storage directory (default: ./data)
   - `ALLOWED_ROOT_DIRECTORY` - Restrict file operations
-  - `AUTOMAKER_MOCK_AGENT` - Enable mock agent for testing
-  - `AUTOMAKER_AUTO_LOGIN` - Skip login in dev (disabled in production)
+  - `INSTABUILD_MOCK_AGENT` - Enable mock agent for testing
+  - `INSTABUILD_AUTO_LOGIN` - Skip login in dev (disabled in production)
   - `VITE_HOSTNAME` - Frontend API hostname
 
 **Build:**

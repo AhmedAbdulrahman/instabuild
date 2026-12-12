@@ -14,7 +14,7 @@ import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
-import { findCliInWsl, isWslAvailable } from '@instabuild/platform';
+import { findCliInWsl, isWslAvailable, readEnv } from '@instabuild/platform';
 import {
   CliProvider,
   type CliSpawnConfig,
@@ -895,10 +895,10 @@ export class CursorProvider extends CliProvider {
       `Active permission profile: ${activeProfile ?? 'none'}, permissions: ${JSON.stringify(effectivePermissions)}`
     );
 
-    // Debug: log raw events when AUTOMAKER_DEBUG_RAW_OUTPUT is enabled
+    // Debug: log raw events when INSTABUILD_DEBUG_RAW_OUTPUT is enabled
     const debugRawEvents =
-      process.env.AUTOMAKER_DEBUG_RAW_OUTPUT === 'true' ||
-      process.env.AUTOMAKER_DEBUG_RAW_OUTPUT === '1';
+      readEnv('INSTABUILD_DEBUG_RAW_OUTPUT') === 'true' ||
+      readEnv('INSTABUILD_DEBUG_RAW_OUTPUT') === '1';
 
     try {
       for await (const rawEvent of spawnJSONLProcess(subprocessOptions)) {

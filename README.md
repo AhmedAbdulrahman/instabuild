@@ -277,7 +277,7 @@ npm run test:all                 # Packages + server tests
 - E2E tests run on ports 3007 (UI) and 3008 (server)
 - Automatically starts test servers before running
 - Uses Chromium browser via Playwright
-- Mock agent mode available in CI with `AUTOMAKER_MOCK_AGENT=true`
+- Mock agent mode available in CI with `INSTABUILD_MOCK_AGENT=true`
 
 ### Linting
 
@@ -296,7 +296,7 @@ npm run lint
 
 #### Optional - Security
 
-- `AUTOMAKER_API_KEY` - Optional API authentication for the server
+- `INSTABUILD_API_KEY` - Optional API authentication for the server
 - `ALLOWED_ROOT_DIRECTORY` - Restrict file operations to specific directory
 - `CORS_ORIGIN` - CORS allowed origins (comma-separated list; defaults to localhost only)
 
@@ -304,7 +304,7 @@ npm run lint
 
 - `VITE_SKIP_ELECTRON` - Skip Electron in dev mode
 - `OPEN_DEVTOOLS` - Auto-open DevTools in Electron
-- `AUTOMAKER_AUTO_LOGIN=true` - Skip login prompt in development (ignored when NODE_ENV=production)
+- `INSTABUILD_AUTO_LOGIN=true` - Skip login prompt in development (ignored when NODE_ENV=production)
 
 ### Authentication Setup
 

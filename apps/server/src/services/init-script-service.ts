@@ -195,9 +195,9 @@ export class InitScriptService {
     // This prevents exposure of sensitive credentials like ANTHROPIC_API_KEY
     const safeEnv: Record<string, string> = {
       // Instabuild-specific variables
-      AUTOMAKER_PROJECT_PATH: projectPath,
-      AUTOMAKER_WORKTREE_PATH: worktreePath,
-      AUTOMAKER_BRANCH: branch,
+      INSTABUILD_PROJECT_PATH: projectPath,
+      INSTABUILD_WORKTREE_PATH: worktreePath,
+      INSTABUILD_BRANCH: branch,
 
       // Essential system variables
       PATH: process.env.PATH || '',

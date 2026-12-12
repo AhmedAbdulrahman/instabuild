@@ -6,7 +6,7 @@ import path from 'path';
 import type { ExecuteOptions, ParsedTask } from '@instabuild/types';
 import { isPipelineStatus } from '@instabuild/types';
 import { buildPromptWithImages, createLogger, isAuthenticationError } from '@instabuild/utils';
-import { getFeatureDir } from '@instabuild/platform';
+import { getFeatureDir, readEnv } from '@instabuild/platform';
 import * as secureFs from '../lib/secure-fs.js';
 import { TypedEventBus } from './typed-event-bus.js';
 import { FeatureStateManager } from './feature-state-manager.js';
@@ -139,8 +139,8 @@ export class AgentExecutor {
     const outputPath = path.join(featureDirForOutput, 'agent-output.md');
     const rawOutputPath = path.join(featureDirForOutput, 'raw-output.jsonl');
     const enableRawOutput =
-      process.env.AUTOMAKER_DEBUG_RAW_OUTPUT === 'true' ||
-      process.env.AUTOMAKER_DEBUG_RAW_OUTPUT === '1';
+      readEnv('INSTABUILD_DEBUG_RAW_OUTPUT') === 'true' ||
+      readEnv('INSTABUILD_DEBUG_RAW_OUTPUT') === '1';
     let responseText = previousContent
       ? `${previousContent}\n\n---\n\n## Follow-up Session\n\n`
       : '';

@@ -5,6 +5,7 @@
  * Providers register themselves on import, making it easy to add new providers.
  */
 
+import { readEnv } from '@instabuild/platform';
 import { BaseProvider } from './base-provider.js';
 import type { InstallationStatus, ModelDefinition } from './types.js';
 import {
@@ -67,7 +68,7 @@ export function registerProvider(name: string, registration: ProviderRegistratio
   providerRegistry.set(name.toLowerCase(), registration);
 }
 
-/** Cached mock provider instance when AUTOMAKER_MOCK_AGENT is set (E2E/CI). */
+/** Cached mock provider instance when INSTABUILD_MOCK_AGENT is set (E2E/CI). */
 let mockProviderInstance: BaseProvider | null = null;
 
 function getMockProvider(): BaseProvider {
@@ -85,7 +86,7 @@ export class ProviderFactory {
    * @returns Provider name (ModelProvider type)
    */
   static getProviderNameForModel(model: string): ModelProvider {
-    if (process.env.AUTOMAKER_MOCK_AGENT === 'true') {
+    if (readEnv('INSTABUILD_MOCK_AGENT') === 'true') {
       return 'claude' as ModelProvider; // Name only; getProviderForModel returns MockProvider
     }
     const lowerModel = model.toLowerCase();
@@ -126,7 +127,7 @@ export class ProviderFactory {
     modelId: string,
     options: { throwOnDisconnected?: boolean } = {}
   ): BaseProvider {
-    if (process.env.AUTOMAKER_MOCK_AGENT === 'true') {
+    if (readEnv('INSTABUILD_MOCK_AGENT') === 'true') {
       return getMockProvider();
     }
     const { throwOnDisconnected = true } = options;
@@ -158,7 +159,7 @@ export class ProviderFactory {
    * Get the provider name for a given model ID (without creating provider instance)
    */
   static getProviderForModelName(modelId: string): string {
-    if (process.env.AUTOMAKER_MOCK_AGENT === 'true') {
+    if (readEnv('INSTABUILD_MOCK_AGENT') === 'true') {
       return 'claude';
     }
     const lowerModel = modelId.toLowerCase();

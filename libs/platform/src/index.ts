@@ -222,3 +222,6 @@ export {
 
 // Terminal Theme Colors - Raw theme color data for all 40 themes
 export { terminalThemeColors, getTerminalThemeColors } from './terminal-theme-colors.js';
+
+// Legacy env var fallback (migration code)
+export { readEnv, legacyEnvName } from './legacy-env.js';

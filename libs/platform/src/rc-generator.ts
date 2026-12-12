@@ -73,7 +73,7 @@ const STARTUP_COLOR_SECONDARY = 39;
 const STARTUP_COLOR_ACCENT = 33;
 const DEFAULT_PATH_DEPTH = 0;
 const DEFAULT_PATH_STYLE: TerminalConfig['pathStyle'] = 'full';
-const OMP_THEME_ENV_VAR = 'AUTOMAKER_OMP_THEME';
+const OMP_THEME_ENV_VAR = 'INSTABUILD_OMP_THEME';
 const OMP_BINARY = 'oh-my-posh';
 const OMP_SHELL_BASH = 'bash';
 const OMP_SHELL_ZSH = 'zsh';
@@ -254,21 +254,21 @@ automaker_git_prompt() {
 
 ${gitPrompt}
 
-AUTOMAKER_INFO_UNKNOWN="Unknown"
-AUTOMAKER_BANNER_LABEL_WIDTH=12
-AUTOMAKER_BYTES_PER_KIB=1024
-AUTOMAKER_KIB_PER_MIB=1024
-AUTOMAKER_MIB_PER_GIB=1024
-AUTOMAKER_COLOR_PRIMARY="\\033[38;5;${STARTUP_COLOR_PRIMARY}m"
-AUTOMAKER_COLOR_SECONDARY="\\033[38;5;${STARTUP_COLOR_SECONDARY}m"
-AUTOMAKER_COLOR_ACCENT="\\033[38;5;${STARTUP_COLOR_ACCENT}m"
-AUTOMAKER_COLOR_RESET="\\033[0m"
-AUTOMAKER_SHOW_TIME="${config.showTime === true ? 'true' : 'false'}"
-AUTOMAKER_SHOW_EXIT_STATUS="${config.showExitStatus === true ? 'true' : 'false'}"
-AUTOMAKER_SHOW_USER_HOST="${config.showUserHost === false ? 'false' : 'true'}"
-AUTOMAKER_SHOW_PATH="${config.showPath === false ? 'false' : 'true'}"
-AUTOMAKER_PATH_STYLE="${normalizePathStyle(config.pathStyle)}"
-AUTOMAKER_PATH_DEPTH=${normalizePathDepth(config.pathDepth)}
+INSTABUILD_INFO_UNKNOWN="Unknown"
+INSTABUILD_BANNER_LABEL_WIDTH=12
+INSTABUILD_BYTES_PER_KIB=1024
+INSTABUILD_KIB_PER_MIB=1024
+INSTABUILD_MIB_PER_GIB=1024
+INSTABUILD_COLOR_PRIMARY="\\033[38;5;${STARTUP_COLOR_PRIMARY}m"
+INSTABUILD_COLOR_SECONDARY="\\033[38;5;${STARTUP_COLOR_SECONDARY}m"
+INSTABUILD_COLOR_ACCENT="\\033[38;5;${STARTUP_COLOR_ACCENT}m"
+INSTABUILD_COLOR_RESET="\\033[0m"
+INSTABUILD_SHOW_TIME="${config.showTime === true ? 'true' : 'false'}"
+INSTABUILD_SHOW_EXIT_STATUS="${config.showExitStatus === true ? 'true' : 'false'}"
+INSTABUILD_SHOW_USER_HOST="${config.showUserHost === false ? 'false' : 'true'}"
+INSTABUILD_SHOW_PATH="${config.showPath === false ? 'false' : 'true'}"
+INSTABUILD_PATH_STYLE="${normalizePathStyle(config.pathStyle)}"
+INSTABUILD_PATH_DEPTH=${normalizePathDepth(config.pathDepth)}
 automaker_default_themes_dir="\${XDG_DATA_HOME:-$HOME/.local/share}/oh-my-posh/themes"
 if [ -z "$POSH_THEMES_PATH" ] || [ ! -d "$POSH_THEMES_PATH" ]; then
   POSH_THEMES_PATH="$automaker_default_themes_dir"
@@ -276,7 +276,7 @@ fi
 export POSH_THEMES_PATH
 
 automaker_resolve_omp_theme() {
-  automaker_theme_name="$AUTOMAKER_OMP_THEME"
+  automaker_theme_name="$INSTABUILD_OMP_THEME"
   if [ -z "$automaker_theme_name" ]; then
     return 1
   fi
@@ -323,7 +323,7 @@ automaker_get_os() {
     return
   fi
 
-  uname -s 2>/dev/null || echo "$AUTOMAKER_INFO_UNKNOWN"
+  uname -s 2>/dev/null || echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
 automaker_get_uptime() {
@@ -336,7 +336,7 @@ automaker_get_uptime() {
     return
   fi
 
-  echo "$AUTOMAKER_INFO_UNKNOWN"
+  echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
 automaker_get_cpu() {
@@ -350,7 +350,7 @@ automaker_get_cpu() {
     return
   fi
 
-  uname -m 2>/dev/null || echo "$AUTOMAKER_INFO_UNKNOWN"
+  uname -m 2>/dev/null || echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
 automaker_get_memory() {
@@ -373,9 +373,9 @@ automaker_get_memory() {
     pages_wired=$(vm_stat | awk '/Pages wired down/ {print $4}' | tr -d '.')
     pages_total=$((pages_free + pages_active + pages_inactive + pages_wired))
     awk -v total="$pages_total" -v free="$pages_free" -v size="$page_size" \
-      -v bytes_kib="$AUTOMAKER_BYTES_PER_KIB" \
-      -v kib_mib="$AUTOMAKER_KIB_PER_MIB" \
-      -v mib_gib="$AUTOMAKER_MIB_PER_GIB" \
+      -v bytes_kib="$INSTABUILD_BYTES_PER_KIB" \
+      -v kib_mib="$INSTABUILD_KIB_PER_MIB" \
+      -v mib_gib="$INSTABUILD_MIB_PER_GIB" \
       'BEGIN {
       total_gb = total * size / bytes_kib / kib_mib / mib_gib;
       used_gb = (total - free) * size / bytes_kib / kib_mib / mib_gib;
@@ -389,15 +389,15 @@ automaker_get_memory() {
     total_bytes=$(sysctl -n hw.memsize 2>/dev/null)
     if [ -n "$total_bytes" ]; then
       awk -v total="$total_bytes" \
-        -v bytes_kib="$AUTOMAKER_BYTES_PER_KIB" \
-        -v kib_mib="$AUTOMAKER_KIB_PER_MIB" \
-        -v mib_gib="$AUTOMAKER_MIB_PER_GIB" \
+        -v bytes_kib="$INSTABUILD_BYTES_PER_KIB" \
+        -v kib_mib="$INSTABUILD_KIB_PER_MIB" \
+        -v mib_gib="$INSTABUILD_MIB_PER_GIB" \
         'BEGIN {printf("%.1f GB", total / bytes_kib / kib_mib / mib_gib)}'
       return
     fi
   fi
 
-  echo "$AUTOMAKER_INFO_UNKNOWN"
+  echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
 automaker_get_disk() {
@@ -406,7 +406,7 @@ automaker_get_disk() {
     return
   fi
 
-  echo "$AUTOMAKER_INFO_UNKNOWN"
+  echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
 automaker_get_ip() {
@@ -428,7 +428,7 @@ automaker_get_ip() {
     fi
   fi
 
-  echo "$AUTOMAKER_INFO_UNKNOWN"
+  echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
 automaker_trim_path_depth() {
@@ -494,7 +494,7 @@ automaker_shorten_path() {
 }
 
 automaker_prompt_path() {
-  if [ "$AUTOMAKER_SHOW_PATH" != "true" ]; then
+  if [ "$INSTABUILD_SHOW_PATH" != "true" ]; then
     return
   fi
 
@@ -503,11 +503,11 @@ automaker_prompt_path() {
     current_path="~\${current_path#$HOME}"
   fi
 
-  if [ "$AUTOMAKER_PATH_DEPTH" -gt 0 ]; then
-    current_path=$(automaker_trim_path_depth "$current_path" "$AUTOMAKER_PATH_DEPTH")
+  if [ "$INSTABUILD_PATH_DEPTH" -gt 0 ]; then
+    current_path=$(automaker_trim_path_depth "$current_path" "$INSTABUILD_PATH_DEPTH")
   fi
 
-  case "$AUTOMAKER_PATH_STYLE" in
+  case "$INSTABUILD_PATH_STYLE" in
     basename)
       if [ "$current_path" = "/" ] || [ "$current_path" = "~" ]; then
         echo -n "$current_path"
@@ -525,7 +525,7 @@ automaker_prompt_path() {
 }
 
 automaker_prompt_time() {
-  if [ "$AUTOMAKER_SHOW_TIME" != "true" ]; then
+  if [ "$INSTABUILD_SHOW_TIME" != "true" ]; then
     return
   fi
 
@@ -534,7 +534,7 @@ automaker_prompt_time() {
 
 automaker_prompt_status() {
   automaker_last_status=$?
-  if [ "$AUTOMAKER_SHOW_EXIT_STATUS" != "true" ]; then
+  if [ "$INSTABUILD_SHOW_EXIT_STATUS" != "true" ]; then
     return
   fi
 
@@ -546,15 +546,15 @@ automaker_prompt_status() {
 }
 
 automaker_show_banner() {
-  local label_width="$AUTOMAKER_BANNER_LABEL_WIDTH"
+  local label_width="$INSTABUILD_BANNER_LABEL_WIDTH"
   local logo_line_1="  █▀▀█ █  █ ▀▀█▀▀ █▀▀█ █▀▄▀█ █▀▀█ █ █ █▀▀ █▀▀█  "
   local logo_line_2="  █▄▄█ █  █   █   █  █ █ ▀ █ █▄▄█ █▀▄ █▀▀ █▄▄▀  "
   local logo_line_3="  ▀  ▀  ▀▀▀   ▀   ▀▀▀▀ ▀   ▀ ▀  ▀ ▀ ▀ ▀▀▀ ▀ ▀▀  "
-  local accent_color="\${AUTOMAKER_COLOR_PRIMARY}"
-  local secondary_color="\${AUTOMAKER_COLOR_SECONDARY}"
-  local tertiary_color="\${AUTOMAKER_COLOR_ACCENT}"
-  local label_color="\${AUTOMAKER_COLOR_SECONDARY}"
-  local reset_color="\${AUTOMAKER_COLOR_RESET}"
+  local accent_color="\${INSTABUILD_COLOR_PRIMARY}"
+  local secondary_color="\${INSTABUILD_COLOR_SECONDARY}"
+  local tertiary_color="\${INSTABUILD_COLOR_ACCENT}"
+  local label_color="\${INSTABUILD_COLOR_SECONDARY}"
+  local reset_color="\${INSTABUILD_COLOR_RESET}"
 
   printf "%b%s%b\n" "$accent_color" "$logo_line_1" "$reset_color"
   printf "%b%s%b\n" "$secondary_color" "$logo_line_2" "$reset_color"
@@ -585,12 +585,12 @@ automaker_show_banner_once() {
     *) return ;;
   esac
 
-  if [ "$AUTOMAKER_BANNER_SHOWN" = "true" ]; then
+  if [ "$INSTABUILD_BANNER_SHOWN" = "true" ]; then
     return
   fi
 
   automaker_show_banner
-  export AUTOMAKER_BANNER_SHOWN="true"
+  export INSTABUILD_BANNER_SHOWN="true"
 }
 `;
 }
@@ -847,9 +847,9 @@ if [ -f "$HOME/.bashrc" ]; then
 fi
 
 # Load Instabuild theme colors
-AUTOMAKER_THEME="\${AUTOMAKER_THEME:-dark}"
-if [ -f "\${BASH_SOURCE%/*}/themes/$AUTOMAKER_THEME.sh" ]; then
-    source "\${BASH_SOURCE%/*}/themes/$AUTOMAKER_THEME.sh"
+INSTABUILD_THEME="\${INSTABUILD_THEME:-dark}"
+if [ -f "\${BASH_SOURCE%/*}/themes/$INSTABUILD_THEME.sh" ]; then
+    source "\${BASH_SOURCE%/*}/themes/$INSTABUILD_THEME.sh"
 fi
 
 # Load common functions (git prompt)
@@ -863,7 +863,7 @@ if command -v automaker_show_banner_once >/dev/null 2>&1; then
 fi
 
 # Set custom prompt (only if enabled)
-if [ "$AUTOMAKER_CUSTOM_PROMPT" = "true" ]; then
+if [ "$INSTABUILD_CUSTOM_PROMPT" = "true" ]; then
     ${promptInitializer}
 fi
 ${generateAliases(config)}${generateEnvVars(config)}
@@ -892,9 +892,9 @@ if [ -f "$HOME/.zshrc" ]; then
 fi
 
 # Load Instabuild theme colors
-AUTOMAKER_THEME="\${AUTOMAKER_THEME:-dark}"
-if [ -f "\${ZDOTDIR:-\${0:a:h}}/themes/$AUTOMAKER_THEME.sh" ]; then
-    source "\${ZDOTDIR:-\${0:a:h}}/themes/$AUTOMAKER_THEME.sh"
+INSTABUILD_THEME="\${INSTABUILD_THEME:-dark}"
+if [ -f "\${ZDOTDIR:-\${0:a:h}}/themes/$INSTABUILD_THEME.sh" ]; then
+    source "\${ZDOTDIR:-\${0:a:h}}/themes/$INSTABUILD_THEME.sh"
 fi
 
 # Load common functions (git prompt)
@@ -911,7 +911,7 @@ if command -v automaker_show_banner_once >/dev/null 2>&1; then
 fi
 
 # Set custom prompt (only if enabled)
-if [ "$AUTOMAKER_CUSTOM_PROMPT" = "true" ]; then
+if [ "$INSTABUILD_CUSTOM_PROMPT" = "true" ]; then
     ${promptInitializer}
 fi
 ${generateAliases(config)}${generateEnvVars(config)}

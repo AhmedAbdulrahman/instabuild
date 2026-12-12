@@ -7,7 +7,7 @@ import { createLogger } from '@instabuild/utils';
 import { CODEX_MODEL_MAP } from '@instabuild/types';
 import { ProviderFactory } from '../../../providers/provider-factory.js';
 import { getApiKey } from '../common.js';
-import { getCodexAuthIndicators } from '@instabuild/platform';
+import { getCodexAuthIndicators, readEnv } from '@instabuild/platform';
 import {
   createSecureAuthEnv,
   AuthSessionManager,
@@ -83,7 +83,7 @@ function isRateLimitError(text: string): boolean {
 export function createVerifyCodexAuthHandler() {
   return async (req: Request, res: Response): Promise<void> => {
     // In E2E/CI mock mode, skip real API calls
-    if (process.env.AUTOMAKER_MOCK_AGENT === 'true') {
+    if (readEnv('INSTABUILD_MOCK_AGENT') === 'true') {
       res.json({ success: true, authenticated: true });
       return;
     }

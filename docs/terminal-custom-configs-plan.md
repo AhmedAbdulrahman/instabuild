@@ -75,8 +75,8 @@ export function getThemeANSIColors(terminalTheme: TerminalTheme): ANSIColors;
 **Templates**:
 
 - Source user's original ~/.bashrc or ~/.zshrc first
-- Load theme colors from `themes/${AUTOMAKER_THEME}.sh`
-- Set custom PS1/PROMPT only if `AUTOMAKER_CUSTOM_PROMPT=true`
+- Load theme colors from `themes/${INSTABUILD_THEME}.sh`
+- Set custom PS1/PROMPT only if `INSTABUILD_CUSTOM_PROMPT=true`
 - Include git prompt function: `automaker_git_prompt()`
 
 **Example bashrc.sh template**:
@@ -91,16 +91,16 @@ if [ -f "$HOME/.bashrc" ]; then
 fi
 
 # Load Instabuild theme colors
-AUTOMAKER_THEME="${AUTOMAKER_THEME:-dark}"
-if [ -f "${BASH_SOURCE%/*}/themes/$AUTOMAKER_THEME.sh" ]; then
-    source "${BASH_SOURCE%/*}/themes/$AUTOMAKER_THEME.sh"
+INSTABUILD_THEME="${INSTABUILD_THEME:-dark}"
+if [ -f "${BASH_SOURCE%/*}/themes/$INSTABUILD_THEME.sh" ]; then
+    source "${BASH_SOURCE%/*}/themes/$INSTABUILD_THEME.sh"
 fi
 
 # Load common functions (git prompt)
 source "${BASH_SOURCE%/*}/common.sh"
 
 # Set custom prompt (only if enabled)
-if [ "$AUTOMAKER_CUSTOM_PROMPT" = "true" ]; then
+if [ "$INSTABUILD_CUSTOM_PROMPT" = "true" ]; then
     PS1="\[$COLOR_USER\]\u@\h\[$COLOR_RESET\] "
     PS1="$PS1\[$COLOR_PATH\]\w\[$COLOR_RESET\]"
     PS1="$PS1\$(automaker_git_prompt) "
@@ -305,16 +305,16 @@ if (effectiveTerminalConfig?.enabled) {
 
   if (shellName.includes('bash')) {
     env.BASH_ENV = getRcFilePath(options.projectPath || cwd, 'bash');
-    env.AUTOMAKER_CUSTOM_PROMPT = effectiveTerminalConfig.customPrompt ? 'true' : 'false';
-    env.AUTOMAKER_THEME = currentTheme;
+    env.INSTABUILD_CUSTOM_PROMPT = effectiveTerminalConfig.customPrompt ? 'true' : 'false';
+    env.INSTABUILD_THEME = currentTheme;
   } else if (shellName.includes('zsh')) {
     env.ZDOTDIR = path.join(options.projectPath || cwd, '.automaker', 'terminal');
-    env.AUTOMAKER_CUSTOM_PROMPT = effectiveTerminalConfig.customPrompt ? 'true' : 'false';
-    env.AUTOMAKER_THEME = currentTheme;
+    env.INSTABUILD_CUSTOM_PROMPT = effectiveTerminalConfig.customPrompt ? 'true' : 'false';
+    env.INSTABUILD_THEME = currentTheme;
   } else if (shellName === 'sh') {
     env.ENV = getRcFilePath(options.projectPath || cwd, 'sh');
-    env.AUTOMAKER_CUSTOM_PROMPT = effectiveTerminalConfig.customPrompt ? 'true' : 'false';
-    env.AUTOMAKER_THEME = currentTheme;
+    env.INSTABUILD_CUSTOM_PROMPT = effectiveTerminalConfig.customPrompt ? 'true' : 'false';
+    env.INSTABUILD_THEME = currentTheme;
   }
 }
 ```

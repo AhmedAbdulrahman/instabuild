@@ -149,7 +149,7 @@ export async function startServer(): Promise<void> {
     // Run packaged backend with Electron's embedded Node runtime.
     ...(app.isPackaged && { ELECTRON_RUN_AS_NODE: '1' }),
     // Pass API key to server for CSRF protection
-    AUTOMAKER_API_KEY: state.apiKey!,
+    INSTABUILD_API_KEY: state.apiKey!,
     // Only set ALLOWED_ROOT_DIRECTORY if explicitly provided in environment
     // If not set, server will allow access to all paths
     ...(process.env.ALLOWED_ROOT_DIRECTORY && {

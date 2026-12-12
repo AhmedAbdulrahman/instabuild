@@ -55,23 +55,23 @@ describe('sdk-options.ts', () => {
     });
 
     it('should use environment variable for spec model', async () => {
-      process.env.AUTOMAKER_MODEL_SPEC = 'claude-sonnet-4-6';
+      process.env.INSTABUILD_MODEL_SPEC = 'claude-sonnet-4-6';
       const { getModelForUseCase } = await import('@/lib/sdk-options.js');
       const result = getModelForUseCase('spec');
       expect(result).toBe('claude-sonnet-4-6');
     });
 
     it('should use default model for spec when no override', async () => {
-      delete process.env.AUTOMAKER_MODEL_SPEC;
-      delete process.env.AUTOMAKER_MODEL_DEFAULT;
+      delete process.env.INSTABUILD_MODEL_SPEC;
+      delete process.env.INSTABUILD_MODEL_DEFAULT;
       const { getModelForUseCase } = await import('@/lib/sdk-options.js');
       const result = getModelForUseCase('spec');
       expect(result).toContain('claude');
     });
 
-    it('should fall back to AUTOMAKER_MODEL_DEFAULT', async () => {
-      delete process.env.AUTOMAKER_MODEL_SPEC;
-      process.env.AUTOMAKER_MODEL_DEFAULT = 'claude-sonnet-4-6';
+    it('should fall back to INSTABUILD_MODEL_DEFAULT', async () => {
+      delete process.env.INSTABUILD_MODEL_SPEC;
+      process.env.INSTABUILD_MODEL_DEFAULT = 'claude-sonnet-4-6';
       const { getModelForUseCase } = await import('@/lib/sdk-options.js');
       const result = getModelForUseCase('spec');
       expect(result).toBe('claude-sonnet-4-6');

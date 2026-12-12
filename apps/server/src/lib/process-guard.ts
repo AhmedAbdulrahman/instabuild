@@ -28,6 +28,7 @@
 import { execFile } from 'child_process';
 import path from 'path';
 import { createLogger } from '@instabuild/utils';
+import { readEnv } from '@instabuild/platform';
 
 const logger = createLogger('ProcessGuard');
 
@@ -782,7 +783,7 @@ function selfOnlySnapshot(): ProcessSnapshot {
 /** Ports Instabuild itself serves on (server API and web UI). */
 export function getProtectedPorts(env: NodeJS.ProcessEnv = process.env): Set<number> {
   const ports = new Set<number>();
-  for (const value of [env.PORT ?? '3008', env.AUTOMAKER_WEB_PORT ?? '3007']) {
+  for (const value of [env.PORT ?? '3008', readEnv('INSTABUILD_WEB_PORT', env) ?? '3007']) {
     const n = Number.parseInt(value, 10);
     if (Number.isInteger(n) && n > 0) ports.add(n);
   }
