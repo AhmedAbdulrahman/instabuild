@@ -14,6 +14,10 @@ _Avoid_: Task, ticket, card, story
 A Feature's private working copy of the Project, on its own branch. Every Run happens in its Feature's Worktree; agents never write to the Project's main copy, and no two Features share a Worktree.
 _Avoid_: Workspace, sandbox, lane, workstream
 
+**Branch Pattern**:
+A Project's rule for naming a Feature's branch, such as `feat/{key}-{slug}`. When the Feature is linked to an Issue, `{key}` is that Issue's own key, exactly as its tracker writes it (e.g. `PBSDE-1234`). It is set once per Project and never chosen by an agent.
+_Avoid_: Branch convention, naming scheme
+
 **Idea**:
 A candidate Feature that has not been committed to the Backlog, whoever proposed it. Ideas are refined, then either promoted or archived.
 _Avoid_: Suggestion (as a separate concept), draft, proposal
@@ -27,7 +31,7 @@ An Idea proposed by an agent rather than a person. It is a source of Ideas, not 
 _Avoid_: Analysis suggestion, AI feature
 
 **Issue**:
-A work item from an outside tracker (such as GitHub) that a Feature can be created from and stays linked to.
+A work item from an outside tracker (such as GitHub Issues or Jira) that a Feature can be created from and stays linked to. The tracker stays the source of the Issue's content; Instabuild only reports progress back to it.
 _Avoid_: Ticket, using "issue" for a Feature
 
 **Backlog Plan**:
@@ -73,7 +77,7 @@ A Feature confirmed finished (Verified, or accepted by a human from Needs Review
 _Avoid_: Completed, archived, closed, "done but not merged"
 
 **Merge**:
-Bringing a Feature's work from its Worktree into the Project's main copy. A Feature cannot be Done without it.
+Bringing a Feature's work from its Worktree into the Project's main copy, either directly or by its pull request being merged. A Feature cannot be Done without it, so an opened pull request is not yet a Merge.
 _Avoid_: Ship, land, integrate
 
 **Archive**:
@@ -107,8 +111,12 @@ A Chat whose purpose is to produce Ideas.
 _Avoid_: Ideation session, brainstorm
 
 **Context File**:
-A rule, convention or reference a person writes for a Project, which every agent working on that Project must follow.
-_Avoid_: Memory, prompt, instructions
+A rule, convention or reference a person writes for a Project inside Instabuild, which every agent working on that Project must follow. It is kept by Instabuild, not in the Project's repository; where it disagrees with an Instruction File, the Instruction File wins.
+_Avoid_: Memory, prompt
+
+**Instruction File**:
+A file in the Project's own repository that tells any AI tool how to work on it, such as `AGENTS.md`, `CLAUDE.md` or Copilot instructions. Every Run follows them, whichever provider runs it.
+_Avoid_: Context File, rules file
 
 **Memory**:
 Lessons agents record from their own Runs, given back to later agents when relevant. Written by agents, not people, and only from Runs whose Feature was Verified or accepted by a human.

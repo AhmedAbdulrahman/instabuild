@@ -30,16 +30,63 @@ export function isPipelineStatus(status: string | null | undefined): status is P
   return status.startsWith(prefix) && status.length > prefix.length;
 }
 
+/**
+ * Every status a Feature can be in (ADR 0001, "Feature states tell the truth").
+ *
+ * - `backlog`: not yet able to run
+ * - `ready`: Auto Mode may start it now
+ * - `in_progress` / `pipeline_*`: a Run is underway
+ * - `needs_review`: finished without automated verification; a human must confirm
+ * - `verified`: automated verification passed
+ * - `failed`: the Run ended without a trustworthy result (its own fault); partial work kept
+ * - `interrupted`: the Run was stopped from outside (a person, a server restart)
+ * - `merge_conflict`: the Merge failed (Conflicted)
+ * - `done`: confirmed (Verified, or accepted by a human from Needs Review)
+ */
 export type FeatureStatusWithPipeline =
   | 'backlog'
   | 'merge_conflict'
   | 'ready'
   | 'in_progress'
   | 'interrupted'
-  | 'waiting_approval'
+  | 'failed'
+  | 'needs_review'
   | 'verified'
-  | 'completed'
+  | 'done'
   | PipelineStatus;
+
+/**
+ * Statuses inherited from Automaker that ADR 0001 retired, mapped to their replacements.
+ * Old feature.json files may still contain these.
+ */
+const LEGACY_FEATURE_STATUSES: Readonly<Record<string, FeatureStatusWithPipeline>> = {
+  waiting_approval: 'needs_review',
+  completed: 'done',
+};
+
+/**
+ * Map a status that may come from an old feature.json to its current name.
+ * Current statuses (and unknown values) are returned unchanged.
+ */
+export function migrateFeatureStatus<T extends string | undefined>(
+  status: T
+): T | FeatureStatusWithPipeline {
+  if (typeof status !== 'string') return status;
+  return Object.prototype.hasOwnProperty.call(LEGACY_FEATURE_STATUSES, status)
+    ? LEGACY_FEATURE_STATUSES[status]
+    : status;
+}
+
+/**
+ * Rewrite a feature's legacy status in place.
+ * @returns true when the status was changed (so the caller can persist it)
+ */
+export function migrateLegacyFeatureStatus(feature: { status?: string }): boolean {
+  const migrated = migrateFeatureStatus(feature.status);
+  if (migrated === feature.status) return false;
+  feature.status = migrated;
+  return true;
+}
 
 export const PIPELINE_SUMMARY_SEPARATOR = '\n\n---\n\n';
 export const PIPELINE_SUMMARY_HEADER_PREFIX = '### ';

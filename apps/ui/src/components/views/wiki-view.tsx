@@ -204,7 +204,7 @@ export function WikiView() {
                 icon: LayoutGrid,
                 title: 'Kanban Board',
                 description:
-                  '4 columns: Backlog, In Progress, Waiting Approval, Verified. Drag and drop to manage feature lifecycle.',
+                  '4 columns: Backlog, In Progress, Needs Review, Verified. Drag and drop to manage feature lifecycle.',
               },
               {
                 icon: Bot,
@@ -315,7 +315,7 @@ export function WikiView() {
             <li className="text-foreground">
               <strong>Completion</strong>
               <p className="text-muted-foreground ml-5 mt-1">
-                On success, feature moves to "waiting_approval" for your review
+                On success, feature moves to "needs_review" for your review
               </p>
             </li>
             <li className="text-foreground">

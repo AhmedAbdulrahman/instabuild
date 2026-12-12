@@ -150,7 +150,7 @@ describe('resolver.ts', () => {
 
     it('should not mark features as blocked if dependencies are completed', () => {
       const features = [
-        createFeature('A', { status: 'completed' }),
+        createFeature('A', { status: 'done' }),
         createFeature('B', { dependencies: ['A'], status: 'pending' }),
       ];
 
@@ -244,7 +244,7 @@ describe('resolver.ts', () => {
     });
 
     it('should return true when all dependencies are completed', () => {
-      const dep = createFeature('Dep', { status: 'completed' });
+      const dep = createFeature('Dep', { status: 'done' });
       const feature = createFeature('A', { dependencies: ['Dep'] });
       const allFeatures = [dep, feature];
 
@@ -253,7 +253,7 @@ describe('resolver.ts', () => {
 
     // A Feature is Blocked while any dependency is not yet Done (merged).
     // Verified, Needs Review and running Features are not Done.
-    it.each(['verified', 'waiting_approval', 'in_progress', 'backlog', 'failed'])(
+    it.each(['verified', 'needs_review', 'in_progress', 'backlog', 'failed'])(
       'should return false when a dependency is %s (not Done)',
       (status) => {
         const dep = createFeature('Dep', { status });
@@ -300,7 +300,7 @@ describe('resolver.ts', () => {
     });
 
     it('should check all dependencies', () => {
-      const dep1 = createFeature('Dep1', { status: 'completed' });
+      const dep1 = createFeature('Dep1', { status: 'done' });
       const dep2 = createFeature('Dep2', { status: 'pending' });
       const feature = createFeature('A', { dependencies: ['Dep1', 'Dep2'] });
       const allFeatures = [dep1, dep2, feature];
@@ -318,7 +318,7 @@ describe('resolver.ts', () => {
     });
 
     it('should return empty array when all dependencies are completed', () => {
-      const dep = createFeature('Dep', { status: 'completed' });
+      const dep = createFeature('Dep', { status: 'done' });
       const feature = createFeature('A', { dependencies: ['Dep'] });
       const allFeatures = [dep, feature];
 
@@ -367,7 +367,7 @@ describe('resolver.ts', () => {
 
     it('should return all incomplete dependencies', () => {
       const dep1 = createFeature('Dep1', { status: 'pending' });
-      const dep2 = createFeature('Dep2', { status: 'completed' });
+      const dep2 = createFeature('Dep2', { status: 'done' });
       const dep3 = createFeature('Dep3', { status: 'running' });
       const feature = createFeature('A', { dependencies: ['Dep1', 'Dep2', 'Dep3'] });
       const allFeatures = [dep1, dep2, dep3, feature];
@@ -382,7 +382,7 @@ describe('resolver.ts', () => {
   describe('getBlockingDependenciesFromMap', () => {
     it('should match getBlockingDependencies when using a feature map', () => {
       const dep1 = createFeature('Dep1', { status: 'pending' });
-      const dep2 = createFeature('Dep2', { status: 'completed' });
+      const dep2 = createFeature('Dep2', { status: 'done' });
       const dep3 = createFeature('Dep3', { status: 'running' });
       const feature = createFeature('A', { dependencies: ['Dep1', 'Dep2', 'Dep3'] });
       const allFeatures = [dep1, dep2, dep3, feature];
@@ -396,14 +396,14 @@ describe('resolver.ts', () => {
 
   describe('isDone', () => {
     it('should treat only the Done status as done', () => {
-      expect(isDone(createFeature('A', { status: 'completed' }))).toBe(true);
-      for (const status of ['verified', 'waiting_approval', 'in_progress', 'backlog', 'failed']) {
+      expect(isDone(createFeature('A', { status: 'done' }))).toBe(true);
+      for (const status of ['verified', 'needs_review', 'in_progress', 'backlog', 'failed']) {
         expect(isDone(createFeature('A', { status }))).toBe(false);
       }
     });
 
     it('should agree with getBlockingDependencies and areDependenciesSatisfied', () => {
-      const statuses = ['completed', 'verified', 'in_progress', 'waiting_approval', 'backlog'];
+      const statuses = ['done', 'verified', 'in_progress', 'needs_review', 'backlog'];
       for (const status of statuses) {
         const dep = createFeature('Dep', { status });
         const feature = createFeature('A', { dependencies: ['Dep'] });

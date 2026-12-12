@@ -109,7 +109,8 @@ export function NotificationsView() {
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
-      case 'feature_waiting_approval':
+      case 'feature_needs_review':
+      case 'feature_waiting_approval': // legacy name, still in old notifications
         return <Bell className="h-5 w-5 text-yellow-500" />;
       case 'feature_verified':
         return <Check className="h-5 w-5 text-green-500" />;

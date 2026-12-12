@@ -180,10 +180,8 @@ function detectCycles(features: Feature[], featureMap: Map<string, Feature>): st
  * This is the single source of truth for "is this dependency satisfied?".
  * Only Done counts; Verified, Needs Review and running Features are not Done,
  * because a dependent's Worktree would not yet contain their code (ADR 0002).
- *
- * `completed` is the stored name for Done until the status rename lands.
  */
-export const DONE_STATUSES: readonly string[] = ['completed'];
+export const DONE_STATUSES: readonly string[] = ['done'];
 
 /**
  * Whether a Feature is Done (confirmed finished and Merged).

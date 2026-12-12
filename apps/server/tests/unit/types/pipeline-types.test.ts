@@ -20,7 +20,7 @@ describe('isPipelineStatus', () => {
     expect(isPipelineStatus('backlog')).toBe(false);
     expect(isPipelineStatus('ready')).toBe(false);
     expect(isPipelineStatus('interrupted')).toBe(false);
-    expect(isPipelineStatus('waiting_approval')).toBe(false);
+    expect(isPipelineStatus('needs_review')).toBe(false);
     expect(isPipelineStatus('verified')).toBe(false);
     expect(isPipelineStatus('completed')).toBe(false);
   });

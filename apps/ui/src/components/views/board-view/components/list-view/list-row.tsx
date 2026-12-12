@@ -51,7 +51,7 @@ const IndicatorBadges = memo(function IndicatorBadges({
   const [isJustFinished, setIsJustFinished] = useState(false);
 
   useEffect(() => {
-    if (!feature.justFinishedAt || feature.status !== 'waiting_approval' || feature.error) {
+    if (!feature.justFinishedAt || feature.status !== 'needs_review' || feature.error) {
       setIsJustFinished(false);
       return;
     }
@@ -233,7 +233,8 @@ export const ListRow = memo(function ListRow({
     !isInExecutionState &&
     (feature.status === 'backlog' ||
       feature.status === 'ready' ||
-      feature.status === 'interrupted');
+      feature.status === 'interrupted' ||
+      feature.status === 'failed');
   const showRunningVisuals = isActivelyRunning || isRunningWithStaleStatus;
 
   const handleRowClick = useCallback(

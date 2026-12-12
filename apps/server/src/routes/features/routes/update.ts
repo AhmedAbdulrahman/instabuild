@@ -4,7 +4,7 @@
 
 import type { Request, Response } from 'express';
 import { FeatureLoader } from '../../../services/feature-loader.js';
-import type { Feature, FeatureStatus } from '@automaker/types';
+import type { Feature, FeatureStatusWithPipeline } from '@automaker/types';
 import type { EventEmitter } from '../../../lib/events.js';
 import { getErrorMessage, logError } from '../common.js';
 import { createLogger } from '@automaker/utils';
@@ -12,7 +12,7 @@ import { createLogger } from '@automaker/utils';
 const logger = createLogger('features/update');
 
 // Statuses that should trigger syncing to app_spec.txt
-const SYNC_TRIGGER_STATUSES: FeatureStatus[] = ['verified', 'completed'];
+const SYNC_TRIGGER_STATUSES: FeatureStatusWithPipeline[] = ['verified', 'done'];
 
 export function createUpdateHandler(featureLoader: FeatureLoader, events?: EventEmitter) {
   return async (req: Request, res: Response): Promise<void> => {
@@ -47,8 +47,8 @@ export function createUpdateHandler(featureLoader: FeatureLoader, events?: Event
         res.status(404).json({ success: false, error: `Feature ${featureId} not found` });
         return;
       }
-      const previousStatus = currentFeature.status as FeatureStatus;
-      const newStatus = updates.status as FeatureStatus | undefined;
+      const previousStatus = currentFeature.status as FeatureStatusWithPipeline;
+      const newStatus = updates.status as FeatureStatusWithPipeline | undefined;
 
       const updated = await featureLoader.update(
         projectPath,
@@ -59,7 +59,7 @@ export function createUpdateHandler(featureLoader: FeatureLoader, events?: Event
         preEnhancementDescription
       );
 
-      // Emit completion event and sync to app_spec.txt when status transitions to verified/completed
+      // Emit completion event and sync to app_spec.txt when status transitions to verified/done
       if (newStatus && SYNC_TRIGGER_STATUSES.includes(newStatus) && previousStatus !== newStatus) {
         events?.emit('feature:completed', {
           featureId,
@@ -67,7 +67,7 @@ export function createUpdateHandler(featureLoader: FeatureLoader, events?: Event
           projectPath,
           passes: true,
           message:
-            newStatus === 'verified' ? 'Feature verified manually' : 'Feature completed manually',
+            newStatus === 'verified' ? 'Feature verified manually' : 'Feature marked done manually',
           executionMode: 'manual',
         });
 

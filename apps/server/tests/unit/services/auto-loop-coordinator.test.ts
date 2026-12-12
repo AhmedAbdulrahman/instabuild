@@ -542,7 +542,7 @@ describe('auto-loop-coordinator.ts', () => {
       const completedDep: Feature = {
         ...testFeature,
         id: 'feature-dep',
-        status: 'completed',
+        status: 'done',
         title: 'Completed Dependency',
       };
       const unblockedFeature: Feature = {
@@ -572,7 +572,7 @@ describe('auto-loop-coordinator.ts', () => {
 
     // A dependency counts only once it is Done (merged). Verified or still
     // running dependencies keep the dependent Blocked (ADR 0002, issue #2).
-    it.each(['verified', 'in_progress', 'waiting_approval'])(
+    it.each(['verified', 'in_progress', 'needs_review'])(
       'does not pick features whose dependency is %s (not Done)',
       async (depStatus) => {
         const notDoneDep: Feature = {
@@ -610,7 +610,7 @@ describe('auto-loop-coordinator.ts', () => {
       const completedDep: Feature = {
         ...testFeature,
         id: 'feature-dep',
-        status: 'completed',
+        status: 'done',
         title: 'Completed Dep',
       };
       const blockedHighPriority: Feature = {
@@ -1117,7 +1117,7 @@ describe('auto-loop-coordinator.ts', () => {
       const completedFeature: Feature = {
         ...testFeature,
         id: 'feature-1',
-        status: 'completed',
+        status: 'done',
         title: 'Completed Feature',
       };
 

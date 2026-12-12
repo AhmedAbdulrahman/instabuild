@@ -105,7 +105,7 @@ test.describe('Running Task Card Display', () => {
     });
 
     // Block resume-interrupted for our project so the server does not "resume" our
-    // in_progress feature (mock agent would complete and set status to waiting_approval).
+    // in_progress feature (mock agent would complete and set status to needs_review).
     await page.route('**/api/auto-mode/resume-interrupted', async (route) => {
       if (route.request().method() !== 'POST') return route.continue();
       try {
@@ -206,7 +206,7 @@ test.describe('Running Task Card Display', () => {
       if (inProgressFromApi && inProgressFromApi.status !== 'in_progress') {
         throw new Error(
           `Server returned feature ${inProgressFeatureId} with status "${inProgressFromApi.status}" instead of "in_progress". ` +
-            `Startup reconciliation resets in_progress→backlog; the board also calls resume-interrupted on load, which can set status to waiting_approval. ` +
+            `Startup reconciliation resets in_progress→backlog; the board also calls resume-interrupted on load, which can set status to needs_review. ` +
             `This test blocks resume-interrupted for the test project so the feature stays in_progress.`
         );
       }

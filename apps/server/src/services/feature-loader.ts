@@ -5,6 +5,7 @@
 
 import path from 'path';
 import type { Feature, DescriptionHistoryEntry } from '@automaker/types';
+import { migrateLegacyFeatureStatus } from '@automaker/types';
 import {
   createLogger,
   atomicWriteJson,
@@ -233,6 +234,8 @@ export class FeatureLoader {
           delete feature.titleGenerating;
         }
 
+        await this.migrateStatusOnLoad(featureJsonPath, feature);
+
         return feature;
       });
 
@@ -338,7 +341,31 @@ export class FeatureLoader {
       delete feature.titleGenerating;
     }
 
+    if (feature) {
+      await this.migrateStatusOnLoad(featureJsonPath, feature);
+    }
+
     return feature;
+  }
+
+  /**
+   * Rename statuses retired by ADR 0001 (waiting_approval -> needs_review,
+   * completed -> done) and write the migrated feature back, so old feature.json
+   * files are upgraded the first time they are loaded.
+   */
+  private async migrateStatusOnLoad(featureJsonPath: string, feature: Feature): Promise<void> {
+    const previousStatus = feature.status;
+    if (!migrateLegacyFeatureStatus(feature)) return;
+
+    logger.info(
+      `Migrating feature ${feature.id} status from ${previousStatus} to ${feature.status}`
+    );
+    try {
+      await atomicWriteJson(featureJsonPath, feature, { backupCount: DEFAULT_BACKUP_COUNT });
+    } catch (error) {
+      // The in-memory feature is already migrated; persisting is retried on next load
+      logger.warn(`Failed to persist migrated status for feature ${feature.id}:`, error);
+    }
   }
 
   /**
