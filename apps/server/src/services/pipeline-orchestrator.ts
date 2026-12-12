@@ -31,12 +31,11 @@ import type { SettingsService } from './settings-service.js';
 import type { ConcurrencyManager } from './concurrency-manager.js';
 import { pipelineService } from './pipeline-service.js';
 import type { TestRunnerService, TestRunStatus } from './test-runner-service.js';
-import { performMerge } from './merge-service.js';
+import type { OpenPullRequestFn } from './execution-types.js';
 import type {
   PipelineContext,
   PipelineStatusInfo,
   StepResult,
-  MergeResult,
   UpdateFeatureStatusFn,
   BuildFeaturePromptFn,
   ExecuteFeatureFn,
@@ -48,7 +47,6 @@ export type {
   PipelineContext,
   PipelineStatusInfo,
   StepResult,
-  MergeResult,
   UpdateFeatureStatusFn,
   BuildFeaturePromptFn,
   ExecuteFeatureFn,
@@ -70,7 +68,9 @@ export class PipelineOrchestrator {
     private loadContextFilesFn: typeof loadContextFiles,
     private buildFeaturePromptFn: BuildFeaturePromptFn,
     private executeFeatureFn: ExecuteFeatureFn,
-    private runAgentFn: RunAgentFn
+    private runAgentFn: RunAgentFn,
+    /** Opens the pull request when a pipeline finishes (ADR 0004); never throws */
+    private openPullRequestFn?: OpenPullRequestFn
   ) {}
 
   async executePipeline(ctx: PipelineContext): Promise<void> {
@@ -159,10 +159,6 @@ export class PipelineOrchestrator {
         totalSteps: steps.length,
         projectPath,
       });
-    }
-    if (ctx.branchName) {
-      const mergeResult = await this.attemptMerge(ctx);
-      if (!mergeResult.success && mergeResult.hasConflicts) return;
     }
   }
 
@@ -284,6 +280,30 @@ export class PipelineOrchestrator {
     );
   }
 
+  /**
+   * Instabuild never merges (ADR 0004): a finished pipeline opens a pull request. A failure is
+   * recorded on the Feature by the callback and never fails the Run.
+   */
+  private async openPullRequest(
+    projectPath: string,
+    feature: Feature,
+    knownWorktreePath?: string | null
+  ): Promise<void> {
+    if (!this.openPullRequestFn) return;
+    try {
+      let worktreePath = knownWorktreePath ?? null;
+      if (!worktreePath && feature.branchName) {
+        worktreePath = await this.worktreeResolver.findWorktreeForBranch(
+          projectPath,
+          feature.branchName
+        );
+      }
+      await this.openPullRequestFn({ projectPath, feature, worktreePath });
+    } catch (error) {
+      logger.warn(`Could not open a pull request for Feature ${feature.id}:`, error);
+    }
+  }
+
   /** Resume from a specific step index */
   async resumeFromStep(
     projectPath: string,
@@ -310,6 +330,7 @@ export class PipelineOrchestrator {
       if (!pipelineService.isPipelineStatus(nextStatus)) {
         const finalStatus = await this.resolveCompletionStatus(projectPath, featureId, feature);
         await this.updateFeatureStatusFn(projectPath, featureId, finalStatus);
+        await this.openPullRequest(projectPath, feature);
         const runningEntryForExcluded = this.concurrencyManager.getRunningFeature(featureId);
         if (runningEntryForExcluded?.isAutoMode) {
           this.eventBus.emitAutoModeEvent('auto_mode_feature_complete', {
@@ -336,6 +357,7 @@ export class PipelineOrchestrator {
     if (stepsToExecute.length === 0) {
       const finalStatus = await this.resolveCompletionStatus(projectPath, featureId, feature);
       await this.updateFeatureStatusFn(projectPath, featureId, finalStatus);
+      await this.openPullRequest(projectPath, feature);
       const runningEntryForAllExcluded = this.concurrencyManager.getRunningFeature(featureId);
       if (runningEntryForAllExcluded?.isAutoMode) {
         this.eventBus.emitAutoModeEvent('auto_mode_feature_complete', {
@@ -415,8 +437,6 @@ export class PipelineOrchestrator {
       await this.executePipeline(context);
       pipelineCompleted = true;
 
-      // Re-fetch feature to check if executePipeline set a terminal status (e.g., merge_conflict)
-      const reloadedFeature = await this.featureStateManager.loadFeature(projectPath, featureId);
       const finalStatus = await this.resolveCompletionStatus(
         projectPath,
         featureId,
@@ -424,10 +444,10 @@ export class PipelineOrchestrator {
         worktreePath
       );
 
-      // Only update status if not already in a terminal state
-      if (reloadedFeature && reloadedFeature.status !== 'merge_conflict') {
-        await this.updateFeatureStatusFn(projectPath, featureId, finalStatus);
-      }
+      await this.updateFeatureStatusFn(projectPath, featureId, finalStatus);
+      // Instabuild never merges: the finished pipeline opens a pull request instead.
+      // A failure is recorded on the Feature and never fails the Run.
+      await this.openPullRequest(projectPath, feature, worktreePath);
       logger.info(`Pipeline resume completed for feature ${featureId}`);
       if (runningEntry.isAutoMode) {
         this.eventBus.emitAutoModeEvent('auto_mode_feature_complete', {
@@ -465,7 +485,7 @@ export class PipelineOrchestrator {
           );
         }
         logger.error(`Pipeline resume failed for ${featureId}:`, error);
-        // Don't overwrite terminal states like 'merge_conflict' that were set during pipeline execution
+        // Don't overwrite Conflicted, which the pull request step may have set
         const currentFeature = await this.featureStateManager.loadFeature(projectPath, featureId);
         if (currentFeature?.status !== 'merge_conflict') {
           await this.updateFeatureStatusFn(projectPath, featureId, fallbackStatus);
@@ -625,61 +645,6 @@ export class PipelineOrchestrator {
         resolve({ status: 'failed', exitCode: null, duration: 600000 });
       }, 600000);
     });
-  }
-
-  /** Attempt to merge feature branch (REQ-F05) */
-  async attemptMerge(context: PipelineContext): Promise<MergeResult> {
-    const { projectPath, featureId, branchName, worktreePath, feature } = context;
-    if (!branchName) return { success: false, error: 'No branch name for merge' };
-
-    logger.info(`Attempting auto-merge for feature ${featureId} (branch: ${branchName})`);
-    try {
-      // Get the primary branch dynamically instead of hardcoding 'main'
-      const targetBranch = await this.worktreeResolver.getCurrentBranch(projectPath);
-
-      // Call merge service directly instead of HTTP fetch
-      const result = await performMerge(
-        projectPath,
-        branchName,
-        worktreePath || projectPath,
-        targetBranch || 'main',
-        {
-          deleteWorktreeAndBranch: false,
-        },
-        this.eventBus.getUnderlyingEmitter()
-      );
-
-      if (!result.success) {
-        if (result.hasConflicts) {
-          await this.updateFeatureStatusFn(projectPath, featureId, 'merge_conflict');
-          this.eventBus.emitAutoModeEvent('pipeline_merge_conflict', {
-            featureId,
-            branchName,
-            projectPath,
-          });
-          return { success: false, hasConflicts: true, needsAgentResolution: true };
-        }
-        return { success: false, error: result.error };
-      }
-
-      logger.info(`Auto-merge successful for feature ${featureId}`);
-      const runningEntryForMerge = this.concurrencyManager.getRunningFeature(featureId);
-      if (runningEntryForMerge?.isAutoMode) {
-        this.eventBus.emitAutoModeEvent('auto_mode_feature_complete', {
-          featureId,
-          featureName: feature.title,
-          branchName,
-          executionMode: 'auto',
-          passes: true,
-          message: 'Pipeline completed and merged',
-          projectPath,
-        });
-      }
-      return { success: true };
-    } catch (error) {
-      logger.error(`Merge failed for ${featureId}:`, error);
-      return { success: false, error: (error as Error).message };
-    }
   }
 
   /** Shared helper to parse test output lines and extract failure information */

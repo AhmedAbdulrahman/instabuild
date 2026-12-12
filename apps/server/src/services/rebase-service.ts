@@ -2,7 +2,7 @@
  * RebaseService - Rebase git operations without HTTP
  *
  * Handles git rebase operations with conflict detection and reporting.
- * Follows the same pattern as merge-service.ts and cherry-pick-service.ts.
+ * Follows the same pattern as cherry-pick-service.ts.
  */
 
 import fs from 'fs/promises';

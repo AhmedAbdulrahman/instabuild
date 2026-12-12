@@ -64,6 +64,7 @@ export type {
   FeatureTextFilePath,
   DescriptionHistoryEntry,
   FeatureExport,
+  FeaturePullRequest,
   FeatureImport,
   FeatureImportResult,
   ParsedTask,

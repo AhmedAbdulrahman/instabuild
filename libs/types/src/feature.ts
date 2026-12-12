@@ -148,7 +148,19 @@ export interface Feature {
   issueUpdatedAt?: string;
   /** Progress reported to the linked Jira Issue (In Progress, In Review, Done) and the last failure */
   issueSync?: FeatureIssueSync;
+  /** The pull request Instabuild opened when the Run finished, or why it could not (ADR 0004) */
+  pullRequest?: FeaturePullRequest;
   [key: string]: unknown; // Keep catch-all for extensibility
+}
+
+/** The pull request opened for a finished Run */
+export interface FeaturePullRequest {
+  url?: string;
+  number?: number;
+  /** Why opening the pull request failed; the Run itself still finished */
+  error?: string;
+  /** ISO timestamp of the attempt */
+  at: string;
 }
 
 /**

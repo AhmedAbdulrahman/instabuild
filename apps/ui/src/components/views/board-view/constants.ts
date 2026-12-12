@@ -144,7 +144,7 @@ export function getPipelineInsertIndex(): number {
  * - 'ready': Feature has an approved plan, waiting for execution
  * - 'interrupted': Run stopped from outside (user stopped it, server restart)
  * - 'failed': Run ended without a trustworthy result; partial work kept
- * - 'merge_conflict': Automatic merge failed, user must resolve conflicts
+ * - 'merge_conflict': the feature's pull request cannot be merged (conflicts), user must resolve them
  *
  * Used to determine row click behavior and menu actions when a feature is running
  * but its status hasn't updated yet (race condition during WebSocket/cache sync).

@@ -134,8 +134,6 @@ export interface WorktreePanelProps {
   onStashPopConflict?: (conflictInfo: StashPopConflictInfo) => void;
   /** Called when stash apply/pop results in merge conflicts and user wants AI resolution */
   onStashApplyConflict?: (conflictInfo: StashApplyConflictInfo) => void;
-  /** Called when a branch is deleted during merge - features should be reassigned to main */
-  onBranchDeletedDuringMerge?: (branchName: string) => void;
   onRemovedWorktrees?: (removedWorktrees: Array<{ path: string; branch: string }>) => void;
   runningFeatureIds?: string[];
   features?: FeatureInfo[];

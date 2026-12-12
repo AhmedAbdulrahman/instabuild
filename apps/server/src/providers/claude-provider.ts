@@ -11,6 +11,7 @@ import {
   type Options,
   type SDKUserMessage,
 } from '@anthropic-ai/claude-agent-sdk';
+import { CLAUDE_NO_ATTRIBUTION_SETTINGS } from '../lib/ai-attribution.js';
 import { BaseProvider } from './base-provider.js';
 import { checkShellCommand } from '../lib/process-guard.js';
 import { classifyError, getUserFriendlyErrorMessage, createLogger } from '@automaker/utils';
@@ -296,6 +297,10 @@ export class ClaudeProvider extends BaseProvider {
       ...(sdkSessionId && conversationHistory && conversationHistory.length > 0
         ? { resume: sdkSessionId }
         : {}),
+      // ADR 0004: Claude Code adds `Co-Authored-By: Claude` and a "Generated with" line to
+      // commits and pull requests by default. These flag settings outrank the project's and the
+      // user's own settings files.
+      extraArgs: { settings: JSON.stringify(CLAUDE_NO_ATTRIBUTION_SETTINGS) },
       // Forward settingSources for CLAUDE.md file loading
       ...(options.settingSources && { settingSources: options.settingSources }),
       // Forward MCP servers configuration

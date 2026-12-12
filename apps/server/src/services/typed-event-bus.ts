@@ -44,7 +44,6 @@ export type AutoModeEventType =
   | 'pipeline_step_started'
   | 'pipeline_step_complete'
   | 'pipeline_test_failed'
-  | 'pipeline_merge_conflict'
   | 'feature_status_changed'
   | 'features_reconciled';
 

@@ -2261,20 +2261,6 @@ export class HttpApiClient implements ElectronAPI {
 
   // Worktree API
   worktree: WorktreeAPI = {
-    mergeFeature: (
-      projectPath: string,
-      branchName: string,
-      worktreePath: string,
-      targetBranch?: string,
-      options?: object
-    ) =>
-      this.post('/api/worktree/merge', {
-        projectPath,
-        branchName,
-        worktreePath,
-        targetBranch,
-        options,
-      }),
     getInfo: (projectPath: string, featureId: string) =>
       this.post('/api/worktree/info', { projectPath, featureId }),
     getStatus: (projectPath: string, featureId: string) =>
