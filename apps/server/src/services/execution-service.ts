@@ -430,6 +430,8 @@ Please continue from where you left off and complete all remaining tasks. Use th
             projectPath,
             planningMode: 'skip',
             requirePlanApproval: false,
+            // Append to the earlier Runs' output rather than starting agent-output.md over
+            previousContent: await this.readAgentOutput(projectPath, featureId),
             systemPrompt: combinedSystemPrompt || undefined,
             autoLoadClaudeMd,
             useClaudeCodeSystemPrompt,

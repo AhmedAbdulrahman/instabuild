@@ -871,6 +871,45 @@ describe('execution-service.ts', () => {
       );
     });
 
+    it('appends each retry to the existing agent output instead of overwriting it', async () => {
+      const pendingFeature: Feature = {
+        ...testFeature,
+        planSpec: {
+          status: 'approved',
+          content: 'Plan',
+          tasks: [
+            { id: 'T001', title: 'Task 1', status: 'completed', description: 'First task' },
+            { id: 'T002', title: 'Task 2', status: 'pending', description: 'Second task' },
+          ],
+          tasksCompleted: 1,
+        },
+      };
+      const doneFeature: Feature = {
+        ...pendingFeature,
+        planSpec: {
+          ...pendingFeature.planSpec!,
+          tasks: pendingFeature.planSpec!.tasks!.map((t) => ({ ...t, status: 'completed' })),
+        },
+      };
+      let loadCallCount = 0;
+      mockLoadFeatureFn = vi
+        .fn()
+        .mockImplementation(() => (++loadCallCount <= 2 ? pendingFeature : doneFeature));
+      const firstRunOutput = 'First Run output: implemented T001';
+      vi.mocked(secureFs.readFile).mockResolvedValue(firstRunOutput);
+
+      const svc = createServiceWithMocks();
+      await svc.executeFeature('/test/project', 'feature-1', false, false, undefined, {
+        continuationPrompt: 'Continue',
+        _calledInternally: true,
+      });
+
+      expect(mockRunAgentFn).toHaveBeenCalledTimes(2);
+      expect(mockRunAgentFn.mock.calls[1][7]).toEqual(
+        expect.objectContaining({ previousContent: firstRunOutput })
+      );
+    });
+
     it('respects maximum retry attempts', async () => {
       const featureAlwaysPending: Feature = {
         ...testFeature,
