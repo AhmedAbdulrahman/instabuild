@@ -400,7 +400,7 @@ sudo dnf remove automaker
 - [Main README](../README.md) - Project overview
 - [CONTRIBUTING.md](../CONTRIBUTING.md) - Contributing guide
 - [GitHub Issues](https://github.com/AhmedAbdulrahman/instabuild/issues) - Bug reports & feature requests
-- [Discussions](https://github.com/AhmedAbdulrahman/instabuild/discussions) - Questions & community
+- [Issues](https://github.com/AhmedAbdulrahman/instabuild/issues) - Questions and bug reports
 
 ### Reporting Issues
 
