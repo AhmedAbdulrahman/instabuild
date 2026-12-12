@@ -58,7 +58,7 @@ describe('BranchNameService', () => {
     });
   });
 
-  it('fails with "link a Jira Issue first" when the enforcing rule needs a key', async () => {
+  it('names a Feature with no Issue without a key even when the rule needs one', async () => {
     const { service } = fakeSettingsService({
       branchPattern: {
         pattern: '{key}-{slug}',
@@ -67,11 +67,7 @@ describe('BranchNameService', () => {
     });
     const names = new BranchNameService(service, { listExistingBranches: async () => new Set() });
     const result = await names.generate('/p', { title: 'Fix login' });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error).toMatch(/link a Jira Issue first/);
-      expect(result.missingIssueKey).toBe(true);
-    }
+    expect(result).toEqual({ success: true, branchName: 'fix-login' });
   });
 
   it('detects and stores an unconfirmed pattern the first time a Project needs one', async () => {

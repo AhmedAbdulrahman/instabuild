@@ -701,6 +701,40 @@ describe('PipelineOrchestrator', () => {
       );
     });
 
+    it('resumes a Feature with no branch in a Worktree the server made, not the main copy', async () => {
+      const ensure = vi
+        .fn()
+        .mockResolvedValue({ branchName: 'feat/x', worktreePath: '/test/wt/feat-x' });
+      const orch = new PipelineOrchestrator(
+        mockEventBus,
+        mockFeatureStateManager,
+        mockAgentExecutor,
+        mockTestRunnerService,
+        mockWorktreeResolver,
+        mockConcurrencyManager,
+        mockSettingsService,
+        mockUpdateFeatureStatusFn,
+        mockLoadContextFilesFn,
+        mockBuildFeaturePromptFn,
+        mockExecuteFeatureFn,
+        mockRunAgentFn,
+        undefined,
+        ensure
+      );
+
+      await orch.resumeFromStep(
+        '/test/project',
+        { ...testFeature, branchName: undefined },
+        false,
+        0,
+        testConfig
+      );
+
+      expect(ensure).toHaveBeenCalled();
+      expect(mockRunAgentFn).toHaveBeenCalled();
+      expect(mockRunAgentFn.mock.calls[0][0]).toContain('feat-x');
+    });
+
     it('opens a pull request after the remaining steps finish, and never merges', async () => {
       const openPullRequest = vi.fn().mockResolvedValue(undefined);
       const orch = new PipelineOrchestrator(

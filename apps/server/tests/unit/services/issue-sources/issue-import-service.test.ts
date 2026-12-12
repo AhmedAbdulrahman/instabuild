@@ -214,4 +214,56 @@ describe('IssueImportService', () => {
     expect(feature.acceptanceCriteria).toBeUndefined();
     expect(feature.priority).toBe(3);
   });
+
+  describe('branches', () => {
+    const namer = vi.fn(async (_p: string, input: { issueKey?: string; title: string }) => ({
+      success: true as const,
+      branchName: `feat/${input.issueKey}-x`,
+    }));
+
+    beforeEach(() => {
+      namer.mockClear();
+      service = new IssueImportService(store, [source], namer);
+    });
+
+    it('names a branch with its Issue key for every imported Feature', async () => {
+      await service.importIssues(projectPath, 'jira');
+      expect(store.features.get('issue-jira-1')?.branchName).toBe('feat/PBSDE-1-x');
+      expect(store.features.get('issue-jira-2')?.branchName).toBe('feat/PBSDE-2-x');
+      expect(namer).toHaveBeenCalledWith(projectPath, {
+        issueKey: 'PBSDE-1',
+        issueType: 'Story',
+        title: 'Story 1',
+      });
+    });
+
+    it('names a branch for an already imported Feature that has none', async () => {
+      await new IssueImportService(store, [source]).importIssues(projectPath, 'jira');
+      expect(store.features.get('issue-jira-1')?.branchName).toBeUndefined();
+      await service.importIssues(projectPath, 'jira');
+      expect(store.features.get('issue-jira-1')?.branchName).toBe('feat/PBSDE-1-x');
+    });
+
+    it('never overwrites a branch a Feature already has', async () => {
+      await service.importIssues(projectPath, 'jira');
+      store.features.set('issue-jira-1', {
+        ...store.features.get('issue-jira-1')!,
+        branchName: 'my/own-branch',
+      });
+      namer.mockClear();
+      await service.importIssues(projectPath, 'jira');
+      expect(store.features.get('issue-jira-1')?.branchName).toBe('my/own-branch');
+      expect(namer).not.toHaveBeenCalledWith(
+        projectPath,
+        expect.objectContaining({ issueKey: 'PBSDE-1' })
+      );
+    });
+
+    it('still imports a Feature when its branch cannot be named', async () => {
+      namer.mockResolvedValueOnce({ success: false, error: 'bad' } as never);
+      const result = await service.importIssues(projectPath, 'jira');
+      expect(result.created).toHaveLength(2);
+      expect(store.features.get('issue-jira-1')?.branchName).toBeUndefined();
+    });
+  });
 });

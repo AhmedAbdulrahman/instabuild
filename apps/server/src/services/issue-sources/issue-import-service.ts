@@ -13,6 +13,7 @@
  */
 
 import type {
+  BranchNameInput,
   Feature,
   Issue,
   IssueImportResult,
@@ -30,6 +31,12 @@ export interface IssueImportFeatureStore {
   create(projectPath: string, featureData: Partial<Feature>): Promise<Feature>;
   update(projectPath: string, featureId: string, updates: Partial<Feature>): Promise<Feature>;
 }
+
+/** Names a branch for a Feature from the Project's Branch Pattern (the server's BranchNameService) */
+export type IssueImportBranchNamer = (
+  projectPath: string,
+  input: BranchNameInput
+) => Promise<{ success: true; branchName: string } | { success: false; error: string }>;
 
 /** Feature priority (1 high, 2 medium, 3 low) from a tracker priority name */
 export function featurePriorityFromIssue(priority: string | undefined): number {
@@ -79,7 +86,9 @@ export class IssueImportService {
 
   constructor(
     private readonly features: IssueImportFeatureStore,
-    sources: IssueSource[]
+    sources: IssueSource[],
+    /** When given, every imported Feature gets a branch named from the Branch Pattern */
+    private readonly nameBranch?: IssueImportBranchNamer
   ) {
     for (const source of sources) {
       this.sources.set(source.id, source);
@@ -104,6 +113,23 @@ export class IssueImportService {
     });
     this.running.set(lockKey, run);
     return run;
+  }
+
+  /** A branch name for the Issue's Feature, or undefined when none can be made (a Run then retries) */
+  private async branchFor(projectPath: string, issue: Issue): Promise<string | undefined> {
+    if (!this.nameBranch) return undefined;
+    try {
+      const named = await this.nameBranch(projectPath, {
+        issueKey: issue.key,
+        issueType: issue.type,
+        title: issue.title,
+      });
+      if (named.success) return named.branchName;
+      logger.warn(`Could not name a branch for ${issue.key}: ${named.error}`);
+    } catch (error) {
+      logger.warn(`Could not name a branch for ${issue.key}:`, error);
+    }
+    return undefined;
   }
 
   private async runImport(
@@ -148,6 +174,11 @@ export class IssueImportService {
 
       if (linked) {
         const patch = diff(linked, issue);
+        // An imported Feature always has a branch; one it already has is never replaced
+        if (!linked.branchName?.trim()) {
+          const branchName = await this.branchFor(projectPath, issue);
+          if (branchName) patch.branchName = branchName;
+        }
         if (Object.keys(patch).length === 0) {
           result.unchanged.push(linked.id);
         } else {
@@ -162,9 +193,11 @@ export class IssueImportService {
         // Same Issue listed twice by the tracker; already handled above
         continue;
       }
+      const branchName = await this.branchFor(projectPath, issue);
       await this.features.create(projectPath, {
         id,
         ...issueFields(issue),
+        ...(branchName ? { branchName } : {}),
         category: `From ${source.displayName}`,
         status: 'backlog',
         passes: false,

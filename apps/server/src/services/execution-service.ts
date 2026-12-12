@@ -26,6 +26,7 @@ import { verifyAndDecide, saveServerVerification } from '../lib/server-verificat
 import { extractSummary } from './spec-parser.js';
 import type { TypedEventBus } from './typed-event-bus.js';
 import type { ConcurrencyManager, RunningFeature } from './concurrency-manager.js';
+import type { EnsureFeatureWorktreeFn } from './feature-worktree-service.js';
 import type { WorktreeResolver } from './worktree-resolver.js';
 import type { SettingsService } from './settings-service.js';
 import { pipelineService } from './pipeline-service.js';
@@ -108,7 +109,9 @@ export class ExecutionService {
     private saveExecutionStateFn: SaveExecutionStateFn,
     private loadContextFilesFn: LoadContextFilesFn,
     /** Opens the pull request when a Run finishes (ADR 0004); never throws */
-    private openPullRequestFn?: OpenPullRequestFn
+    private openPullRequestFn?: OpenPullRequestFn,
+    /** Names a branch and creates the Worktree for a Feature that has none, so no Run uses the main copy (ADR 0002) */
+    private ensureWorktreeFn?: EnsureFeatureWorktreeFn
   ) {}
 
   private acquireRunningFeature(options: {
@@ -261,8 +264,16 @@ ${feature.acceptanceCriteria.trim()}
       }
 
       let worktreePath: string | null = providedWorktreePath ?? null;
-      const branchName = feature.branchName;
-      if (!worktreePath && useWorktrees && branchName) {
+      let branchName = feature.branchName;
+      if (!worktreePath && this.ensureWorktreeFn) {
+        // Every Run happens in the Feature's own Worktree. A Feature with no branch gets one
+        // named from the Branch Pattern; if that fails, this throws and the Feature fails.
+        const ensured = await this.ensureWorktreeFn(projectPath, feature);
+        worktreePath = ensured.worktreePath;
+        branchName = ensured.branchName;
+        feature = { ...feature, branchName };
+        logger.info(`Using worktree for branch "${branchName}": ${worktreePath}`);
+      } else if (!worktreePath && useWorktrees && branchName) {
         worktreePath = await this.worktreeResolver.findWorktreeForBranch(projectPath, branchName);
         if (!worktreePath) {
           throw new Error(

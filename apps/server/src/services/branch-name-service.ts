@@ -119,7 +119,9 @@ export class BranchNameService {
       const branchName = await pickAvailableBranchName(
         built.branchName,
         async (name) => existing.has(name),
-        settings.enforcingRule
+        // A keyless name does not satisfy a key-requiring rule (that check is waived), so
+        // suffixed candidates cannot be checked against it either
+        input.issueKey?.trim() ? settings.enforcingRule : null
       );
       return { success: true, branchName };
     } catch (error) {

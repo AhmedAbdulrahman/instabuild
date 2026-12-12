@@ -4,6 +4,7 @@
  */
 
 import type { BranchNameInput } from '@automaker/types';
+import { getFeatureBranchIssueRef } from '@automaker/types';
 import { getElectronAPI } from '@/lib/electron';
 import { createLogger } from '@automaker/utils/logger';
 
@@ -15,15 +16,11 @@ export interface FeatureIssueRef {
   issueType?: string;
 }
 
-/**
- * The Issue a Feature is linked to today. Features created from a GitHub issue carry
- * the issue number in their id (`issue-<number>-<uuid>`). Other trackers can extend this.
- */
+/** The Issue a Feature's branch is named after: its Issue link first, then a GitHub id prefix */
 export function getFeatureIssueRef(
   feature: { id?: string; [key: string]: unknown } | null | undefined
 ): FeatureIssueRef {
-  const match = feature?.id?.match(/^issue-(\d+)-/);
-  return match ? { issueKey: match[1] } : {};
+  return getFeatureBranchIssueRef(feature);
 }
 
 /** Issue type of a GitHub issue, from its labels (`bug`, `type: bug`, `kind/bug`) */

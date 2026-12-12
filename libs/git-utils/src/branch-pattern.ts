@@ -162,14 +162,14 @@ export type BuildBranchNameResult =
       branchName: string;
       /** Message to show on the Feature */
       error: string;
-      /** True when linking an Issue would make the name pass */
+      /** Always false now: a missing key never rejects a name (kept for API compatibility) */
       missingIssueKey: boolean;
     };
 
 /**
  * Build and validate a branch name from the Project's Branch Pattern settings.
  * Fails when the name is not a safe git ref or does not pass the enforcing rule.
- * If the rule requires a key and no Issue is linked, the error asks to link one.
+ * A Feature with no Issue is never rejected for a missing key, even when the rule asks for one.
  */
 export function buildBranchName(
   input: BranchNameInput,
@@ -196,26 +196,16 @@ export function buildBranchName(
 
   const hasKey = normalizeIssueKey(input.issueKey) !== '';
   if (!hasKey && effective.pattern.includes('{key}')) {
-    const withJiraKey = renderBranchPattern(
-      effective.pattern,
-      { ...input, issueKey: SAMPLE_JIRA_KEY },
-      effective
+    // A Feature with no Issue has no key. If the key is the only thing the rule is missing,
+    // waive that check; any other mismatch still counts.
+    const passesWithKey = [SAMPLE_JIRA_KEY, SAMPLE_NUMERIC_KEY].some((issueKey) =>
+      checkBranchNameRule(
+        renderBranchPattern(effective.pattern, { ...input, issueKey }, effective),
+        rule
+      )
     );
-    const withNumericKey = renderBranchPattern(
-      effective.pattern,
-      { ...input, issueKey: SAMPLE_NUMERIC_KEY },
-      effective
-    );
-    const jiraPasses = checkBranchNameRule(withJiraKey, rule);
-    const numericPasses = checkBranchNameRule(withNumericKey, rule);
-    if (jiraPasses || numericPasses) {
-      const what = jiraPasses && !numericPasses ? 'a Jira Issue' : 'an Issue';
-      return {
-        ok: false,
-        branchName,
-        error: `This Project's branch rule (${rule?.source}) requires an Issue key: link ${what} first.`,
-        missingIssueKey: true,
-      };
+    if (passesWithKey) {
+      return { ok: true, branchName };
     }
   }
 

@@ -100,7 +100,7 @@ describe('enforcing rule: validate-branch-name config', () => {
     expect(detection.settings.typeMapping).toEqual({ bug: 'bugfix' });
   });
 
-  it('makes generated names without a key fail with "link a Jira Issue first"', async () => {
+  it('waives the key for names of Features with no Issue', async () => {
     const repo = fakeRepo({
       'package.json': JSON.stringify({
         'validate-branch-name': { pattern: '^[A-Z][A-Z0-9]+-[0-9]+-[a-z0-9-]+$' },
@@ -109,8 +109,8 @@ describe('enforcing rule: validate-branch-name config', () => {
     const { settings } = await detectBranchPattern(repo);
     expect(settings.pattern).toBe('{key}-{slug}');
     const noKey = buildBranchName({ title: 'Fix login' }, settings);
-    expect(noKey.ok).toBe(false);
-    if (!noKey.ok) expect(noKey.error).toMatch(/link a Jira Issue first/);
+    // A Feature with no Issue has no key, so the rule's key requirement is waived
+    expect(noKey).toEqual({ ok: true, branchName: 'fix-login' });
     expect(buildBranchName({ title: 'Fix login', issueKey: 'PBSDE-1234' }, settings)).toEqual({
       ok: true,
       branchName: 'PBSDE-1234-fix-login',
@@ -167,8 +167,8 @@ describe('enforcing rule: lefthook', () => {
     const detection = await detectBranchPattern(repo);
     expect(detection.settings.pattern).toBe('{type}/{key}-{slug}');
     const noKey = buildBranchName({ title: 'x' }, detection.settings);
-    expect(noKey.ok).toBe(false);
-    if (!noKey.ok) expect(noKey.error).toMatch(/link an Issue first/);
+    // A Feature with no Issue has no key, so the rule's key requirement is waived
+    expect(noKey).toEqual({ ok: true, branchName: 'feat/x' });
   });
 });
 
