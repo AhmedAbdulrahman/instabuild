@@ -53,11 +53,11 @@ A Feature with a dependency that is not yet Done. It is a condition worked out f
 _Avoid_: Waiting, on hold
 
 **Verified**:
-A Feature whose implementation has passed automated verification. It needs no human review to count as done.
+A Feature whose implementation passed automated verification: the server ran the Project's tests in the Feature's Worktree and they passed. The Agent's own report of its tests never decides this when the Project has a test command. It needs no human review to count as done.
 _Avoid_: Approved, accepted, reviewed
 
 **Needs Review**:
-A Feature whose implementation finished without automated verification, so only a human can confirm it is done.
+A Feature whose implementation finished without automated verification (the server's test run failed, timed out or could not run), so only a human can confirm it is done. The reason and the end of the test output stay on the Feature.
 _Avoid_: Waiting Approval, pending approval, awaiting review
 
 **Failed**:

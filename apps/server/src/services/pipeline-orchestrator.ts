@@ -21,11 +21,8 @@ import {
 import { loadRunContext } from '../lib/instruction-files.js';
 import { ProviderFactory } from '../providers/provider-factory.js';
 import { validateWorkingDirectory } from '../lib/sdk-options.js';
-import {
-  resolveCompletionStatus,
-  resolveRunErrorStatus,
-  type CompletionStatus,
-} from '../lib/verification-result.js';
+import { resolveRunErrorStatus, type CompletionStatus } from '../lib/verification-result.js';
+import { verifyAndDecide, saveServerVerification } from '../lib/server-verification.js';
 import type { TypedEventBus } from './typed-event-bus.js';
 import type { FeatureStateManager } from './feature-state-manager.js';
 import type { AgentExecutor } from './agent-executor.js';
@@ -420,7 +417,12 @@ export class PipelineOrchestrator {
 
       // Re-fetch feature to check if executePipeline set a terminal status (e.g., merge_conflict)
       const reloadedFeature = await this.featureStateManager.loadFeature(projectPath, featureId);
-      const finalStatus = await this.resolveCompletionStatus(projectPath, featureId, feature);
+      const finalStatus = await this.resolveCompletionStatus(
+        projectPath,
+        featureId,
+        feature,
+        worktreePath
+      );
 
       // Only update status if not already in a terminal state
       if (reloadedFeature && reloadedFeature.status !== 'merge_conflict') {
@@ -546,11 +548,12 @@ export class PipelineOrchestrator {
     };
   }
 
-  /** Verified only when the agent reported passing verification; otherwise a human must review */
+  /** Verified only when the server's own test run passes; otherwise a human must review (#14) */
   private async resolveCompletionStatus(
     projectPath: string,
     featureId: string,
-    feature: Feature
+    feature: Feature,
+    knownWorktreePath?: string | null
   ): Promise<CompletionStatus> {
     const outputPath = path.join(getFeatureDir(projectPath, featureId), 'agent-output.md');
     let agentOutput = '';
@@ -559,7 +562,22 @@ export class PipelineOrchestrator {
     } catch (error) {
       logger.warn(`Could not read agent output for ${featureId}, treating as unverified:`, error);
     }
-    const { status, notVerifiedReason } = resolveCompletionStatus(feature.skipTests, agentOutput);
+    let worktreePath = knownWorktreePath ?? null;
+    if (!worktreePath && feature.branchName) {
+      worktreePath = await this.worktreeResolver.findWorktreeForBranch(
+        projectPath,
+        feature.branchName
+      );
+    }
+    const projectSettings = await this.settingsService?.getProjectSettings(projectPath);
+    const { status, notVerifiedReason, verification } = await verifyAndDecide({
+      projectPath,
+      worktreePath,
+      configuredCommand: projectSettings?.testCommand,
+      agentOutput,
+      skipTests: feature.skipTests,
+    });
+    await saveServerVerification(projectPath, featureId, verification);
     if (notVerifiedReason) {
       logger.warn(
         `Feature ${featureId}: ${notVerifiedReason}, setting needs_review instead of verified`

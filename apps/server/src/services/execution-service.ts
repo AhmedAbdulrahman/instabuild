@@ -19,10 +19,10 @@ import { validateWorkingDirectory } from '../lib/sdk-options.js';
 import {
   buildVerificationInstructions,
   readVerificationResult,
-  resolveCompletionStatus,
   resolveRunErrorStatus,
   type CompletionStatus,
 } from '../lib/verification-result.js';
+import { verifyAndDecide, saveServerVerification } from '../lib/server-verification.js';
 import { extractSummary } from './spec-parser.js';
 import type { TypedEventBus } from './typed-event-bus.js';
 import type { ConcurrencyManager, RunningFeature } from './concurrency-manager.js';
@@ -531,10 +531,17 @@ Please continue from where you left off and complete all remaining tasks. Use th
             `Setting status to needs_review instead of verified.`
         );
       } else {
-        ({ status: finalStatus, notVerifiedReason } = resolveCompletionStatus(
-          feature.skipTests,
-          agentOutput
-        ));
+        // The server runs the Project's tests in the Worktree; only a real pass is Verified (#14)
+        const projectSettings = await this.settingsService?.getProjectSettings(projectPath);
+        const verified = await verifyAndDecide({
+          projectPath,
+          worktreePath,
+          configuredCommand: projectSettings?.testCommand,
+          agentOutput,
+          skipTests: feature.skipTests,
+        });
+        ({ status: finalStatus, notVerifiedReason } = verified);
+        await saveServerVerification(projectPath, featureId, verified.verification);
         if (notVerifiedReason) {
           logger.warn(
             `[executeFeature] Feature ${featureId}: ${notVerifiedReason}. ` +
