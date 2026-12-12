@@ -75,7 +75,7 @@ test.describe('Feature Manual Review Flow', () => {
     cleanupTempDir(TEST_TEMP_DIR);
   });
 
-  test('should manually verify a feature in needs_review column', async ({ page }) => {
+  test('accepting a needs_review feature sends it to done', async ({ page }) => {
     // Set up the project in localStorage with a deterministic projectId
     await setupRealProject(page, projectPath, projectName, {
       setAsCurrent: true,
@@ -192,12 +192,21 @@ test.describe('Feature Manual Review Flow', () => {
     // Click the mark as verified button
     await markAsVerifiedButton.click();
 
-    // Wait for the feature to move to verified column
+    // Accepting a Needs Review Feature sends it to Done, never to Verified (ADR 0001)
     await expect(async () => {
-      const verifiedColumn = await getKanbanColumn(page, 'verified');
-      const cardInVerified = verifiedColumn.locator(`[data-testid="kanban-card-${featureId}"]`);
-      expect(await cardInVerified.count()).toBe(1);
+      const res = await page.request.post(`${API_BASE_URL}/api/features/get`, {
+        data: { projectPath, featureId },
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const body = await res.json();
+      expect(body.feature?.status).toBe('done');
     }).toPass({ timeout: 15000 });
+
+    // It must not appear in the Verified column
+    const verifiedColumn = await getKanbanColumn(page, 'verified');
+    expect(await verifiedColumn.locator(`[data-testid="kanban-card-${featureId}"]`).count()).toBe(
+      0
+    );
 
     // Verify the feature is no longer in needs_review column
     await expect(async () => {
