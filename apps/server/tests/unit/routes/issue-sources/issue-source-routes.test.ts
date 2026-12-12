@@ -56,7 +56,8 @@ describe('issue-sources routes', () => {
     );
     const res = mockRes();
     await createImportHandler(service)({ body: { projectPath: '/p' } } as Request, res);
-    expect(res.statusCode).toBe(401);
+    // Never 401/403: the UI treats those as "Instabuild session expired" and logs out
+    expect(res.statusCode).toBe(502);
     expect(res.body).toEqual({
       success: false,
       error: 'Jira rejected the email or API token',
