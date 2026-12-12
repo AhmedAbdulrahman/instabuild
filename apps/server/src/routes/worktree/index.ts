@@ -5,18 +5,12 @@
 import { Router } from 'express';
 import type { EventEmitter } from '../../lib/events.js';
 import { validatePathParams } from '../../middleware/validate-paths.js';
-import {
-  requireValidWorktree,
-  requireValidProject,
-  requireGitRepoOnly,
-  requireValidGitRepo,
-} from './middleware.js';
+import { requireValidWorktree, requireGitRepoOnly, requireValidGitRepo } from './middleware.js';
 import { createInfoHandler } from './routes/info.js';
 import { createStatusHandler } from './routes/status.js';
 import { createListHandler } from './routes/list.js';
 import { createDiffsHandler } from './routes/diffs.js';
 import { createFileDiffHandler } from './routes/file-diff.js';
-import { createMergeHandler } from './routes/merge.js';
 import { createCreateHandler } from './routes/create.js';
 import { createDeleteHandler } from './routes/delete.js';
 import { createCreatePRHandler } from './routes/create-pr.js';
@@ -99,12 +93,6 @@ export function createWorktreeRoutes(
   router.post('/list', createListHandler(jiraStatusSync));
   router.post('/diffs', validatePathParams('projectPath'), createDiffsHandler());
   router.post('/file-diff', validatePathParams('projectPath', 'filePath'), createFileDiffHandler());
-  router.post(
-    '/merge',
-    validatePathParams('projectPath'),
-    requireValidProject,
-    createMergeHandler(events)
-  );
   router.post(
     '/create',
     validatePathParams('projectPath'),

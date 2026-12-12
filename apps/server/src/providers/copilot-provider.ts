@@ -37,6 +37,7 @@ import {
   type PermissionRequestResult,
 } from '@github/copilot-sdk';
 import { checkShellCommand } from '../lib/process-guard.js';
+import { NO_AI_ATTRIBUTION_INSTRUCTION } from '../lib/ai-attribution.js';
 import {
   normalizeTodos,
   normalizeFilePathInput,
@@ -632,6 +633,9 @@ export class CopilotProvider extends CliProvider {
         // Security boundary is provided by Docker containerization (see CLAUDE.md).
         // User is warned about this at app startup.
         onPermissionRequest: copilotPermissionHandler,
+        // The Copilot SDK and CLI have no setting for commit attribution (ADR 0004), so the
+        // agent is told not to write it; the server also strips it from commits and PR bodies.
+        systemMessage: { mode: 'append', content: NO_AI_ATTRIBUTION_INSTRUCTION },
       };
 
       // Resume the previous Copilot session when possible; otherwise create a fresh one.

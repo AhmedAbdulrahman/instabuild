@@ -49,7 +49,6 @@ export {
   useSyncWorktree,
   useSetTracking,
   useCreatePullRequest,
-  useMergeWorktree,
   useSwitchBranch,
   useCheckoutBranch,
   useGenerateCommitMessage,

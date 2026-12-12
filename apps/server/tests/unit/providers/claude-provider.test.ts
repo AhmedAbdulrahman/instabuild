@@ -66,6 +66,26 @@ describe('claude-provider.ts', () => {
       expect(results[1]).toEqual({ type: 'text', text: 'Response 2' });
     });
 
+    it('turns off Claude Code commit and pull request attribution (ADR 0004)', async () => {
+      vi.mocked(sdk.query).mockReturnValue(
+        (async function* () {
+          yield { type: 'text', text: 'test' };
+        })()
+      );
+
+      await collectAsyncGenerator(
+        provider.executeQuery({ prompt: 'Test prompt', model: 'claude-opus-4-6', cwd: '/test/dir' })
+      );
+
+      const call = vi.mocked(sdk.query).mock.calls[0][0] as {
+        options: { extraArgs: { settings: string } };
+      };
+      expect(JSON.parse(call.options.extraArgs.settings)).toEqual({
+        attribution: { commit: '', pr: '' },
+        includeCoAuthoredBy: false,
+      });
+    });
+
     it('should pass correct options to SDK', async () => {
       vi.mocked(sdk.query).mockReturnValue(
         (async function* () {

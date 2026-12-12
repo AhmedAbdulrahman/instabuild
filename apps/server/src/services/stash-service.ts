@@ -10,8 +10,7 @@
  * - Lifecycle event emission (start, progress, conflicts, success, failure)
  *
  * Extracted from the worktree stash route handlers to improve organisation
- * and testability. Follows the same pattern as pull-service.ts and
- * merge-service.ts.
+ * and testability. Follows the same pattern as pull-service.ts.
  */
 
 import { createLogger, getErrorMessage } from '@automaker/utils';

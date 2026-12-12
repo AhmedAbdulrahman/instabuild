@@ -735,6 +735,23 @@ describe('copilot-provider.ts', () => {
     });
   });
 
+  describe('commit attribution (ADR 0004)', () => {
+    it('tells the agent not to add AI attribution, as the SDK has no setting for it', async () => {
+      await collectAsyncGenerator(
+        provider.executeQuery({ prompt: 'Hi', model: 'claude-sonnet-4.6', cwd: '/tmp' })
+      );
+
+      expect(createSessionMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          systemMessage: {
+            mode: 'append',
+            content: expect.stringContaining('Co-Authored-By'),
+          },
+        })
+      );
+    });
+  });
+
   describe('executeQuery system prompt', () => {
     it('sends the system prompt (Context Files, injected Instruction Files) ahead of the prompt', async () => {
       const session = createMockSession();

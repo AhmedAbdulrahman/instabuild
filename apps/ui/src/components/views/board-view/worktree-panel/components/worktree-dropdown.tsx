@@ -109,7 +109,6 @@ export interface WorktreeDropdownProps {
   onAddressPRComments: (worktree: WorktreeInfo, prInfo: PRInfo) => void;
   onAutoAddressPRComments: (worktree: WorktreeInfo, prInfo: PRInfo) => void;
   onResolveConflicts: (worktree: WorktreeInfo) => void;
-  onMerge: (worktree: WorktreeInfo) => void;
   onDeleteWorktree: (worktree: WorktreeInfo) => void;
   onStartDevServer: (worktree: WorktreeInfo) => void;
   onStopDevServer: (worktree: WorktreeInfo) => void;
@@ -228,7 +227,6 @@ export function WorktreeDropdown({
   onAddressPRComments,
   onAutoAddressPRComments,
   onResolveConflicts,
-  onMerge,
   onDeleteWorktree,
   onStartDevServer,
   onStopDevServer,
@@ -595,7 +593,6 @@ export function WorktreeDropdown({
           onAddressPRComments={onAddressPRComments}
           onAutoAddressPRComments={onAutoAddressPRComments}
           onResolveConflicts={onResolveConflicts}
-          onMerge={onMerge}
           onDeleteWorktree={onDeleteWorktree}
           onStartDevServer={onStartDevServer}
           onStopDevServer={onStopDevServer}

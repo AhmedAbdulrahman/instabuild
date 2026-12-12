@@ -40,7 +40,7 @@ export function isPipelineStatus(status: string | null | undefined): status is P
  * - `verified`: automated verification passed
  * - `failed`: the Run ended without a trustworthy result (its own fault); partial work kept
  * - `interrupted`: the Run was stopped from outside (a person, a server restart)
- * - `merge_conflict`: the Merge failed (Conflicted)
+ * - `merge_conflict`: the feature's pull request cannot be merged (Conflicted)
  * - `done`: confirmed (Verified, or accepted by a human from Needs Review)
  */
 export type FeatureStatusWithPipeline =

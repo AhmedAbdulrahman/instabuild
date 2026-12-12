@@ -34,13 +34,6 @@ export interface StepResult {
   message?: string;
 }
 
-export interface MergeResult {
-  success: boolean;
-  hasConflicts?: boolean;
-  needsAgentResolution?: boolean;
-  error?: string;
-}
-
 export type UpdateFeatureStatusFn = (
   projectPath: string,
   featureId: string,

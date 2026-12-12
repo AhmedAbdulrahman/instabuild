@@ -25,6 +25,7 @@ import { resolveModelString } from '@automaker/model-resolver';
 import { createLogger, loadContextFiles, classifyError } from '@automaker/utils';
 import { getFeatureDir } from '@automaker/platform';
 import * as secureFs from '../../lib/secure-fs.js';
+import { stripAiAttribution } from '../../lib/ai-attribution.js';
 import { validateWorkingDirectory, createAutoModeOptions } from '../../lib/sdk-options.js';
 import {
   getPromptCustomization,
@@ -46,7 +47,13 @@ import { AgentExecutor } from '../agent-executor.js';
 import { TestRunnerService } from '../test-runner-service.js';
 import { ProviderFactory } from '../../providers/provider-factory.js';
 import { FeatureLoader } from '../feature-loader.js';
-import { createJiraStatusSync } from '../issue-sources/jira/create-jira-status-sync.js';
+import {
+  createJiraStatusSync,
+  featureChangedNotifier,
+} from '../issue-sources/jira/create-jira-status-sync.js';
+import { createPullRequest } from '../create-pr-service.js';
+import { RunPullRequestService } from '../run-pull-request-service.js';
+import type { OpenPullRequestFn } from '../execution-types.js';
 import type { SettingsService } from '../settings-service.js';
 import type { EventEmitter } from '../../lib/events.js';
 import type {
@@ -382,6 +389,30 @@ export class AutoModeServiceFacade {
         );
       };
 
+    const jiraStatusSync = settingsService
+      ? createJiraStatusSync(settingsService, featureLoader, events)
+      : null;
+
+    // Instabuild never merges (ADR 0004): a finished Run opens a pull request instead.
+    const notifyFeatureChanged = featureChangedNotifier(events);
+    const runPullRequestService = new RunPullRequestService({
+      createPullRequest: (params) =>
+        createPullRequest(params, {
+          settingsService: settingsService ?? undefined,
+          featureLoader,
+          jiraStatusSync: jiraStatusSync ?? undefined,
+        }),
+      getBaseBranch: (pPath) => worktreeResolver.getCurrentBranch(pPath),
+      recordPullRequest: async (pPath, featureId, pullRequest) => {
+        const updated = await featureLoader.update(pPath, featureId, { pullRequest });
+        notifyFeatureChanged(pPath, updated);
+      },
+      setStatus: (pPath, featureId, status) =>
+        featureStateManager.updateFeatureStatus(pPath, featureId, status),
+    });
+    const openPullRequest: OpenPullRequestFn = (options) =>
+      runPullRequestService.openForFinishedRun(options);
+
     // PipelineOrchestrator - runAgentFn delegates to AgentExecutor via shared helper
     const pipelineOrchestrator = new PipelineOrchestrator(
       eventBus,
@@ -398,7 +429,8 @@ export class AutoModeServiceFacade {
       buildFeaturePrompt,
       (pPath, featureId, useWorktrees, _isAutoMode, _model, opts) =>
         getFacade().executeFeature(featureId, useWorktrees, false, undefined, opts),
-      createRunAgentFn()
+      createRunAgentFn(),
+      openPullRequest
     );
 
     // AutoLoopCoordinator - ALWAYS create new with proper execution callbacks
@@ -452,10 +484,6 @@ export class AutoModeServiceFacade {
         }
       }
     };
-
-    const jiraStatusSync = settingsService
-      ? createJiraStatusSync(settingsService, featureLoader, events)
-      : null;
 
     // ExecutionService - runAgentFn delegates to AgentExecutor via shared helper
     const executionService = new ExecutionService(
@@ -534,7 +562,8 @@ export class AutoModeServiceFacade {
         );
       },
       (_pPath) => getFacade().saveExecutionState(),
-      loadContextFiles
+      loadContextFiles,
+      openPullRequest
     );
 
     // RecoveryService
@@ -890,7 +919,7 @@ export class AutoModeServiceFacade {
       const commitMessage = `feat: ${title}\n\nImplemented by Automaker auto-mode`;
 
       await execGitCommand(['add', '-A'], workDir);
-      await execGitCommand(['commit', '-m', commitMessage], workDir);
+      await execGitCommand(['commit', '-m', stripAiAttribution(commitMessage)], workDir);
       const hash = await execGitCommand(['rev-parse', 'HEAD'], workDir);
 
       const runningEntryForCommit = this.concurrencyManager.getRunningFeature(featureId);

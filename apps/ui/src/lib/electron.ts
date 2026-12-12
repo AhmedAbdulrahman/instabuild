@@ -2198,24 +2198,6 @@ function createMockWorktreeAPI(): WorktreeAPI {
       return { success: true, samples: [] };
     },
 
-    mergeFeature: async (
-      projectPath: string,
-      branchName: string,
-      worktreePath: string,
-      targetBranch?: string,
-      options?: object
-    ) => {
-      const target = targetBranch || 'main';
-      console.log('[Mock] Merging feature:', {
-        projectPath,
-        branchName,
-        worktreePath,
-        targetBranch: target,
-        options,
-      });
-      return { success: true, mergedBranch: branchName, targetBranch: target };
-    },
-
     getInfo: async (projectPath: string, featureId: string) => {
       console.log('[Mock] Getting worktree info:', { projectPath, featureId });
       return {

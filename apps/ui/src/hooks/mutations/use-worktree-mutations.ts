@@ -325,55 +325,6 @@ export function useCreatePullRequest() {
 }
 
 /**
- * Merge a worktree branch into main
- *
- * @param projectPath - Path to the project
- * @returns Mutation for merging a feature
- */
-export function useMergeWorktree(projectPath: string) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({
-      branchName,
-      worktreePath,
-      options,
-    }: {
-      branchName: string;
-      worktreePath: string;
-      options?: {
-        squash?: boolean;
-        message?: string;
-      };
-    }) => {
-      const api = getElectronAPI();
-      if (!api.worktree) throw new Error('Worktree API not available');
-      const result = await api.worktree.mergeFeature(
-        projectPath,
-        branchName,
-        worktreePath,
-        undefined, // targetBranch - use default (main)
-        options
-      );
-      if (!result.success) {
-        throw new Error(result.error || 'Failed to merge feature');
-      }
-      return result;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.worktrees.all(projectPath) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.features.all(projectPath) });
-      toast.success('Feature merged successfully');
-    },
-    onError: (error: Error) => {
-      toast.error('Failed to merge feature', {
-        description: error.message,
-      });
-    },
-  });
-}
-
-/**
  * Switch to a different branch
  *
  * Automatically stashes local changes before switching and reapplies them after.
