@@ -18,6 +18,7 @@ import { getAllCopilotModelIds, DEFAULT_COPILOT_MODEL } from './copilot-models.j
 import type { PromptCustomization } from './prompts.js';
 import type { CodexSandboxMode, CodexApprovalPolicy } from './codex.js';
 import type { ReasoningEffort } from './provider.js';
+import type { JiraCredentials, ProjectIssueSourceSettings } from './issue-source.js';
 
 // Re-export ModelAlias for convenience
 export type { ModelAlias };
@@ -1557,6 +1558,8 @@ export interface Credentials {
     /** z.ai API key (for GLM models and usage tracking) */
     zai: string;
   };
+  /** Jira Cloud credentials (one Atlassian account; its API token works on every site it can access) */
+  jira?: JiraCredentials;
 }
 
 /**
@@ -1786,6 +1789,10 @@ export interface ProjectSettings {
    * Each PhaseModelEntry can specify a providerId for provider-specific models.
    */
   activeClaudeApiProfileId?: string | null;
+
+  // Issue sources (per-project)
+  /** Outside trackers whose Issues are imported as Features. Credentials live in credentials.json. */
+  issueSources?: ProjectIssueSourceSettings;
 }
 
 /**

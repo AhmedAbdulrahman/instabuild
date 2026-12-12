@@ -108,6 +108,7 @@ import { usePipelineConfig } from '@/hooks/queries';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query-keys';
 import { useAutoModeQueryInvalidation } from '@/hooks/use-query-invalidation';
+import { useIssueSourceImport } from '@/hooks/use-issue-source-import';
 import { useUpdateGlobalSettings } from '@/hooks/mutations/use-settings-mutations';
 import { forceSyncSettingsToServer } from '@/hooks/use-settings-sync';
 
@@ -173,6 +174,8 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
 
   // Subscribe to auto mode events for React Query cache invalidation
   useAutoModeQueryInvalidation(currentProject?.path);
+  // Import the active sprint's Jira Issues on Project open (and on Refresh, below)
+  const { importIssues } = useIssueSourceImport(currentProject?.path);
   // Subscribe to worktreePanelVisibleByProject to trigger re-renders when it changes
   const worktreePanelVisibleByProject = useAppStore((state) => state.worktreePanelVisibleByProject);
   // Subscribe to showInitScriptIndicatorByProject to trigger re-renders when it changes
@@ -756,6 +759,8 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
     const beforeAutoModeRunning = autoMode.isRunning;
 
     try {
+      // Pull new and changed Jira Issues first so the refetch below includes them
+      await importIssues();
       await Promise.all([
         queryClient.refetchQueries({ queryKey: queryKeys.features.all(projectPath) }),
         queryClient.refetchQueries({ queryKey: queryKeys.runningAgents.all() }),
@@ -793,7 +798,7 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
       logger.error('[Board] Failed to refresh board state:', error);
       toast.error('Failed to refresh board state');
     }
-  }, [autoMode, currentProject, queryClient]);
+  }, [autoMode, currentProject, queryClient, importIssues]);
   // Get runningTasks from the hook (scoped to current project/worktree)
   const runningAutoTasks = autoMode.runningTasks;
   // Get worktree-specific maxConcurrency from the hook

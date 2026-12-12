@@ -9,6 +9,7 @@ export type ProjectSettingsViewId =
   | 'scripts'
   | 'commands-scripts'
   | 'claude'
+  | 'issue-sources'
   | 'data'
   | 'orphaned'
   | 'danger';

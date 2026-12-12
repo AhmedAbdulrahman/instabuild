@@ -1,0 +1,52 @@
+import { describe, it, expect } from 'vitest';
+import { getIssueFeatureId, getFeatureIssueLink, ISSUE_SOURCE_IDS } from '@automaker/types';
+
+describe('issue-source.ts', () => {
+  describe('getIssueFeatureId', () => {
+    it('is deterministic for the same Issue', () => {
+      expect(getIssueFeatureId('jira', '10001')).toBe(getIssueFeatureId('jira', '10001'));
+    });
+
+    it('differs between sources for the same tracker ID', () => {
+      expect(getIssueFeatureId('jira', '42')).not.toBe(getIssueFeatureId('github', '42'));
+    });
+
+    it('produces a path-safe ID', () => {
+      expect(getIssueFeatureId('jira', '../evil/10001')).toBe('issue-jira-___evil_10001');
+    });
+  });
+
+  describe('getFeatureIssueLink', () => {
+    it('returns the link fields of a linked Feature', () => {
+      expect(
+        getFeatureIssueLink({
+          issueSource: 'jira',
+          issueId: '10001',
+          issueKey: 'PBSDE-1234',
+          issueUrl: 'https://acme.atlassian.net/browse/PBSDE-1234',
+          issueType: 'Story',
+        })
+      ).toEqual({
+        issueSource: 'jira',
+        issueId: '10001',
+        issueKey: 'PBSDE-1234',
+        issueUrl: 'https://acme.atlassian.net/browse/PBSDE-1234',
+        issueType: 'Story',
+      });
+    });
+
+    it('returns null for a Feature not linked to an Issue', () => {
+      expect(getFeatureIssueLink({})).toBeNull();
+    });
+
+    it('returns null for an unknown source', () => {
+      expect(
+        getFeatureIssueLink({ issueSource: 'trello', issueId: '1', issueKey: 'X' })
+      ).toBeNull();
+    });
+
+    it('lists both Issue sources', () => {
+      expect(ISSUE_SOURCE_IDS).toEqual(['github', 'jira']);
+    });
+  });
+});

@@ -1005,17 +1005,20 @@ export interface ElectronAPI {
         anthropic: { configured: boolean; masked: string };
         google: { configured: boolean; masked: string };
         openai: { configured: boolean; masked: string };
+        jira?: { configured: boolean; email: string; masked: string };
       };
       error?: string;
     }>;
     updateCredentials: (updates: {
       apiKeys?: { anthropic?: string; google?: string; openai?: string };
+      jira?: { email?: string; apiToken?: string };
     }) => Promise<{
       success: boolean;
       credentials?: {
         anthropic: { configured: boolean; masked: string };
         google: { configured: boolean; masked: string };
         openai: { configured: boolean; masked: string };
+        jira?: { configured: boolean; email: string; masked: string };
       };
       error?: string;
     }>;
