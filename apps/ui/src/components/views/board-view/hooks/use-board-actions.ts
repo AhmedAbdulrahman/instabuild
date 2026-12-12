@@ -127,7 +127,6 @@ export function useBoardActions({
   const removeFeature = useAppStore((s) => s.removeFeature);
   const worktreesEnabled = useAppStore((s) => s.useWorktrees);
   const enableDependencyBlocking = useAppStore((s) => s.enableDependencyBlocking);
-  const skipVerificationInAutoMode = useAppStore((s) => s.skipVerificationInAutoMode);
   const isPrimaryWorktreeBranch = useAppStore((s) => s.isPrimaryWorktreeBranch);
   const getPrimaryWorktreeBranch = useAppStore((s) => s.getPrimaryWorktreeBranch);
 
@@ -1116,14 +1115,12 @@ export function useBoardActions({
     // Sort by priority (lower number = higher priority, priority 1 is highest)
     // Features with blocking dependencies are sorted to the end
     const sortedBacklog = [...backlogFeatures].sort((a, b) => {
-      const aBlocked =
-        enableDependencyBlocking && !skipVerificationInAutoMode
-          ? getBlockingDependencies(a, features).length > 0
-          : false;
-      const bBlocked =
-        enableDependencyBlocking && !skipVerificationInAutoMode
-          ? getBlockingDependencies(b, features).length > 0
-          : false;
+      const aBlocked = enableDependencyBlocking
+        ? getBlockingDependencies(a, features).length > 0
+        : false;
+      const bBlocked = enableDependencyBlocking
+        ? getBlockingDependencies(b, features).length > 0
+        : false;
 
       // Blocked features go to the end
       if (aBlocked && !bBlocked) return 1;
@@ -1135,14 +1132,14 @@ export function useBoardActions({
 
     // Find the first feature without blocking dependencies
     const featureToStart = sortedBacklog.find((f) => {
-      if (!enableDependencyBlocking || skipVerificationInAutoMode) return true;
+      if (!enableDependencyBlocking) return true;
       return getBlockingDependencies(f, features).length === 0;
     });
 
     if (!featureToStart) {
       toast.info('No eligible features', {
         description:
-          'All backlog features have unmet dependencies. Complete their dependencies first (or enable "Skip verification requirement" in Auto Mode settings).',
+          'All backlog features have unmet dependencies. Their dependencies must be Done first.',
       });
       return;
     }
@@ -1159,7 +1156,6 @@ export function useBoardActions({
     isPrimaryWorktreeBranch,
     getPrimaryWorktreeBranch,
     enableDependencyBlocking,
-    skipVerificationInAutoMode,
   ]);
 
   const handleArchiveAllVerified = useCallback(async () => {
