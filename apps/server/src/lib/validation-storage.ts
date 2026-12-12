@@ -6,8 +6,8 @@
  */
 
 import * as secureFs from './secure-fs.js';
-import { getValidationsDir, getValidationDir, getValidationPath } from '@automaker/platform';
-import type { StoredValidation } from '@automaker/types';
+import { getValidationsDir, getValidationDir, getValidationPath } from '@instabuild/platform';
+import type { StoredValidation } from '@instabuild/types';
 
 // Re-export StoredValidation for convenience
 export type { StoredValidation };

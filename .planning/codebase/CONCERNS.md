@@ -236,7 +236,7 @@
 **Feature State Corruption Scenarios:**
 
 - What's not tested: Concurrent feature updates; partial writes with power loss; JSON parsing recovery
-- Files: `apps/server/src/services/feature-loader.ts`, `@automaker/utils` (atomicWriteJson)
+- Files: `apps/server/src/services/feature-loader.ts`, `@instabuild/utils` (atomicWriteJson)
 - Risk: Feature data corrupted on concurrent access; recovery incomplete; no validation before use
 - Priority: High - data loss risk
 

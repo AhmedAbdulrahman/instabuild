@@ -17,7 +17,7 @@
 
 import { exec } from 'child_process';
 import { promisify } from 'util';
-import { createLogger } from '@automaker/utils';
+import { createLogger } from '@instabuild/utils';
 import type { EventEmitter } from '../lib/events.js';
 import type { SettingsService } from './settings-service.js';
 import type { EventHistoryService } from './event-history-service.js';
@@ -29,7 +29,7 @@ import type {
   EventHookHttpAction,
   EventHookNtfyAction,
   EventHookContext,
-} from '@automaker/types';
+} from '@instabuild/types';
 import { ntfyService, type NtfyContext } from './ntfy-service.js';
 
 const execAsync = promisify(exec);

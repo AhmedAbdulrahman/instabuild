@@ -7,7 +7,7 @@ import type {
   BranchPatternDetection,
   BranchPatternSettings,
   ProjectSettings,
-} from '@automaker/types';
+} from '@instabuild/types';
 import { BranchNameService, listExistingBranchNames } from '@/services/branch-name-service.js';
 import type { SettingsService } from '@/services/settings-service.js';
 

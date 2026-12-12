@@ -10,8 +10,8 @@ import {
   electronUserDataExists,
   electronUserDataReadFileSync,
   electronUserDataWriteFileSync,
-} from '@automaker/platform';
-import { createLogger } from '@automaker/utils/logger';
+} from '@instabuild/platform';
+import { createLogger } from '@instabuild/utils/logger';
 import {
   WindowBounds,
   WINDOW_BOUNDS_FILENAME,

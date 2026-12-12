@@ -6,10 +6,10 @@
  */
 
 import path from 'path';
-import { createLogger } from '@automaker/utils';
+import { createLogger } from '@instabuild/utils';
 import * as secureFs from '../lib/secure-fs.js';
-import { ensureAutomakerDir } from '@automaker/platform';
-import type { PipelineConfig, PipelineStep, FeatureStatusWithPipeline } from '@automaker/types';
+import { ensureAutomakerDir } from '@instabuild/platform';
+import type { PipelineConfig, PipelineStep, FeatureStatusWithPipeline } from '@instabuild/types';
 
 const logger = createLogger('PipelineService');
 

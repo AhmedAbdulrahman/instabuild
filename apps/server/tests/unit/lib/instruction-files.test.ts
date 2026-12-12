@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
-import { loadContextFiles, type ContextFilesResult } from '@automaker/utils';
+import { loadContextFiles, type ContextFilesResult } from '@instabuild/utils';
 import {
   loadRunContext,
   providerLoadsInstructionFile,

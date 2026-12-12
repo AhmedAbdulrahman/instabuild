@@ -9,12 +9,12 @@
 
 import * as secureFs from '../../lib/secure-fs.js';
 import type { EventEmitter } from '../../lib/events.js';
-import { createLogger } from '@automaker/utils';
-import { DEFAULT_PHASE_MODELS, supportsStructuredOutput } from '@automaker/types';
-import { resolvePhaseModel } from '@automaker/model-resolver';
+import { createLogger } from '@instabuild/utils';
+import { DEFAULT_PHASE_MODELS, supportsStructuredOutput } from '@instabuild/types';
+import { resolvePhaseModel } from '@instabuild/model-resolver';
 import { streamingQuery } from '../../providers/simple-query-service.js';
 import { extractJson } from '../../lib/json-extractor.js';
-import { getAppSpecPath } from '@automaker/platform';
+import { getAppSpecPath } from '@instabuild/platform';
 import type { SettingsService } from '../../services/settings-service.js';
 import {
   getAutoLoadClaudeMdSetting,

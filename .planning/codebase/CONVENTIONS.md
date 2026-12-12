@@ -64,21 +64,21 @@
 
 1. Node.js standard library: `import fs from 'fs/promises'`, `import path from 'path'`
 2. Third-party packages: `import { describe, it } from 'vitest'`, `import { Router } from 'express'`
-3. Shared packages (monorepo): `import type { Feature } from '@automaker/types'`, `import { createLogger } from '@automaker/utils'`
+3. Shared packages (monorepo): `import type { Feature } from '@instabuild/types'`, `import { createLogger } from '@instabuild/utils'`
 4. Local relative imports: `import { FeatureLoader } from './feature-loader.js'`, `import * as secureFs from '../lib/secure-fs.js'`
 5. Type imports: separated with `import type { ... } from`
 
 **Path Aliases:**
 
 - `@/` - resolves to `./src` in both UI (`apps/ui/`) and server (`apps/server/`)
-- Shared packages prefixed with `@automaker/`:
-  - `@automaker/types` - core TypeScript definitions
-  - `@automaker/utils` - logging, errors, utilities
-  - `@automaker/prompts` - AI prompt templates
-  - `@automaker/platform` - path management, security, processes
-  - `@automaker/model-resolver` - model alias resolution
-  - `@automaker/dependency-resolver` - feature dependency ordering
-  - `@automaker/git-utils` - git operations
+- Shared packages prefixed with `@instabuild/`:
+  - `@instabuild/types` - core TypeScript definitions
+  - `@instabuild/utils` - logging, errors, utilities
+  - `@instabuild/prompts` - AI prompt templates
+  - `@instabuild/platform` - path management, security, processes
+  - `@instabuild/model-resolver` - model alias resolution
+  - `@instabuild/dependency-resolver` - feature dependency ordering
+  - `@instabuild/git-utils` - git operations
 - Extensions: `.js` extension used in imports for ESM imports
 
 **Import Rules:**
@@ -95,7 +95,7 @@
 
 - Use `try-catch` blocks for async operations: wraps feature execution, file operations, git commands
 - Throw `new Error(message)` with descriptive messages: `throw new Error('already running')`, `throw new Error('Feature ${featureId} not found')`
-- Classify errors with `classifyError()` from `@automaker/utils` for categorization
+- Classify errors with `classifyError()` from `@instabuild/utils` for categorization
 - Log errors with context using `createLogger()`: includes error classification
 - Return error info objects: `{ valid: false, errors: [...], warnings: [...] }`
 - Validation returns structured result: `{ valid, errors, warnings }` from provider `validateConfig()`
@@ -118,7 +118,7 @@
 
 **Framework:**
 
-- Built-in `createLogger()` from `@automaker/utils`
+- Built-in `createLogger()` from `@instabuild/utils`
 - Each module creates logger: `const logger = createLogger('ModuleName')`
 - Logger functions: `info()`, `warn()`, `error()`, `debug()`
 

@@ -9,7 +9,7 @@ import {
   isOpencodeModel,
   PROVIDER_PREFIXES,
   type ModelProvider,
-} from '@automaker/types';
+} from '@instabuild/types';
 
 describe('provider-utils.ts', () => {
   describe('validateBareModelId', () => {

@@ -12,8 +12,8 @@ import type {
   AnalysisSuggestion,
   ProjectAnalysisResult,
   IdeationContextSources,
-} from '@automaker/types';
-import { DEFAULT_IDEATION_CONTEXT_SOURCES } from '@automaker/types';
+} from '@instabuild/types';
+import { DEFAULT_IDEATION_CONTEXT_SOURCES } from '@instabuild/types';
 
 // ============================================================================
 // Generation Job Types

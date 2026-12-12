@@ -359,7 +359,7 @@ export default defineConfig(({ command }) => {
       },
     },
     optimizeDeps: {
-      exclude: ['@automaker/platform'],
+      exclude: ['@instabuild/platform'],
       // Pre-bundle CJS packages that use require('react') so the CJS interop resolves to
       // the same React instance as the rest of the app. The nested zustand@4 inside
       // @xyflow/react uses use-sync-external-store/shim/with-selector which does

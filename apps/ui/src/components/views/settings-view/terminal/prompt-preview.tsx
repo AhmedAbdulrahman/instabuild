@@ -4,7 +4,7 @@
 
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import type { ThemeMode } from '@automaker/types';
+import type { ThemeMode } from '@instabuild/types';
 import { getTerminalTheme } from '@/config/terminal-themes';
 
 interface PromptPreviewProps {

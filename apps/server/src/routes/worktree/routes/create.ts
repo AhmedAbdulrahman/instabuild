@@ -16,7 +16,7 @@ import * as secureFs from '../../../lib/secure-fs.js';
 import type { EventEmitter } from '../../../lib/events.js';
 import type { SettingsService } from '../../../services/settings-service.js';
 import { WorktreeService } from '../../../services/worktree-service.js';
-import { isGitRepo } from '@automaker/git-utils';
+import { isGitRepo } from '@instabuild/git-utils';
 import {
   getErrorMessage,
   logError,
@@ -26,7 +26,7 @@ import {
 } from '../common.js';
 import { execGitCommand } from '../../../lib/git.js';
 import { trackBranch } from './branch-tracking.js';
-import { createLogger } from '@automaker/utils';
+import { createLogger } from '@instabuild/utils';
 import { runInitScript } from '../../../services/init-script-service.js';
 import {
   syncBaseBranch,

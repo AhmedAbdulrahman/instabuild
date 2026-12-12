@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { GitFork, Check, RefreshCw, Save, ShieldCheck, AlertCircle } from 'lucide-react';
-import type { BranchPatternDetection, BranchPatternSettings } from '@automaker/types';
+import type { BranchPatternDetection, BranchPatternSettings } from '@instabuild/types';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

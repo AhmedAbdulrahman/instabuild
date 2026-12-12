@@ -5,7 +5,7 @@
  * real backends (Claude, Codex, etc.) so tests never call external APIs.
  */
 
-import type { ExecuteOptions } from '@automaker/types';
+import type { ExecuteOptions } from '@instabuild/types';
 import { BaseProvider } from './base-provider.js';
 import type { ProviderMessage, InstallationStatus, ModelDefinition } from './types.js';
 

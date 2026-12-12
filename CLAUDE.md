@@ -46,7 +46,7 @@ instabuild/
 ├── apps/
 │   ├── ui/           # React + Vite + Electron frontend (port 3007)
 │   └── server/       # Express + WebSocket backend (port 3008)
-└── libs/             # Shared packages (@automaker/*)
+└── libs/             # Shared packages (@instabuild/*)
     ├── types/        # Core TypeScript definitions (no dependencies)
     ├── utils/        # Logging, errors, image processing, context loading
     ├── prompts/      # AI prompt templates
@@ -61,13 +61,13 @@ instabuild/
 Packages can only depend on packages above them:
 
 ```
-@automaker/types (no dependencies)
+@instabuild/types (no dependencies)
     ↓
-@automaker/utils, @automaker/prompts, @automaker/platform, @automaker/model-resolver, @automaker/dependency-resolver
+@instabuild/utils, @instabuild/prompts, @instabuild/platform, @instabuild/model-resolver, @instabuild/dependency-resolver
     ↓
-@automaker/git-utils
+@instabuild/git-utils
     ↓
-@automaker/server, @automaker/ui
+@instabuild/server, @instabuild/ui
 ```
 
 ### Key Technologies
@@ -128,13 +128,13 @@ Always import from shared packages, never from old paths:
 
 ```typescript
 // ✅ Correct
-import type { Feature, ExecuteOptions } from '@automaker/types';
-import { createLogger, classifyError } from '@automaker/utils';
-import { getEnhancementPrompt } from '@automaker/prompts';
-import { getFeatureDir, ensureAutomakerDir } from '@automaker/platform';
-import { resolveModelString } from '@automaker/model-resolver';
-import { resolveDependencies } from '@automaker/dependency-resolver';
-import { getGitRepositoryDiffs } from '@automaker/git-utils';
+import type { Feature, ExecuteOptions } from '@instabuild/types';
+import { createLogger, classifyError } from '@instabuild/utils';
+import { getEnhancementPrompt } from '@instabuild/prompts';
+import { getFeatureDir, ensureAutomakerDir } from '@instabuild/platform';
+import { resolveModelString } from '@instabuild/model-resolver';
+import { resolveDependencies } from '@instabuild/dependency-resolver';
+import { getGitRepositoryDiffs } from '@instabuild/git-utils';
 
 // ❌ Never import from old paths
 import { Feature } from '../services/feature-loader'; // Wrong
@@ -149,15 +149,15 @@ All server operations emit events that stream to the frontend via WebSocket. Eve
 
 ### Git Worktree Isolation
 
-Each feature executes in an isolated git worktree, created via `@automaker/git-utils`. This protects the main branch during AI agent execution.
+Each feature executes in an isolated git worktree, created via `@instabuild/git-utils`. This protects the main branch during AI agent execution.
 
 ### Context Files
 
-Project-specific rules are stored in `.automaker/context/` and automatically loaded into agent prompts via `loadContextFiles()` from `@automaker/utils`.
+Project-specific rules are stored in `.automaker/context/` and automatically loaded into agent prompts via `loadContextFiles()` from `@instabuild/utils`.
 
 ### Model Resolution
 
-Use `resolveModelString()` from `@automaker/model-resolver` to convert model aliases:
+Use `resolveModelString()` from `@instabuild/model-resolver` to convert model aliases:
 
 - `haiku` → `claude-haiku-4-5`
 - `sonnet` → `claude-sonnet-4-20250514`

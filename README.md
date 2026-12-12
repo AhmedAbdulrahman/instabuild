@@ -405,13 +405,13 @@ Once authenticated, Instabuild will automatically detect and use your CLI creden
 
 ### Shared Libraries
 
-- **@automaker/types** - Shared TypeScript definitions
-- **@automaker/utils** - Logging, error handling, image processing
-- **@automaker/prompts** - AI prompt templates
-- **@automaker/platform** - Path management and security
-- **@automaker/model-resolver** - Claude model alias resolution
-- **@automaker/dependency-resolver** - Feature dependency ordering
-- **@automaker/git-utils** - Git operations and worktree management
+- **@instabuild/types** - Shared TypeScript definitions
+- **@instabuild/utils** - Logging, error handling, image processing
+- **@instabuild/prompts** - AI prompt templates
+- **@instabuild/platform** - Path management and security
+- **@instabuild/model-resolver** - Claude model alias resolution
+- **@instabuild/dependency-resolver** - Feature dependency ordering
+- **@instabuild/git-utils** - Git operations and worktree management
 
 ## Available Views
 

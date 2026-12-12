@@ -2,8 +2,8 @@
  * Git utilities types and constants
  */
 
-// Re-export MergeStateInfo from the centralized @automaker/types package
-export type { MergeStateInfo } from '@automaker/types';
+// Re-export MergeStateInfo from the centralized @instabuild/types package
+export type { MergeStateInfo } from '@instabuild/types';
 
 // Binary file extensions to skip
 export const BINARY_EXTENSIONS = new Set([

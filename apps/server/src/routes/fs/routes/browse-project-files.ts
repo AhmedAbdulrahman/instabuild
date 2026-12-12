@@ -16,7 +16,7 @@
 import type { Request, Response } from 'express';
 import * as secureFs from '../../../lib/secure-fs.js';
 import path from 'path';
-import { PathNotAllowedError } from '@automaker/platform';
+import { PathNotAllowedError } from '@instabuild/platform';
 import { getErrorMessage, logError } from '../common.js';
 
 // Directories to hide from the listing (build artifacts, caches, etc.)

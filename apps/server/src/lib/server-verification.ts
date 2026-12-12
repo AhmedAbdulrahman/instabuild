@@ -9,9 +9,9 @@
 import { spawn } from 'child_process';
 import fs from 'fs/promises';
 import path from 'path';
-import type { Feature, ServerVerification } from '@automaker/types';
-import { atomicWriteJson, readJsonWithRecovery, DEFAULT_BACKUP_COUNT } from '@automaker/utils';
-import { getFeatureDir } from '@automaker/platform';
+import type { Feature, ServerVerification } from '@instabuild/types';
+import { atomicWriteJson, readJsonWithRecovery, DEFAULT_BACKUP_COUNT } from '@instabuild/utils';
+import { getFeatureDir } from '@instabuild/platform';
 import { checkShellCommand } from './process-guard.js';
 import { readVerificationResult, type CompletionStatus } from './verification-result.js';
 

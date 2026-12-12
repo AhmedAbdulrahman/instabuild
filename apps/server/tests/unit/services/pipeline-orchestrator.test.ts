@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type { Feature, PipelineStep, PipelineConfig } from '@automaker/types';
+import type { Feature, PipelineStep, PipelineConfig } from '@instabuild/types';
 import {
   PipelineOrchestrator,
   type PipelineContext,
@@ -18,7 +18,7 @@ import type { ConcurrencyManager } from '../../../src/services/concurrency-manag
 import type { TestRunnerService } from '../../../src/services/test-runner-service.js';
 import { pipelineService } from '../../../src/services/pipeline-service.js';
 import * as secureFs from '../../../src/lib/secure-fs.js';
-import { getFeatureDir } from '@automaker/platform';
+import { getFeatureDir } from '@instabuild/platform';
 import {
   getPromptCustomization,
   getAutoLoadClaudeMdSetting,
@@ -82,7 +82,7 @@ vi.mock('../../../src/lib/sdk-options.js', () => ({
 }));
 
 // Mock platform
-vi.mock('@automaker/platform', () => ({
+vi.mock('@instabuild/platform', () => ({
   getFeatureDir: vi
     .fn()
     .mockImplementation(
@@ -91,7 +91,7 @@ vi.mock('@automaker/platform', () => ({
 }));
 
 // Mock model-resolver
-vi.mock('@automaker/model-resolver', () => ({
+vi.mock('@instabuild/model-resolver', () => ({
   resolveModelString: vi.fn().mockReturnValue('claude-sonnet-4'),
   DEFAULT_MODELS: { claude: 'claude-sonnet-4' },
 }));

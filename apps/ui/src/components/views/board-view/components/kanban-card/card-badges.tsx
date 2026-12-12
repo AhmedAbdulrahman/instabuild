@@ -13,7 +13,7 @@ import {
   FileCheck,
   PauseCircle,
 } from 'lucide-react';
-import { getBlockingDependencies } from '@automaker/dependency-resolver';
+import { getBlockingDependencies } from '@instabuild/dependency-resolver';
 import { useShallow } from 'zustand/react/shallow';
 import { usePipelineConfig } from '@/hooks/queries/use-pipeline';
 

@@ -9,10 +9,10 @@
 
 import { execFile } from 'child_process';
 import { promisify } from 'util';
-import type { Feature } from '@automaker/types';
-import { createLogger } from '@automaker/utils';
-import { isCursorModel, stripProviderPrefix } from '@automaker/types';
-import { resolvePhaseModel } from '@automaker/model-resolver';
+import type { Feature } from '@instabuild/types';
+import { createLogger } from '@instabuild/utils';
+import { isCursorModel, stripProviderPrefix } from '@instabuild/types';
+import { resolvePhaseModel } from '@instabuild/model-resolver';
 import { ProviderFactory } from '../providers/provider-factory.js';
 import type { SettingsService } from './settings-service.js';
 import type { FeatureLoader } from './feature-loader.js';

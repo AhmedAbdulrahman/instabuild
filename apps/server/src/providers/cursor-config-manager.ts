@@ -6,9 +6,9 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { getAllCursorModelIds, type CursorCliConfig, type CursorModelId } from '@automaker/types';
-import { createLogger } from '@automaker/utils';
-import { getAutomakerDir } from '@automaker/platform';
+import { getAllCursorModelIds, type CursorCliConfig, type CursorModelId } from '@instabuild/types';
+import { createLogger } from '@instabuild/utils';
+import { getAutomakerDir } from '@instabuild/platform';
 
 // Create logger for this module
 const logger = createLogger('CursorConfigManager');

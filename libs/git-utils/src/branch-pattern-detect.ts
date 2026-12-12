@@ -9,7 +9,7 @@
  */
 
 import path from 'path';
-import { secureFs } from '@automaker/platform';
+import { secureFs } from '@instabuild/platform';
 import {
   DEFAULT_BRANCH_PATTERN,
   DEFAULT_BRANCH_TYPE,
@@ -17,7 +17,7 @@ import {
   type BranchNameRule,
   type BranchPatternDetection,
   type BranchPatternSettings,
-} from '@automaker/types';
+} from '@instabuild/types';
 import { execGitCommand } from './exec.js';
 import {
   checkBranchNameRule,

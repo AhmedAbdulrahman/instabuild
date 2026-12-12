@@ -21,8 +21,8 @@ import type {
   ClaudeApiProfile,
   ClaudeCompatibleProvider,
   Credentials,
-} from '@automaker/types';
-import { stripProviderPrefix } from '@automaker/types';
+} from '@instabuild/types';
+import { stripProviderPrefix } from '@instabuild/types';
 
 /**
  * Options for simple query execution

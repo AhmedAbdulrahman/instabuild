@@ -7,8 +7,8 @@
  * @see https://docs.ntfy.sh/publish/
  */
 
-import { createLogger } from '@automaker/utils';
-import type { NtfyEndpointConfig, EventHookContext } from '@automaker/types';
+import { createLogger } from '@instabuild/utils';
+import type { NtfyEndpointConfig, EventHookContext } from '@instabuild/types';
 
 const logger = createLogger('Ntfy');
 

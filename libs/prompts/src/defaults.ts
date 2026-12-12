@@ -23,8 +23,8 @@ import type {
   ResolvedSuggestionsPrompts,
   ResolvedTaskExecutionPrompts,
   ResolvedTitleGenerationPrompts,
-} from '@automaker/types';
-import { SERVER_PORT, STATIC_PORT } from '@automaker/types';
+} from '@instabuild/types';
+import { SERVER_PORT, STATIC_PORT } from '@instabuild/types';
 
 /**
  * ========================================================================

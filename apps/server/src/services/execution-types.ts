@@ -5,8 +5,8 @@
  * allowing the service to delegate to other services without circular dependencies.
  */
 
-import type { Feature, PlanningMode, ThinkingLevel, ReasoningEffort } from '@automaker/types';
-import type { loadContextFiles } from '@automaker/utils';
+import type { Feature, PlanningMode, ThinkingLevel, ReasoningEffort } from '@instabuild/types';
+import type { loadContextFiles } from '@instabuild/utils';
 import type { PipelineContext } from './pipeline-orchestrator.js';
 
 // =============================================================================

@@ -2,7 +2,7 @@
  * Common utilities for sessions routes
  */
 
-import { createLogger } from '@automaker/utils';
+import { createLogger } from '@instabuild/utils';
 import { getErrorMessage as getErrorMessageShared, createLogError } from '../common.js';
 
 const logger = createLogger('Sessions');

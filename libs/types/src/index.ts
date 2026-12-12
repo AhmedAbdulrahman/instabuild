@@ -1,5 +1,5 @@
 /**
- * @automaker/types
+ * @instabuild/types
  * Shared type definitions for Instabuild
  */
 

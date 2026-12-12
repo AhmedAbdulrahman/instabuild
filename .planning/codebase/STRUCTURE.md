@@ -34,8 +34,8 @@ automaker/
 │       │   └── types/           # Server-specific type definitions
 │       └── tests/               # Unit tests (Vitest)
 │
-├── libs/                        # Shared npm packages (@automaker/*)
-│   ├── types/                   # @automaker/types (no dependencies)
+├── libs/                        # Shared npm packages (@instabuild/*)
+│   ├── types/                   # @instabuild/types (no dependencies)
 │   │   └── src/
 │   │       ├── index.ts         # Main export with all type definitions
 │   │       ├── feature.ts       # Feature, FeatureStatus, etc.
@@ -46,7 +46,7 @@ automaker/
 │   │       ├── model*.ts        # Model-specific types (cursor, codex, gemini, etc.)
 │   │       └── ... 20+ more type files
 │   │
-│   ├── utils/                   # @automaker/utils (logging, errors, images, context)
+│   ├── utils/                   # @instabuild/utils (logging, errors, images, context)
 │   │   └── src/
 │   │       ├── logger.ts        # createLogger() with LogLevel enum
 │   │       ├── errors.ts        # classifyError(), error types
@@ -54,31 +54,31 @@ automaker/
 │   │       ├── context-loader.ts # loadContextFiles() for AI prompts
 │   │       └── ... more utilities
 │   │
-│   ├── platform/                # @automaker/platform (paths, security, OS)
+│   ├── platform/                # @instabuild/platform (paths, security, OS)
 │   │   └── src/
 │   │       ├── index.ts         # Path getters (getFeatureDir, getFeaturesDir, etc.)
 │   │       ├── secure-fs.ts     # Secure filesystem operations
 │   │       └── config/          # Claude auth detection, allowed paths
 │   │
-│   ├── prompts/                 # @automaker/prompts (AI prompt templates)
+│   ├── prompts/                 # @instabuild/prompts (AI prompt templates)
 │   │   └── src/
 │   │       ├── index.ts         # Main prompts export
 │   │       └── *-prompt.ts      # Prompt templates for different features
 │   │
-│   ├── model-resolver/          # @automaker/model-resolver
+│   ├── model-resolver/          # @instabuild/model-resolver
 │   │   └── src/
 │   │       └── index.ts         # resolveModelString() for model aliases
 │   │
-│   ├── dependency-resolver/     # @automaker/dependency-resolver
+│   ├── dependency-resolver/     # @instabuild/dependency-resolver
 │   │   └── src/
 │   │       └── index.ts         # Resolve feature dependencies
 │   │
-│   ├── git-utils/               # @automaker/git-utils (git operations)
+│   ├── git-utils/               # @instabuild/git-utils (git operations)
 │   │   └── src/
 │   │       ├── index.ts         # getGitRepositoryDiffs(), worktree management
 │   │       └── ... git helpers
 │   │
-│   ├── spec-parser/             # @automaker/spec-parser
+│   ├── spec-parser/             # @instabuild/spec-parser
 │   │   └── src/
 │   │       └── ... spec parsing utilities
 │   │

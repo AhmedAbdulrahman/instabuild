@@ -7,7 +7,7 @@ import {
   isValidBranchName,
   isValidRemoteName,
   MAX_BRANCH_NAME_LENGTH,
-} from '@automaker/utils';
+} from '@instabuild/utils';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { getErrorMessage as getErrorMessageShared, createLogError } from '../common.js';

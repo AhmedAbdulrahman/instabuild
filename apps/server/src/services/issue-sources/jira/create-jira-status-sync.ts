@@ -2,7 +2,7 @@
  * Wiring helpers for the Jira status sync (shared by the server entry and the auto-mode facade).
  */
 
-import type { Feature } from '@automaker/types';
+import type { Feature } from '@instabuild/types';
 import type { EventEmitter } from '../../../lib/events.js';
 import type { FeatureLoader } from '../../feature-loader.js';
 import type { SettingsService } from '../../settings-service.js';

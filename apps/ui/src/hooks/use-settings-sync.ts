@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useRef, useCallback, useState } from 'react';
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 import { getHttpApiClient, waitForApiKeyInit } from '@/lib/http-api-client';
 import { setItem } from '@/lib/storage';
 import { useAppStore, type ThemeMode, THEME_STORAGE_KEY } from '@/store/app-store';
@@ -38,7 +38,7 @@ import {
   type GeminiModelId,
   type CopilotModelId,
   type PhaseModelEntry,
-} from '@automaker/types';
+} from '@instabuild/types';
 
 const logger = createLogger('SettingsSync');
 

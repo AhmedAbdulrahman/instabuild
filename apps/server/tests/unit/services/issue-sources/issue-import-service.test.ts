@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Feature, Issue, IssueSource } from '@automaker/types';
+import type { Feature, Issue, IssueSource } from '@instabuild/types';
 import {
   IssueImportService,
   type IssueImportFeatureStore,

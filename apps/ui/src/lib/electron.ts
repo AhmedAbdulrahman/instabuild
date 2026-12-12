@@ -36,8 +36,8 @@ import type {
   StoredValidation,
   ThinkingLevel,
   UpdateIdeaInput,
-} from '@automaker/types';
-import { DEFAULT_MAX_CONCURRENCY } from '@automaker/types';
+} from '@instabuild/types';
+import { DEFAULT_MAX_CONCURRENCY } from '@instabuild/types';
 import { getJSON, removeItem, setJSON } from './storage';
 
 // Re-export issue validation types for use in components
@@ -641,7 +641,7 @@ import type {
   Notification,
   StoredEvent,
   StoredEventSummary,
-} from '@automaker/types';
+} from '@instabuild/types';
 
 export interface NotificationsAPI {
   list: (projectPath: string) => Promise<{
@@ -4206,12 +4206,12 @@ export interface Project {
    * Keys are phase names (e.g., 'enhancementModel'), values are PhaseModelEntry.
    * If a phase is not present, the global setting is used.
    */
-  phaseModelOverrides?: Partial<import('@automaker/types').PhaseModelConfig>;
+  phaseModelOverrides?: Partial<import('@instabuild/types').PhaseModelConfig>;
   /**
    * Override the default model for new feature cards in this project.
    * If not specified, falls back to the global defaultFeatureModel setting.
    */
-  defaultFeatureModel?: import('@automaker/types').PhaseModelEntry;
+  defaultFeatureModel?: import('@instabuild/types').PhaseModelEntry;
 }
 
 export interface TrashedProject extends Project {

@@ -15,10 +15,10 @@ import {
   isGhCliAvailable,
 } from '../routes/worktree/common.js';
 import { execGitCommand } from '../lib/git.js';
-import { spawnProcess } from '@automaker/platform';
+import { spawnProcess } from '@instabuild/platform';
 import { updateWorktreePRInfo } from '../lib/worktree-metadata.js';
-import { createLogger } from '@automaker/utils';
-import { validatePRState } from '@automaker/types';
+import { createLogger } from '@instabuild/utils';
+import { validatePRState } from '@instabuild/types';
 import { resolvePrTarget } from './pr-service.js';
 import type { SettingsService } from './settings-service.js';
 import type { FeatureLoader } from './feature-loader.js';

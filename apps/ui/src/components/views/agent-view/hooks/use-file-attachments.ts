@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 import type { ImageAttachment, TextFileAttachment } from '@/store/app-store';
 
 const logger = createLogger('FileAttachments');

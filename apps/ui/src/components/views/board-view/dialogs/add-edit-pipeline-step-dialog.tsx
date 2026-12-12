@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Upload } from 'lucide-react';
 import { toast } from 'sonner';
-import type { PipelineStep } from '@automaker/types';
+import type { PipelineStep } from '@instabuild/types';
 import { cn } from '@/lib/utils';
 import { STEP_TEMPLATES } from './pipeline-step-templates';
 

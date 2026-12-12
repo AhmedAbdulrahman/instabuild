@@ -3,7 +3,7 @@
  * the UI explain what to fix; `message` never contains credentials.
  */
 
-import type { IssueSourceErrorCode } from '@automaker/types';
+import type { IssueSourceErrorCode } from '@instabuild/types';
 
 export class IssueSourceError extends Error {
   readonly code: IssueSourceErrorCode;

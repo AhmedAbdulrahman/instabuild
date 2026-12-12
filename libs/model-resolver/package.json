@@ -1,5 +1,5 @@
 {
-  "name": "@automaker/model-resolver",
+  "name": "@instabuild/model-resolver",
   "version": "1.0.0",
   "type": "module",
   "description": "Model resolution utilities for Instabuild",
@@ -22,7 +22,7 @@
     "node": ">=22.0.0 <23.0.0"
   },
   "dependencies": {
-    "@automaker/types": "1.0.0"
+    "@instabuild/types": "1.0.0"
   },
   "devDependencies": {
     "@types/node": "22.19.3",

@@ -1,5 +1,5 @@
 /**
- * @automaker/platform
+ * @instabuild/platform
  * Platform-specific utilities for Instabuild
  */
 

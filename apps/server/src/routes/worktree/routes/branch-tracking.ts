@@ -7,8 +7,8 @@
 
 import * as secureFs from '../../../lib/secure-fs.js';
 import path from 'path';
-import { getBranchTrackingPath, ensureAutomakerDir } from '@automaker/platform';
-import { createLogger } from '@automaker/utils';
+import { getBranchTrackingPath, ensureAutomakerDir } from '@instabuild/platform';
+import { createLogger } from '@instabuild/utils';
 
 const logger = createLogger('BranchTracking');
 

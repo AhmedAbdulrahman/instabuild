@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { Feature } from '@automaker/types';
+import type { Feature } from '@instabuild/types';
 import {
   resolveIssueReference,
   formatIssueReferences,

@@ -9,8 +9,8 @@
  * using a library like 'fast-xml-parser' or 'xml2js'.
  */
 
-import { createLogger } from '@automaker/utils';
-import type { SpecOutput } from '@automaker/types';
+import { createLogger } from '@instabuild/utils';
+import type { SpecOutput } from '@instabuild/types';
 
 const logger = createLogger('XmlExtractor');
 

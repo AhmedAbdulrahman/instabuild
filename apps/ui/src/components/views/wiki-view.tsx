@@ -186,7 +186,7 @@ export function WikiView() {
               <li>Real-time communication via WebSocket for live agent updates</li>
               <li>State management with Zustand for reactive UI updates</li>
               <li>Claude Agent SDK for AI capabilities</li>
-              <li>Shared monorepo packages (@automaker/*) for code reuse</li>
+              <li>Shared monorepo packages (@instabuild/*) for code reuse</li>
             </ul>
           </div>
         </div>

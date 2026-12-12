@@ -10,7 +10,7 @@ vi.mock('@/lib/process-guard.js', () => ({
   checkShellCommand: vi.fn(),
 }));
 
-vi.mock('@automaker/platform', () => ({
+vi.mock('@instabuild/platform', () => ({
   getClaudeAuthIndicators: vi.fn().mockResolvedValue({
     hasCredentialsFile: false,
     hasSettingsFile: false,

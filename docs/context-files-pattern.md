@@ -35,10 +35,10 @@ File descriptions are stored in `context-metadata.json`:
 
 ## Shared Utility
 
-The `loadContextFiles` function from `@automaker/utils` provides a unified way to load context files:
+The `loadContextFiles` function from `@instabuild/utils` provides a unified way to load context files:
 
 ```typescript
-import { loadContextFiles } from '@automaker/utils';
+import { loadContextFiles } from '@instabuild/utils';
 
 // Load context files from a project
 const { formattedPrompt, files } = await loadContextFiles({
@@ -72,7 +72,7 @@ interface ContextFileInfo {
 ### Auto-Mode Service (Feature Execution)
 
 ```typescript
-import { loadContextFiles } from '@automaker/utils';
+import { loadContextFiles } from '@instabuild/utils';
 import * as secureFs from '../lib/secure-fs.js';
 
 // In executeFeature() or followUpFeature()
@@ -91,7 +91,7 @@ await this.runAgent(workDir, featureId, prompt, abortController, projectPath, im
 ### Agent Service (Chat Sessions)
 
 ```typescript
-import { loadContextFiles } from '@automaker/utils';
+import { loadContextFiles } from '@instabuild/utils';
 import * as secureFs from '../lib/secure-fs.js';
 
 // In sendMessage()

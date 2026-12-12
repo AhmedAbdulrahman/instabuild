@@ -5,9 +5,9 @@ import {
   type CodexAuthMethod,
   type ZaiAuthMethod,
 } from '@/store/setup-store';
-import type { GeminiAuthStatus } from '@automaker/types';
+import type { GeminiAuthStatus } from '@instabuild/types';
 import { getHttpApiClient } from '@/lib/http-api-client';
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 
 const logger = createLogger('ProviderAuthInit');
 

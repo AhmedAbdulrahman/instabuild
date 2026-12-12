@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
-import type { Feature } from '@automaker/types';
+import type { Feature } from '@instabuild/types';
 import {
   buildPRDescriptionPrompts,
   parsePRDescriptionResponse,

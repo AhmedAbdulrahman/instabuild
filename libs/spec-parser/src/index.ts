@@ -1,5 +1,5 @@
 /**
- * @automaker/spec-parser
+ * @instabuild/spec-parser
  *
  * XML spec parser for Instabuild - parses and generates app_spec.txt XML.
  * This package provides utilities for:
@@ -8,8 +8,8 @@
  * - Validating spec data
  */
 
-// Re-export types from @automaker/types for convenience
-export type { SpecOutput } from '@automaker/types';
+// Re-export types from @instabuild/types for convenience
+export type { SpecOutput } from '@instabuild/types';
 
 // XML utilities
 export { escapeXml, unescapeXml, extractXmlSection, extractXmlElements } from './xml-utils.js';

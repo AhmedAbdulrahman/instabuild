@@ -3,10 +3,10 @@
  * Branch Pattern (see GLOSSARY: Branch Pattern). The UI never builds them itself.
  */
 
-import type { BranchNameInput } from '@automaker/types';
-import { getFeatureBranchIssueRef } from '@automaker/types';
+import type { BranchNameInput } from '@instabuild/types';
+import { getFeatureBranchIssueRef } from '@instabuild/types';
 import { getElectronAPI } from '@/lib/electron';
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 
 const logger = createLogger('BranchName');
 

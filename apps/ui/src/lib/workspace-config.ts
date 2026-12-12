@@ -4,7 +4,7 @@
  */
 
 import { useAppStore } from '@/store/app-store';
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 import { getHttpApiClient } from './http-api-client';
 
 const logger = createLogger('WorkspaceConfig');

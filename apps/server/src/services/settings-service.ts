@@ -7,7 +7,7 @@
  * - Per-project settings ({projectPath}/.automaker/settings.json)
  */
 
-import { createLogger, atomicWriteJson, DEFAULT_BACKUP_COUNT } from '@automaker/utils';
+import { createLogger, atomicWriteJson, DEFAULT_BACKUP_COUNT } from '@instabuild/utils';
 import * as secureFs from '../lib/secure-fs.js';
 import os from 'os';
 import path from 'path';
@@ -19,7 +19,7 @@ import {
   getProjectSettingsPath,
   ensureDataDir,
   ensureAutomakerDir,
-} from '@automaker/platform';
+} from '@instabuild/platform';
 import type {
   GlobalSettings,
   Credentials,
@@ -51,7 +51,7 @@ import {
   migrateModelId,
   migrateCursorModelIds,
   migrateOpencodeModelIds,
-} from '@automaker/types';
+} from '@instabuild/types';
 
 const logger = createLogger('SettingsService');
 

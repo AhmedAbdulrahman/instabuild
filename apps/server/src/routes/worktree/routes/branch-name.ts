@@ -8,8 +8,8 @@
  */
 
 import type { Request, Response } from 'express';
-import type { BranchNameInput, BranchPatternSettings } from '@automaker/types';
-import { buildBranchName } from '@automaker/git-utils';
+import type { BranchNameInput, BranchPatternSettings } from '@instabuild/types';
+import { buildBranchName } from '@instabuild/git-utils';
 import type { BranchNameService } from '../../../services/branch-name-service.js';
 import { getErrorMessage, logError } from '../common.js';
 

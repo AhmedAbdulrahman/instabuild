@@ -3,7 +3,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
 import { PipelineService } from '@/services/pipeline-service.js';
-import type { PipelineConfig, PipelineStep } from '@automaker/types';
+import type { PipelineConfig, PipelineStep } from '@instabuild/types';
 
 // Mock secure-fs
 vi.mock('@/lib/secure-fs.js', () => ({
@@ -14,12 +14,12 @@ vi.mock('@/lib/secure-fs.js', () => ({
 }));
 
 // Mock ensureAutomakerDir
-vi.mock('@automaker/platform', () => ({
+vi.mock('@instabuild/platform', () => ({
   ensureAutomakerDir: vi.fn(),
 }));
 
 import * as secureFs from '@/lib/secure-fs.js';
-import { ensureAutomakerDir } from '@automaker/platform';
+import { ensureAutomakerDir } from '@instabuild/platform';
 
 describe('pipeline-service.ts', () => {
   let testProjectDir: string;

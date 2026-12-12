@@ -14,16 +14,16 @@
  */
 
 import path from 'path';
-import type { Feature, FeatureStatusWithPipeline, ParsedTask, PlanSpec } from '@automaker/types';
-import { isPipelineStatus, migrateLegacyFeatureStatus } from '@automaker/types';
+import type { Feature, FeatureStatusWithPipeline, ParsedTask, PlanSpec } from '@instabuild/types';
+import { isPipelineStatus, migrateLegacyFeatureStatus } from '@instabuild/types';
 import {
   atomicWriteJson,
   readJsonWithRecovery,
   logRecoveryWarning,
   DEFAULT_BACKUP_COUNT,
   createLogger,
-} from '@automaker/utils';
-import { getFeatureDir, getFeaturesDir } from '@automaker/platform';
+} from '@instabuild/utils';
+import { getFeatureDir, getFeaturesDir } from '@instabuild/platform';
 import * as secureFs from '../lib/secure-fs.js';
 import type { EventEmitter } from '../lib/events.js';
 import type { AutoModeEventType } from './typed-event-bus.js';

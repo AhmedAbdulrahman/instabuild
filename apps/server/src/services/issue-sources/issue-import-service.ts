@@ -19,9 +19,9 @@ import type {
   IssueImportResult,
   IssueSource,
   IssueSourceId,
-} from '@automaker/types';
-import { getIssueFeatureId } from '@automaker/types';
-import { createLogger } from '@automaker/utils';
+} from '@instabuild/types';
+import { getIssueFeatureId } from '@instabuild/types';
+import { createLogger } from '@instabuild/utils';
 
 const logger = createLogger('IssueImport');
 

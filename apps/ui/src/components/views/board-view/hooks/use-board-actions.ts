@@ -8,7 +8,7 @@ import {
   PlanningMode,
   useAppStore,
 } from '@/store/app-store';
-import type { ReasoningEffort } from '@automaker/types';
+import type { ReasoningEffort } from '@instabuild/types';
 import { FeatureImagePath as DescriptionImagePath } from '@/components/ui/description-image-dropzone';
 import { getElectronAPI } from '@/lib/electron';
 import { getFeatureIssueRef, requestBranchName } from '@/lib/branch-name';
@@ -16,8 +16,8 @@ import { isConnectionError, handleServerOffline, getHttpApiClient } from '@/lib/
 import { toast } from 'sonner';
 import { useVerifyFeature, useResumeFeature } from '@/hooks/mutations';
 import { truncateDescription } from '@/lib/utils';
-import { getBlockingDependencies } from '@automaker/dependency-resolver';
-import { createLogger } from '@automaker/utils/logger';
+import { getBlockingDependencies } from '@instabuild/dependency-resolver';
+import { createLogger } from '@instabuild/utils/logger';
 import {
   markFeatureTransitioning,
   unmarkFeatureTransitioning,

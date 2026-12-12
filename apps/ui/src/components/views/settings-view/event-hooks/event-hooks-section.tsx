@@ -37,12 +37,12 @@ import type {
   EventHookTrigger,
   NtfyEndpointConfig,
   NtfyAuthenticationType,
-} from '@automaker/types';
-import { EVENT_HOOK_TRIGGER_LABELS } from '@automaker/types';
+} from '@instabuild/types';
+import { EVENT_HOOK_TRIGGER_LABELS } from '@instabuild/types';
 import { EventHookDialog } from './event-hook-dialog';
 import { EventHistoryView } from './event-history-view';
 import { toast } from 'sonner';
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 import { generateUUID } from '@/lib/utils';
 
 const logger = createLogger('EventHooks');

@@ -6,7 +6,7 @@
  * pattern as the other worktree git services.
  */
 
-import { createLogger } from '@automaker/utils';
+import { createLogger } from '@instabuild/utils';
 import { execGitCommand, getCurrentBranch } from '../lib/git.js';
 import { type EventEmitter } from '../lib/events.js';
 

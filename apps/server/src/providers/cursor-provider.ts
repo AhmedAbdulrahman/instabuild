@@ -14,7 +14,7 @@ import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
-import { findCliInWsl, isWslAvailable } from '@automaker/platform';
+import { findCliInWsl, isWslAvailable } from '@instabuild/platform';
 import {
   CliProvider,
   type CliSpawnConfig,
@@ -29,7 +29,7 @@ import type {
   ModelDefinition,
   ContentBlock,
 } from './types.js';
-import { validateBareModelId } from '@automaker/types';
+import { validateBareModelId } from '@instabuild/types';
 import { validateApiKey } from '../lib/auth-utils.js';
 import { getEffectivePermissions, detectProfile } from '../services/cursor-config-service.js';
 import {
@@ -40,9 +40,9 @@ import {
   type CursorResultEvent,
   type CursorAuthStatus,
   CURSOR_MODEL_MAP,
-} from '@automaker/types';
-import { createLogger, isAbortError } from '@automaker/utils';
-import { spawnJSONLProcess, execInWsl } from '@automaker/platform';
+} from '@instabuild/types';
+import { createLogger, isAbortError } from '@instabuild/utils';
+import { spawnJSONLProcess, execInWsl } from '@instabuild/platform';
 
 // Create logger for this module
 const logger = createLogger('CursorProvider');

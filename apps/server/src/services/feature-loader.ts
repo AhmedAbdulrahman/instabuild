@@ -4,15 +4,15 @@
  */
 
 import path from 'path';
-import type { Feature, DescriptionHistoryEntry } from '@automaker/types';
-import { migrateLegacyFeatureStatus } from '@automaker/types';
+import type { Feature, DescriptionHistoryEntry } from '@instabuild/types';
+import { migrateLegacyFeatureStatus } from '@instabuild/types';
 import {
   createLogger,
   atomicWriteJson,
   readJsonWithRecovery,
   logRecoveryWarning,
   DEFAULT_BACKUP_COUNT,
-} from '@automaker/utils';
+} from '@instabuild/utils';
 import * as secureFs from '../lib/secure-fs.js';
 import {
   getFeaturesDir,
@@ -20,7 +20,7 @@ import {
   getFeatureImagesDir,
   getAppSpecPath,
   ensureAutomakerDir,
-} from '@automaker/platform';
+} from '@instabuild/platform';
 import { addImplementedFeature, type ImplementedFeature } from '../lib/xml-extractor.js';
 
 const logger = createLogger('FeatureLoader');

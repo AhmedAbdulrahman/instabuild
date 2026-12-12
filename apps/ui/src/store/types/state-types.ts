@@ -25,7 +25,7 @@ import type {
   ThinkingLevel,
   ReasoningEffort,
   FeatureTemplate,
-} from '@automaker/types';
+} from '@instabuild/types';
 
 import type {
   ViewMode,

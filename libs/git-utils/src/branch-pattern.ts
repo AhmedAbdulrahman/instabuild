@@ -13,8 +13,8 @@ import {
   type BranchNameInput,
   type BranchNameRule,
   type BranchPatternSettings,
-} from '@automaker/types';
-import { isValidBranchName } from '@automaker/utils';
+} from '@instabuild/types';
+import { isValidBranchName } from '@instabuild/utils';
 
 /** Characters treated as separators between pattern segments */
 const SEPARATORS = '-_/.';

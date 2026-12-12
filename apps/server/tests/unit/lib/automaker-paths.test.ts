@@ -17,7 +17,7 @@ import {
   getCredentialsPath,
   getProjectSettingsPath,
   ensureDataDir,
-} from '@automaker/platform';
+} from '@instabuild/platform';
 
 describe('automaker-paths.ts', () => {
   const projectPath = path.join('/test', 'project');

@@ -3,10 +3,10 @@
  */
 
 import path from 'path';
-import type { ExecuteOptions, ParsedTask } from '@automaker/types';
-import { isPipelineStatus } from '@automaker/types';
-import { buildPromptWithImages, createLogger, isAuthenticationError } from '@automaker/utils';
-import { getFeatureDir } from '@automaker/platform';
+import type { ExecuteOptions, ParsedTask } from '@instabuild/types';
+import { isPipelineStatus } from '@instabuild/types';
+import { buildPromptWithImages, createLogger, isAuthenticationError } from '@instabuild/utils';
+import { getFeatureDir } from '@instabuild/platform';
 import * as secureFs from '../lib/secure-fs.js';
 import { TypedEventBus } from './typed-event-bus.js';
 import { FeatureStateManager } from './feature-state-manager.js';

@@ -1,6 +1,6 @@
-// Re-export shared types from @automaker/types
-export type { PRState, WorktreePRInfo } from '@automaker/types';
-import type { PRState, WorktreePRInfo } from '@automaker/types';
+// Re-export shared types from @instabuild/types
+export type { PRState, WorktreePRInfo } from '@instabuild/types';
+import type { PRState, WorktreePRInfo } from '@instabuild/types';
 
 export interface WorktreeInfo {
   path: string;

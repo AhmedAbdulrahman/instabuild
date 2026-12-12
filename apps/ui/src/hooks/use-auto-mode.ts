@@ -1,7 +1,7 @@
 import { useEffect, useCallback, useMemo, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { createLogger } from '@automaker/utils/logger';
-import { DEFAULT_MAX_CONCURRENCY } from '@automaker/types';
+import { createLogger } from '@instabuild/utils/logger';
+import { DEFAULT_MAX_CONCURRENCY } from '@instabuild/types';
 import { useAppStore } from '@/store/app-store';
 import { getElectronAPI } from '@/lib/electron';
 import type { AutoModeEvent } from '@/types/electron';

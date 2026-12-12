@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { mkdirSafe, existsSafe } from '@automaker/utils';
+import { mkdirSafe, existsSafe } from '@instabuild/utils';
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';

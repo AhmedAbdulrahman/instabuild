@@ -8,7 +8,7 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
-import type { ThemeMode } from '@automaker/types';
+import type { ThemeMode } from '@instabuild/types';
 import {
   generateBashrc,
   generateZshrc,

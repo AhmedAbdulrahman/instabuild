@@ -163,20 +163,20 @@ instabuild/
 │   ├── ui/              # React + Vite + Electron frontend
 │   └── server/          # Express + WebSocket backend
 ├── libs/
-│   ├── @automaker/types/            # Shared TypeScript types
-│   ├── @automaker/utils/            # Utility functions
-│   ├── @automaker/prompts/          # AI prompt templates
-│   ├── @automaker/platform/         # Platform abstractions
-│   ├── @automaker/model-resolver/   # AI model resolution
-│   ├── @automaker/dependency-resolver/ # Dependency management
-│   └── @automaker/git-utils/        # Git operations
+│   ├── @instabuild/types/            # Shared TypeScript types
+│   ├── @instabuild/utils/            # Utility functions
+│   ├── @instabuild/prompts/          # AI prompt templates
+│   ├── @instabuild/platform/         # Platform abstractions
+│   ├── @instabuild/model-resolver/   # AI model resolution
+│   ├── @instabuild/dependency-resolver/ # Dependency management
+│   └── @instabuild/git-utils/        # Git operations
 ├── docs/                # Documentation
 └── package.json         # Root package configuration
 ```
 
 **Key conventions:**
 
-- Always import from `@automaker/*` shared packages, never use relative paths to `libs/`
+- Always import from `@instabuild/*` shared packages, never use relative paths to `libs/`
 - Frontend code lives in `apps/ui/`
 - Backend code lives in `apps/server/`
 - Shared logic should be in the appropriate `libs/` package
@@ -475,7 +475,7 @@ npm run test
 npx playwright test --headed
 
 # Run a specific test file
-npm test --workspace=@automaker/ui -- tests/example.spec.ts
+npm test --workspace=@instabuild/ui -- tests/example.spec.ts
 ```
 
 **E2E Test Guidelines:**
@@ -534,12 +534,12 @@ Instabuild uses **GitHub Actions** for continuous integration. Every pull reques
 
 The following checks must pass before your PR can be merged:
 
-| Check             | Description                                   |
-| ----------------- | --------------------------------------------- |
-| **Format**        | Verifies code is formatted with Prettier      |
-| **Build**         | Ensures the project compiles without errors   |
-| **Package Tests** | Runs tests for shared `@automaker/*` packages |
-| **Server Tests**  | Runs server unit tests with coverage          |
+| Check             | Description                                    |
+| ----------------- | ---------------------------------------------- |
+| **Format**        | Verifies code is formatted with Prettier       |
+| **Build**         | Ensures the project compiles without errors    |
+| **Package Tests** | Runs tests for shared `@instabuild/*` packages |
+| **Server Tests**  | Runs server unit tests with coverage           |
 
 #### CI Testing Environment
 

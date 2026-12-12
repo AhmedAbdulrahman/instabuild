@@ -1,13 +1,13 @@
 import { spawn, type ChildProcess } from 'child_process';
 import readline from 'readline';
-import { findCodexCliPath } from '@automaker/platform';
-import { createLogger } from '@automaker/utils';
+import { findCodexCliPath } from '@instabuild/platform';
+import { createLogger } from '@instabuild/utils';
 import type {
   AppServerModelResponse,
   AppServerAccountResponse,
   AppServerRateLimitsResponse,
   JsonRpcRequest,
-} from '@automaker/types';
+} from '@instabuild/types';
 
 const logger = createLogger('CodexAppServer');
 

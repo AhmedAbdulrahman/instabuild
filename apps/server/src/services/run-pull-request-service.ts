@@ -6,9 +6,9 @@
  * request's mergeable state on GitHub, not from a local merge.
  */
 
-import { createLogger } from '@automaker/utils';
-import { spawnProcess } from '@automaker/platform';
-import type { Feature, FeaturePullRequest } from '@automaker/types';
+import { createLogger } from '@instabuild/utils';
+import { spawnProcess } from '@instabuild/platform';
+import type { Feature, FeaturePullRequest } from '@instabuild/types';
 import { execEnv } from '../routes/worktree/common.js';
 import type { CreatePRParams, CreatePRResult } from './create-pr-service.js';
 

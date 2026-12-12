@@ -5,8 +5,8 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import type { MultiProjectOverview } from '@automaker/types';
-import { createLogger } from '@automaker/utils/logger';
+import type { MultiProjectOverview } from '@instabuild/types';
+import { createLogger } from '@instabuild/utils/logger';
 import {
   getApiKey,
   getSessionToken,

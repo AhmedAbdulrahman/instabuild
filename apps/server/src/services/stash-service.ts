@@ -13,7 +13,7 @@
  * and testability. Follows the same pattern as pull-service.ts.
  */
 
-import { createLogger, getErrorMessage } from '@automaker/utils';
+import { createLogger, getErrorMessage } from '@instabuild/utils';
 import type { EventEmitter } from '../lib/events.js';
 import { execGitCommand, execGitCommandWithLockRetry } from '../lib/git.js';
 

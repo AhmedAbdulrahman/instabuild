@@ -23,7 +23,7 @@
  */
 
 import { useEffect, useState, useRef } from 'react';
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 import { getHttpApiClient, waitForApiKeyInit } from '@/lib/http-api-client';
 import { getItem, setItem } from '@/lib/storage';
 import { sanitizeWorktreeByProject } from '@/lib/settings-utils';
@@ -40,7 +40,7 @@ import {
   type GlobalSettings,
   type CursorModelId,
   type PhaseModelEntry,
-} from '@automaker/types';
+} from '@instabuild/types';
 
 const logger = createLogger('SettingsMigration');
 

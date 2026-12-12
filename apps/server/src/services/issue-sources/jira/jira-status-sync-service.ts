@@ -16,9 +16,9 @@ import type {
   FeatureIssueSync,
   JiraCredentials,
   JiraProjectSettings,
-} from '@automaker/types';
-import { getFeatureIssueLink, resolveJiraTransitionName } from '@automaker/types';
-import { createLogger } from '@automaker/utils';
+} from '@instabuild/types';
+import { getFeatureIssueLink, resolveJiraTransitionName } from '@instabuild/types';
+import { createLogger } from '@instabuild/utils';
 import { IssueSourceError, isIssueSourceError } from '../issue-source-error.js';
 import { JiraClient } from './jira-client.js';
 import type { IssueSourceSettingsReader } from './jira-issue-source.js';

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import path from 'path';
-import type { Feature } from '@automaker/types';
+import type { Feature } from '@instabuild/types';
 
 /**
  * Helper to normalize paths for cross-platform test compatibility.
@@ -30,7 +30,7 @@ import type { WorktreeResolver } from '../../../src/services/worktree-resolver.j
 import type { SettingsService } from '../../../src/services/settings-service.js';
 import { pipelineService } from '../../../src/services/pipeline-service.js';
 import * as secureFs from '../../../src/lib/secure-fs.js';
-import { getFeatureDir } from '@automaker/platform';
+import { getFeatureDir } from '@instabuild/platform';
 import {
   getPromptCustomization,
   getAutoLoadClaudeMdSetting,
@@ -39,9 +39,9 @@ import {
 } from '../../../src/lib/settings-helpers.js';
 import { extractSummary } from '../../../src/services/spec-parser.js';
 import { verifyAndDecide, saveServerVerification } from '../../../src/lib/server-verification.js';
-import { resolveModelString } from '@automaker/model-resolver';
+import { resolveModelString } from '@instabuild/model-resolver';
 import { ProviderFactory } from '../../../src/providers/provider-factory.js';
-import type { InstructionFileInfo } from '@automaker/utils';
+import type { InstructionFileInfo } from '@instabuild/utils';
 
 // The report an agent must emit for a Feature to become Verified
 const VERIFICATION_PASSED = '\n<verification>passed</verification>';
@@ -84,7 +84,7 @@ vi.mock('../../../src/lib/sdk-options.js', () => ({
 }));
 
 // Mock platform
-vi.mock('@automaker/platform', () => ({
+vi.mock('@instabuild/platform', () => ({
   getFeatureDir: vi
     .fn()
     .mockImplementation(
@@ -93,7 +93,7 @@ vi.mock('@automaker/platform', () => ({
 }));
 
 // Mock model-resolver
-vi.mock('@automaker/model-resolver', () => ({
+vi.mock('@instabuild/model-resolver', () => ({
   resolveModelString: vi.fn().mockReturnValue('claude-sonnet-4'),
   DEFAULT_MODELS: { claude: 'claude-sonnet-4' },
 }));
@@ -135,8 +135,8 @@ vi.mock('../../../src/services/spec-parser.js', () => ({
   extractSummary: vi.fn().mockReturnValue('Test summary'),
 }));
 
-// Mock @automaker/utils
-vi.mock('@automaker/utils', () => ({
+// Mock @instabuild/utils
+vi.mock('@instabuild/utils', () => ({
   createLogger: vi.fn().mockReturnValue({
     info: vi.fn(),
     warn: vi.fn(),
@@ -2307,7 +2307,7 @@ describe('execution-service.ts', () => {
 
     it('does not call recordMemoryUsage when output is empty and memoryFiles is empty', async () => {
       vi.mocked(secureFs.readFile).mockResolvedValue('');
-      const { recordMemoryUsage } = await import('@automaker/utils');
+      const { recordMemoryUsage } = await import('@instabuild/utils');
 
       const svc = createServiceWithMocks();
       await svc.executeFeature('/test/project', 'feature-1');

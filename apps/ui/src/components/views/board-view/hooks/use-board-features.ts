@@ -10,7 +10,7 @@ import { useQueryClient, useIsRestoring } from '@tanstack/react-query';
 import { useAppStore } from '@/store/app-store';
 import { getElectronAPI } from '@/lib/electron';
 import { toast } from 'sonner';
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 import { useFeatures } from '@/hooks/queries';
 import { queryKeys } from '@/lib/query-keys';
 

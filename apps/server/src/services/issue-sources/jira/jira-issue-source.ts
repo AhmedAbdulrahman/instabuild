@@ -12,7 +12,7 @@ import type {
   JiraCredentials,
   JiraProjectSettings,
   ProjectSettings,
-} from '@automaker/types';
+} from '@instabuild/types';
 import { IssueSourceError, isIssueSourceError } from '../issue-source-error.js';
 import { JiraClient, buildActiveSprintJql } from './jira-client.js';
 import { mapJiraIssue, type JiraRawIssue } from './jira-mapping.js';

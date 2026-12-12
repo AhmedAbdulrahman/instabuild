@@ -8,7 +8,7 @@
  */
 
 import { Router, type Request, type Response } from 'express';
-import type { IssueSourceId, JiraProjectSettings } from '@automaker/types';
+import type { IssueSourceId, JiraProjectSettings } from '@instabuild/types';
 import { validatePathParams } from '../../middleware/validate-paths.js';
 import { getErrorMessage, logError } from '../../lib/exec-utils.js';
 import {

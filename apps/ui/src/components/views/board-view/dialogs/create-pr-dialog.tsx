@@ -34,7 +34,7 @@ import { getHttpApiClient } from '@/lib/http-api-client';
 import { toast } from 'sonner';
 import { useWorktreeBranches } from '@/hooks/queries';
 import { ModelOverrideTrigger, useModelOverride } from '@/components/shared';
-import { resolveModelString } from '@automaker/model-resolver';
+import { resolveModelString } from '@instabuild/model-resolver';
 import type { PRTemplateInfo } from '@/types/electron';
 
 /** Select value for "don't use the repo's PR template" (Select items can't use '') */

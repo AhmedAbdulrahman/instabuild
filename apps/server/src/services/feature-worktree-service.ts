@@ -10,9 +10,9 @@
  */
 
 import path from 'path';
-import type { Feature } from '@automaker/types';
-import { getFeatureBranchIssueRef } from '@automaker/types';
-import { createLogger } from '@automaker/utils';
+import type { Feature } from '@instabuild/types';
+import { getFeatureBranchIssueRef } from '@instabuild/types';
+import { createLogger } from '@instabuild/utils';
 import { execGitCommand } from '../lib/git.js';
 import * as secureFs from '../lib/secure-fs.js';
 import type { BranchNameService } from './branch-name-service.js';

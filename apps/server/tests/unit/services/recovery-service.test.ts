@@ -11,7 +11,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import path from 'path';
 import { RecoveryService, DEFAULT_EXECUTION_STATE } from '@/services/recovery-service.js';
-import type { Feature } from '@automaker/types';
+import type { Feature } from '@instabuild/types';
 
 /**
  * Helper to normalize paths for cross-platform test compatibility.
@@ -20,7 +20,7 @@ import type { Feature } from '@automaker/types';
 const normalizePath = (p: string): string => path.normalize(p);
 
 // Mock dependencies
-vi.mock('@automaker/utils', () => ({
+vi.mock('@instabuild/utils', () => ({
   createLogger: () => ({
     info: vi.fn(),
     warn: vi.fn(),
@@ -32,7 +32,7 @@ vi.mock('@automaker/utils', () => ({
   DEFAULT_BACKUP_COUNT: 5,
 }));
 
-vi.mock('@automaker/platform', () => ({
+vi.mock('@instabuild/platform', () => ({
   getFeatureDir: (projectPath: string, featureId: string) =>
     `${projectPath}/.automaker/features/${featureId}`,
   getFeaturesDir: (projectPath: string) => `${projectPath}/.automaker/features`,
@@ -59,7 +59,7 @@ vi.mock('@/lib/settings-helpers.js', () => ({
 describe('recovery-service.ts', () => {
   // Import mocked modules for access in tests
   let secureFs: typeof import('@/lib/secure-fs.js');
-  let utils: typeof import('@automaker/utils');
+  let utils: typeof import('@instabuild/utils');
 
   // Mock dependencies
   const mockEventBus = {
@@ -101,7 +101,7 @@ describe('recovery-service.ts', () => {
 
     // Import mocked modules
     secureFs = await import('@/lib/secure-fs.js');
-    utils = await import('@automaker/utils');
+    utils = await import('@instabuild/utils');
 
     // Reset secure-fs mocks to default behavior
     vi.mocked(secureFs.access).mockRejectedValue(new Error('ENOENT'));

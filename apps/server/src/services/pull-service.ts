@@ -15,8 +15,8 @@
  * and cherry-pick-service.ts.
  */
 
-import { createLogger, getErrorMessage } from '@automaker/utils';
-import { execGitCommand, getConflictFiles } from '@automaker/git-utils';
+import { createLogger, getErrorMessage } from '@instabuild/utils';
+import { execGitCommand, getConflictFiles } from '@instabuild/git-utils';
 import { execGitCommandWithLockRetry, getCurrentBranch } from '../lib/git.js';
 
 const logger = createLogger('PullService');

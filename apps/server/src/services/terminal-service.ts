@@ -12,7 +12,7 @@ import * as path from 'path';
 // secureFs is used for user-controllable paths (working directory validation)
 // to enforce ALLOWED_ROOT_DIRECTORY security boundary
 import * as secureFs from '../lib/secure-fs.js';
-import { createLogger } from '@automaker/utils';
+import { createLogger } from '@instabuild/utils';
 import type { SettingsService } from './settings-service.js';
 import { getTerminalThemeColors, getAllTerminalThemes } from '../lib/terminal-themes-data.js';
 import {
@@ -20,7 +20,7 @@ import {
   getTerminalDir,
   ensureRcFilesUpToDate,
   type TerminalConfig,
-} from '@automaker/platform';
+} from '@instabuild/platform';
 
 const logger = createLogger('Terminal');
 // System paths module handles shell binary checks and WSL detection
@@ -30,7 +30,7 @@ import {
   systemPathReadFileSync,
   getWslVersionPath,
   getShellPaths,
-} from '@automaker/platform';
+} from '@instabuild/platform';
 
 const BASH_LOGIN_ARG = '--login';
 const BASH_RCFILE_ARG = '--rcfile';
@@ -883,14 +883,14 @@ export class TerminalService extends EventEmitter {
 
       if (effectiveConfig.enabled && terminalConfig) {
         const themeColors = getTerminalThemeColors(
-          newTheme as import('@automaker/types').ThemeMode
+          newTheme as import('@instabuild/types').ThemeMode
         );
         const allThemes = getAllTerminalThemes();
 
         // Regenerate RC files with new theme
         await ensureRcFilesUpToDate(
           projectPath,
-          newTheme as import('@automaker/types').ThemeMode,
+          newTheme as import('@instabuild/types').ThemeMode,
           effectiveConfig,
           themeColors,
           allThemes

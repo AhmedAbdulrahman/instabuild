@@ -14,7 +14,7 @@ import {
   secureFs,
   getDataDirectory,
   getCodexConfigDir,
-} from '@automaker/platform';
+} from '@instabuild/platform';
 import { checkCodexAuthentication } from '../lib/codex-auth.js';
 import {
   formatHistoryAsText,
@@ -22,7 +22,7 @@ import {
   classifyError,
   getUserFriendlyErrorMessage,
   createLogger,
-} from '@automaker/utils';
+} from '@instabuild/utils';
 import type {
   ExecuteOptions,
   ProviderMessage,
@@ -36,7 +36,7 @@ import {
   type CodexApprovalPolicy,
   type CodexSandboxMode,
   type CodexAuthStatus,
-} from '@automaker/types';
+} from '@instabuild/types';
 import { CodexConfigManager } from './codex-config-manager.js';
 import { executeCodexSdkQuery } from './codex-sdk-client.js';
 import {
@@ -96,7 +96,7 @@ const TEXT_ENCODING = 'utf-8';
  * For feature generation (which can generate 50+ features), we use a much longer
  * base timeout (5 minutes) since Codex models are slower at generating large JSON responses.
  *
- * @see calculateReasoningTimeout from @automaker/types
+ * @see calculateReasoningTimeout from @instabuild/types
  */
 const CODEX_CLI_TIMEOUT_MS = 120000; // 2 minutes — matches CLI provider base timeout
 const CODEX_FEATURE_GENERATION_BASE_TIMEOUT_MS = 300000; // 5 minutes for feature generation

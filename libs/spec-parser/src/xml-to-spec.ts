@@ -5,7 +5,7 @@
  */
 
 import { XMLParser } from 'fast-xml-parser';
-import type { SpecOutput } from '@automaker/types';
+import type { SpecOutput } from '@instabuild/types';
 
 /**
  * Result of parsing XML content.

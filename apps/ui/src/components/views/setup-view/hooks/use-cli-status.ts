@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
-import { createLogger } from '@automaker/utils/logger';
-import type { ModelProvider } from '@automaker/types';
+import { createLogger } from '@instabuild/utils/logger';
+import type { ModelProvider } from '@instabuild/types';
 import type { CliStatus, ClaudeAuthStatus, CodexAuthStatus } from '@/store/setup-store';
 
 interface CliStatusApiResponse {

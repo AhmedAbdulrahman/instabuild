@@ -1,5 +1,5 @@
 /**
- * @automaker/utils
+ * @instabuild/utils
  * Shared utility functions for Instabuild
  */
 

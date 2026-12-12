@@ -2,11 +2,11 @@
  * Common utilities for backlog plan routes
  */
 
-import { createLogger } from '@automaker/utils';
-import { ensureAutomakerDir, getAutomakerDir } from '@automaker/platform';
+import { createLogger } from '@instabuild/utils';
+import { ensureAutomakerDir, getAutomakerDir } from '@instabuild/platform';
 import * as secureFs from '../../lib/secure-fs.js';
 import path from 'path';
-import type { BacklogPlanResult } from '@automaker/types';
+import type { BacklogPlanResult } from '@instabuild/types';
 
 const logger = createLogger('BacklogPlan');
 

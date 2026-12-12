@@ -28,9 +28,9 @@ import {
   COPILOT_MODEL_MAP,
   type CopilotAuthStatus,
   type CopilotRuntimeModel,
-} from '@automaker/types';
-import { createLogger, isAbortError } from '@automaker/utils';
-import { resolveModelString } from '@automaker/model-resolver';
+} from '@instabuild/types';
+import { createLogger, isAbortError } from '@instabuild/utils';
+import { resolveModelString } from '@instabuild/model-resolver';
 import {
   CopilotClient,
   type PermissionRequest,

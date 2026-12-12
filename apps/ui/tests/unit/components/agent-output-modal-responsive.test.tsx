@@ -8,14 +8,14 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { AgentOutputModal } from '../../../src/components/views/board-view/dialogs/agent-output-modal';
-import { useAppStore } from '@automaker/ui/store/app-store';
-import { useAgentOutput, useFeature } from '@automaker/ui/hooks/queries';
-import { getElectronAPI } from '@automaker/ui/lib/electron';
+import { useAppStore } from '@instabuild/ui/store/app-store';
+import { useAgentOutput, useFeature } from '@instabuild/ui/hooks/queries';
+import { getElectronAPI } from '@instabuild/ui/lib/electron';
 
 // Mock dependencies
-vi.mock('@automaker/ui/hooks/queries');
-vi.mock('@automaker/ui/lib/electron');
-vi.mock('@automaker/ui/store/app-store');
+vi.mock('@instabuild/ui/hooks/queries');
+vi.mock('@instabuild/ui/lib/electron');
+vi.mock('@instabuild/ui/store/app-store');
 
 const mockUseAppStore = vi.mocked(useAppStore);
 const mockUseAgentOutput = vi.mocked(useAgentOutput);

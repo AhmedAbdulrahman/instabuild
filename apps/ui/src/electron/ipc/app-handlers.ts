@@ -5,7 +5,7 @@
  */
 
 import { ipcMain, app } from 'electron';
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 import { IPC_CHANNELS } from './channels';
 
 const logger = createLogger('AppHandlers');

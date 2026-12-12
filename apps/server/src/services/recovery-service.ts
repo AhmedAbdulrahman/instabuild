@@ -3,20 +3,20 @@
  */
 
 import path from 'path';
-import type { Feature, FeatureStatusWithPipeline } from '@automaker/types';
-import { DEFAULT_MAX_CONCURRENCY } from '@automaker/types';
+import type { Feature, FeatureStatusWithPipeline } from '@instabuild/types';
+import { DEFAULT_MAX_CONCURRENCY } from '@instabuild/types';
 import {
   createLogger,
   readJsonWithRecovery,
   logRecoveryWarning,
   DEFAULT_BACKUP_COUNT,
-} from '@automaker/utils';
+} from '@instabuild/utils';
 import {
   getFeatureDir,
   getFeaturesDir,
   getExecutionStatePath,
   ensureAutomakerDir,
-} from '@automaker/platform';
+} from '@instabuild/platform';
 import * as secureFs from '../lib/secure-fs.js';
 import { getPromptCustomization } from '../lib/settings-helpers.js';
 import type { TypedEventBus } from './typed-event-bus.js';

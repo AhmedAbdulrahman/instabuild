@@ -4,9 +4,12 @@
  * This module re-exports terminal theme data for use in the server.
  */
 
-import { terminalThemeColors, getTerminalThemeColors as getThemeColors } from '@automaker/platform';
-import type { ThemeMode } from '@automaker/types';
-import type { TerminalTheme } from '@automaker/platform';
+import {
+  terminalThemeColors,
+  getTerminalThemeColors as getThemeColors,
+} from '@instabuild/platform';
+import type { ThemeMode } from '@instabuild/types';
+import type { TerminalTheme } from '@instabuild/platform';
 
 /**
  * Get terminal theme colors for a given theme mode

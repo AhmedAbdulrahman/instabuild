@@ -21,7 +21,7 @@
 - Purpose: React 19 Electron/web frontend with TanStack Router file-based routing
 - Location: `apps/ui/src/`
 - Contains: Route components, view pages, custom React hooks, Zustand stores, API client
-- Depends on: @automaker/types, @automaker/utils, HTTP API backend
+- Depends on: @instabuild/types, @instabuild/utils, HTTP API backend
 - Used by: Electron main process (desktop), web browser (web mode)
 
 **API Layer (Server):**
@@ -29,7 +29,7 @@
 - Purpose: Express 5 backend exposing RESTful and WebSocket endpoints
 - Location: `apps/server/src/`
 - Contains: Route handlers, business logic services, middleware, provider adapters
-- Depends on: @automaker/types, @automaker/utils, @automaker/platform, Claude Agent SDK
+- Depends on: @instabuild/types, @instabuild/utils, @instabuild/platform, Claude Agent SDK
 - Used by: UI frontend via HTTP/WebSocket
 
 **Service Layer (Server):**
@@ -45,14 +45,14 @@
 - Purpose: Unified interface for different AI model providers
 - Location: `apps/server/src/providers/`
 - Contains: ProviderFactory, specific provider implementations (ClaudeProvider, CursorProvider, CodexProvider, GeminiProvider, OpencodeProvider, CopilotProvider)
-- Depends on: @automaker/types, provider SDKs
+- Depends on: @instabuild/types, provider SDKs
 - Used by: AgentService
 
 **Shared Library Layer:**
 
 - Purpose: Type definitions and utilities shared across apps
 - Location: `libs/`
-- Contains: @automaker/types, @automaker/utils, @automaker/platform, @automaker/prompts, @automaker/model-resolver, @automaker/dependency-resolver, @automaker/git-utils, @automaker/spec-parser
+- Contains: @instabuild/types, @instabuild/utils, @instabuild/platform, @instabuild/prompts, @instabuild/model-resolver, @instabuild/dependency-resolver, @instabuild/git-utils, @instabuild/spec-parser
 - Depends on: None (types has no external deps)
 - Used by: All apps and services
 
@@ -63,9 +63,9 @@
 1. User creates/updates feature via UI (`apps/ui/src/`)
 2. UI sends HTTP request to backend (`POST /api/features`)
 3. Server route handler invokes FeatureLoader to persist to `.automaker/features/{featureId}/`
-4. When executing, AgentService loads feature, creates isolated git worktree via @automaker/git-utils
+4. When executing, AgentService loads feature, creates isolated git worktree via @instabuild/git-utils
 5. AgentService invokes ProviderFactory to get appropriate AI provider (Claude, Cursor, etc.)
-6. Provider executes with context from CLAUDE.md files via @automaker/utils loadContextFiles()
+6. Provider executes with context from CLAUDE.md files via @instabuild/utils loadContextFiles()
 7. Server emits events via EventEmitter throughout execution
 8. Events stream to frontend via WebSocket
 9. UI updates stores and renders real-time progress
@@ -100,7 +100,7 @@
 **Feature:**
 
 - Purpose: Represents a development task/story with rich metadata
-- Location: @automaker/types → `libs/types/src/feature.ts`
+- Location: @instabuild/types → `libs/types/src/feature.ts`
 - Fields: id, title, description, status, images, tasks, priority, etc.
 - Stored: `.automaker/features/{featureId}/feature.json`
 
@@ -115,21 +115,21 @@
 **Event:**
 
 - Purpose: Real-time updates streamed to frontend
-- Location: @automaker/types → `libs/types/src/event.ts`
+- Location: @instabuild/types → `libs/types/src/event.ts`
 - Format: { type: EventType, payload: unknown }
 - Examples: agent-started, agent-step, agent-complete, feature-updated, etc.
 
 **AgentSession:**
 
 - Purpose: Represents a conversation between user and AI agent
-- Location: @automaker/types → `libs/types/src/session.ts`
+- Location: @instabuild/types → `libs/types/src/session.ts`
 - Contains: Messages (user + assistant), metadata, creation timestamp
 - Stored: `{DATA_DIR}/agent-sessions/{sessionId}.json`
 
 **Settings:**
 
 - Purpose: Configuration for global and per-project behavior
-- Location: @automaker/types → `libs/types/src/settings.ts`
+- Location: @instabuild/types → `libs/types/src/settings.ts`
 - Stored: Global in `{DATA_DIR}/settings.json`, per-project in `.automaker/settings.json`
 - Service: SettingsService in `apps/server/src/services/settings-service.ts`
 
@@ -175,7 +175,7 @@
 
 **Backend Error Handling:**
 
-- Errors classified via `classifyError()` from @automaker/utils
+- Errors classified via `classifyError()` from @instabuild/utils
 - Classification: ParseError, NetworkError, AuthenticationError, RateLimitError, etc.
 - Response format: `{ success: false, error: { type, message, code }, details? }`
 - Example: `apps/server/src/lib/error-handler.ts`
@@ -198,15 +198,15 @@
 
 **Logging:**
 
-- Framework: @automaker/utils createLogger()
+- Framework: @instabuild/utils createLogger()
 - Pattern: `const logger = createLogger('ModuleName')`
 - Levels: ERROR, WARN, INFO, DEBUG (configurable via settings)
 - Output: stdout (dev), files (production)
 
 **Validation:**
 
-- File path validation: @automaker/platform initAllowedPaths() enforces restrictions
-- Model ID validation: @automaker/model-resolver resolveModelString()
+- File path validation: @instabuild/platform initAllowedPaths() enforces restrictions
+- Model ID validation: @instabuild/model-resolver resolveModelString()
 - JSON schema validation: Manual checks in route handlers (no JSON schema lib)
 - Authentication: Session token validation via validateWsConnectionToken()
 

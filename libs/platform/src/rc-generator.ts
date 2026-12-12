@@ -5,7 +5,7 @@
  * providing custom prompts with theme-matched colors while preserving user's existing RC files.
  */
 
-import type { ThemeMode } from '@automaker/types';
+import type { ThemeMode } from '@instabuild/types';
 
 /**
  * Terminal configuration options

@@ -1,5 +1,5 @@
 /**
- * @automaker/git-utils
+ * @instabuild/git-utils
  * Git operations utilities for Instabuild
  */
 

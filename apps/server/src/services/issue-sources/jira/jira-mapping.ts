@@ -2,7 +2,7 @@
  * Map Jira REST v3 issues to the shared Issue shape.
  */
 
-import type { Issue } from '@automaker/types';
+import type { Issue } from '@instabuild/types';
 import { adfToMarkdown, extractAcceptanceCriteria } from './adf-to-markdown.js';
 
 /** The subset of a Jira REST v3 issue that Instabuild reads */

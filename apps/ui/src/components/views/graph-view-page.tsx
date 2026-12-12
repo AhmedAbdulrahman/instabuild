@@ -20,9 +20,9 @@ import { useSwitchBranch } from '@/hooks/mutations';
 import { pathsEqual } from '@/lib/utils';
 import { Spinner } from '@/components/ui/spinner';
 import { getElectronAPI } from '@/lib/electron';
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 import { toast } from 'sonner';
-import type { BacklogPlanResult } from '@automaker/types';
+import type { BacklogPlanResult } from '@instabuild/types';
 
 const logger = createLogger('GraphViewPage');
 

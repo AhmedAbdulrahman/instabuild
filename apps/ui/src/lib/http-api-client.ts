@@ -5,7 +5,7 @@
  * but communicates with the backend server via HTTP/WebSocket.
  */
 
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 import type {
   ElectronAPI,
   FileResult,
@@ -41,7 +41,7 @@ import type {
   Notification,
   BranchNameInput,
   BranchPatternSettings,
-} from '@automaker/types';
+} from '@instabuild/types';
 import type { Message, SessionListItem } from '@/types/electron';
 import type {
   ClaudeUsageResponse,
@@ -56,14 +56,14 @@ import type {
   ProviderStatus,
   PRDescriptionOptions,
 } from '@/types/electron';
-import type { ModelId, ThinkingLevel, ReasoningEffort, Feature } from '@automaker/types';
+import type { ModelId, ThinkingLevel, ReasoningEffort, Feature } from '@instabuild/types';
 import type {
   IssueImportResult,
   IssueSourceConnection,
   IssueSourceErrorCode,
   IssueSourceId,
   JiraProjectSettings,
-} from '@automaker/types';
+} from '@instabuild/types';
 import { getGlobalFileBrowser } from '@/contexts/file-browser-context';
 
 const logger = createLogger('HttpClient');

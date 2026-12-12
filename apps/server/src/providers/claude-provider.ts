@@ -14,15 +14,15 @@ import {
 import { CLAUDE_NO_ATTRIBUTION_SETTINGS } from '../lib/ai-attribution.js';
 import { BaseProvider } from './base-provider.js';
 import { checkShellCommand } from '../lib/process-guard.js';
-import { classifyError, getUserFriendlyErrorMessage, createLogger } from '@automaker/utils';
-import { getClaudeAuthIndicators } from '@automaker/platform';
+import { classifyError, getUserFriendlyErrorMessage, createLogger } from '@instabuild/utils';
+import { getClaudeAuthIndicators } from '@instabuild/platform';
 import {
   getThinkingTokenBudget,
   validateBareModelId,
   type ClaudeApiProfile,
   type ClaudeCompatibleProvider,
   type Credentials,
-} from '@automaker/types';
+} from '@instabuild/types';
 import type {
   ExecuteOptions,
   ProviderMessage,

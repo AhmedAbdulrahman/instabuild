@@ -7,7 +7,7 @@
 
 import { useState, useCallback } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 import { useMultiProjectStatus } from '@/hooks/use-multi-project-status';
 import { useAppStore } from '@/store/app-store';
 import { isElectron, getElectronAPI } from '@/lib/electron';

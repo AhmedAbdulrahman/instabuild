@@ -2,8 +2,8 @@
  * Permission enforcement utilities for Cursor provider
  */
 
-import type { CursorCliConfigFile } from '@automaker/types';
-import { createLogger } from '@automaker/utils';
+import type { CursorCliConfigFile } from '@instabuild/types';
+import { createLogger } from '@instabuild/utils';
 
 const logger = createLogger('PermissionEnforcer');
 

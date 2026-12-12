@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Credentials, ProjectSettings } from '@automaker/types';
+import type { Credentials, ProjectSettings } from '@instabuild/types';
 import {
   JiraClient,
   normalizeJiraSiteUrl,

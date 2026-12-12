@@ -7,7 +7,7 @@
 
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { createLogger } from '@automaker/utils';
+import { createLogger } from '@instabuild/utils';
 import { COPILOT_DISCONNECTED_MARKER_FILE } from '../routes/setup/common.js';
 
 const logger = createLogger('CopilotConnectionService');

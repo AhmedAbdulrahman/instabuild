@@ -14,14 +14,14 @@ import type {
   BranchNameInput,
   BranchPatternDetection,
   BranchPatternSettings,
-} from '@automaker/types';
+} from '@instabuild/types';
 import {
   buildBranchName,
   detectBranchPattern,
   pickAvailableBranchName,
   type RepoReader,
-} from '@automaker/git-utils';
-import { createLogger } from '@automaker/utils';
+} from '@instabuild/git-utils';
+import { createLogger } from '@instabuild/utils';
 import { execGitCommand } from '../lib/git.js';
 import type { SettingsService } from './settings-service.js';
 

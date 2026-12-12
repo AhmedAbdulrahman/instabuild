@@ -5,7 +5,7 @@ import {
   getFeatureBranchIssueRef,
   ISSUE_SOURCE_IDS,
   resolveJiraTransitionName,
-} from '@automaker/types';
+} from '@instabuild/types';
 
 describe('issue-source.ts', () => {
   describe('resolveJiraTransitionName', () => {

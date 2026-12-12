@@ -22,7 +22,7 @@ import {
   type CursorModelId,
   type CursorPermissionProfile,
   type CursorCliPermissions,
-} from '@automaker/types';
+} from '@instabuild/types';
 import {
   readGlobalConfig,
   readProjectConfig,

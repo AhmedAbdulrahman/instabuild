@@ -12,7 +12,7 @@ import { getElectronAPI } from '@/lib/electron';
 import { queryKeys } from '@/lib/query-keys';
 import { STALE_TIMES } from '@/lib/query-client';
 import { createSmartPollingInterval, getGlobalEventsRecent } from '@/hooks/use-event-recency';
-import { isPipelineStatus, migrateFeatureStatus } from '@automaker/types';
+import { isPipelineStatus, migrateFeatureStatus } from '@instabuild/types';
 import type { Feature } from '@/store/app-store';
 
 const FEATURES_REFETCH_ON_FOCUS = false;

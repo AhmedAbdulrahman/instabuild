@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Feature } from '@automaker/types';
+import type { Feature } from '@instabuild/types';
 import {
   RunPullRequestService,
   type RunPullRequestDeps,
 } from '../../../src/services/run-pull-request-service.js';
 import type { CreatePRResult } from '../../../src/services/create-pr-service.js';
 
-vi.mock('@automaker/platform', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@automaker/platform')>()),
+vi.mock('@instabuild/platform', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@instabuild/platform')>()),
   spawnProcess: vi.fn(),
 }));
 

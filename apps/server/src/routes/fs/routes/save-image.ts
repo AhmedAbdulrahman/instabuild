@@ -6,8 +6,8 @@ import type { Request, Response } from 'express';
 import * as secureFs from '../../../lib/secure-fs.js';
 import path from 'path';
 import { getErrorMessage, logError } from '../common.js';
-import { getImagesDir } from '@automaker/platform';
-import { sanitizeFilename } from '@automaker/utils';
+import { getImagesDir } from '@instabuild/platform';
+import { sanitizeFilename } from '@instabuild/utils';
 
 export function createSaveImageHandler() {
   return async (req: Request, res: Response): Promise<void> => {

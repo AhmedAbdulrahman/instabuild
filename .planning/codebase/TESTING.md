@@ -335,7 +335,7 @@ Server config (`apps/server/vitest.config.ts`):
 - Environment: node
 - Globals: true (describe/it without imports)
 - Setup files: `./tests/setup.ts`
-- Alias resolution: resolves `@automaker/*` to source files for mocking
+- Alias resolution: resolves `@instabuild/*` to source files for mocking
 
 Library config:
 

@@ -1,16 +1,16 @@
 import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest';
 import path from 'path';
 import { FeatureStateManager } from '@/services/feature-state-manager.js';
-import type { Feature } from '@automaker/types';
-import { isPipelineStatus } from '@automaker/types';
+import type { Feature } from '@instabuild/types';
+import { isPipelineStatus } from '@instabuild/types';
 
 const PIPELINE_SUMMARY_SEPARATOR = '\n\n---\n\n';
 const PIPELINE_SUMMARY_HEADER_PREFIX = '### ';
 import type { EventEmitter } from '@/lib/events.js';
 import type { FeatureLoader } from '@/services/feature-loader.js';
 import * as secureFs from '@/lib/secure-fs.js';
-import { atomicWriteJson, readJsonWithRecovery } from '@automaker/utils';
-import { getFeatureDir, getFeaturesDir } from '@automaker/platform';
+import { atomicWriteJson, readJsonWithRecovery } from '@instabuild/utils';
+import { getFeatureDir, getFeaturesDir } from '@instabuild/platform';
 import { getNotificationService } from '@/services/notification-service.js';
 import { pipelineService } from '@/services/pipeline-service.js';
 
@@ -26,8 +26,8 @@ vi.mock('@/lib/secure-fs.js', () => ({
   readdir: vi.fn(),
 }));
 
-vi.mock('@automaker/utils', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@automaker/utils')>();
+vi.mock('@instabuild/utils', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@instabuild/utils')>();
   return {
     ...actual,
     atomicWriteJson: vi.fn(),
@@ -36,7 +36,7 @@ vi.mock('@automaker/utils', async (importOriginal) => {
   };
 });
 
-vi.mock('@automaker/platform', () => ({
+vi.mock('@instabuild/platform', () => ({
   getFeatureDir: vi.fn(),
   getFeaturesDir: vi.fn(),
 }));

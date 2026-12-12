@@ -4,15 +4,15 @@ import type { EventEmitter } from '@/lib/events.js';
 import type { SettingsService } from '@/services/settings-service.js';
 import type { FeatureLoader } from '@/services/feature-loader.js';
 import * as secureFs from '@/lib/secure-fs.js';
-import * as platform from '@automaker/platform';
-import * as utils from '@automaker/utils';
+import * as platform from '@instabuild/platform';
+import * as utils from '@instabuild/utils';
 import type {
   CreateIdeaInput,
   UpdateIdeaInput,
   Idea,
   IdeationSession,
   StartSessionOptions,
-} from '@automaker/types';
+} from '@instabuild/types';
 import { ProviderFactory } from '@/providers/provider-factory.js';
 
 // Create shared mock instances for assertions using vi.hoisted
@@ -32,9 +32,9 @@ const mockCreateChatOptions = vi.hoisted(() =>
 
 // Mock dependencies
 vi.mock('@/lib/secure-fs.js');
-vi.mock('@automaker/platform');
-vi.mock('@automaker/utils', async () => {
-  const actual = await vi.importActual<typeof import('@automaker/utils')>('@automaker/utils');
+vi.mock('@instabuild/platform');
+vi.mock('@instabuild/utils', async () => {
+  const actual = await vi.importActual<typeof import('@instabuild/utils')>('@instabuild/utils');
   return {
     ...actual,
     createLogger: vi.fn(() => mockLogger),

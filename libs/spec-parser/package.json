@@ -1,5 +1,5 @@
 {
-  "name": "@automaker/spec-parser",
+  "name": "@instabuild/spec-parser",
   "version": "1.0.0",
   "type": "module",
   "description": "XML spec parser for Instabuild - parses and generates app_spec.txt XML",
@@ -28,7 +28,7 @@
     "node": ">=22.0.0 <23.0.0"
   },
   "dependencies": {
-    "@automaker/types": "1.0.0",
+    "@instabuild/types": "1.0.0",
     "fast-xml-parser": "^5.3.3"
   },
   "devDependencies": {

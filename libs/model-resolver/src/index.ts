@@ -1,5 +1,5 @@
 /**
- * @automaker/model-resolver
+ * @instabuild/model-resolver
  * Model resolution utilities for Instabuild
  */
 
@@ -10,7 +10,7 @@ export {
   DEFAULT_MODELS,
   type ModelAlias,
   type CursorModelId,
-} from '@automaker/types';
+} from '@instabuild/types';
 
 // Export resolver functions
 export {

@@ -56,7 +56,7 @@ All existing auto-mode functionality continues working — features execute, pip
 - Express 5 backend, TypeScript
 - Event-driven architecture via EventEmitter
 - WebSocket streaming to React frontend
-- Git worktrees via @automaker/git-utils
+- Git worktrees via @instabuild/git-utils
 - Minimal existing test coverage
 
 **Codebase analysis:** See `.planning/codebase/` for full architecture, conventions, and existing patterns.

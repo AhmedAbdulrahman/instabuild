@@ -1,4 +1,4 @@
-# @automaker/platform
+# @instabuild/platform
 
 Platform-specific utilities for Instabuild.
 
@@ -9,7 +9,7 @@ This package provides platform-specific utilities including path management, sub
 ## Installation
 
 ```bash
-npm install @automaker/platform
+npm install @instabuild/platform
 ```
 
 ## Exports
@@ -31,7 +31,7 @@ import {
   getAppSpecPath,
   getBranchTrackingPath,
   ensureAutomakerDir,
-} from '@automaker/platform';
+} from '@instabuild/platform';
 
 // Get Instabuild directory: /project/.automaker
 const automakerDir = getAutomakerDir('/project/path');
@@ -54,7 +54,7 @@ await ensureAutomakerDir('/project/path');
 Spawn and manage subprocesses with JSON-lines output.
 
 ```typescript
-import { spawnJSONLProcess, spawnProcess } from '@automaker/platform';
+import { spawnJSONLProcess, spawnProcess } from '@instabuild/platform';
 
 // Spawn process with JSONL output parsing
 const result = await spawnJSONLProcess({
@@ -86,7 +86,7 @@ import {
   getAllowedRootDirectory,
   getDataDirectory,
   PathNotAllowedError,
-} from '@automaker/platform';
+} from '@instabuild/platform';
 
 // Initialize allowed paths from environment
 // Reads ALLOWED_ROOT_DIRECTORY and DATA_DIR environment variables
@@ -120,7 +120,7 @@ import {
   ensureAutomakerDir,
   spawnJSONLProcess,
   validatePath,
-} from '@automaker/platform';
+} from '@instabuild/platform';
 
 async function executeFeature(projectPath: string, featureId: string) {
   // Validate project path
@@ -181,7 +181,7 @@ DATA_DIR=/app/data
 The `secureFs` module wraps Node.js `fs` operations with path validation:
 
 ```typescript
-import { secureFs } from '@automaker/platform';
+import { secureFs } from '@instabuild/platform';
 
 // All operations validate paths before execution
 await secureFs.readFile('/workspace/project/file.txt');
@@ -210,8 +210,8 @@ Instabuild uses the following directory structure:
 
 ## Dependencies
 
-- `@automaker/types` - Type definitions
+- `@instabuild/types` - Type definitions
 
 ## Used By
 
-- `@automaker/server`
+- `@instabuild/server`

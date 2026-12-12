@@ -21,7 +21,7 @@ vi.mock('@/lib/secure-fs.js', () => ({
   mkdir: mockMkdir,
 }));
 
-vi.mock('@automaker/utils', () => ({
+vi.mock('@instabuild/utils', () => ({
   createLogger: vi.fn().mockReturnValue({
     info: vi.fn(),
     warn: vi.fn(),
@@ -32,7 +32,7 @@ vi.mock('@automaker/utils', () => ({
   DEFAULT_BACKUP_COUNT: 3,
 }));
 
-vi.mock('@automaker/platform', () => ({
+vi.mock('@instabuild/platform', () => ({
   getFeaturesDir: vi.fn((projectPath: string) => path.join(projectPath, '.automaker', 'features')),
 }));
 

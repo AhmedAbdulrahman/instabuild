@@ -27,7 +27,7 @@
 
 import { execFile } from 'child_process';
 import path from 'path';
-import { createLogger } from '@automaker/utils';
+import { createLogger } from '@instabuild/utils';
 
 const logger = createLogger('ProcessGuard');
 

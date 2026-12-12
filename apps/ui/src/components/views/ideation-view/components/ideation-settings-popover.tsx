@@ -9,7 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { Settings2, FileText, Brain, LayoutGrid, Lightbulb, ScrollText } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useIdeationStore } from '@/store/ideation-store';
-import { DEFAULT_IDEATION_CONTEXT_SOURCES, type IdeationContextSources } from '@automaker/types';
+import { DEFAULT_IDEATION_CONTEXT_SOURCES, type IdeationContextSources } from '@instabuild/types';
 
 interface IdeationSettingsPopoverProps {
   projectPath: string;

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Credentials, Feature, ProjectSettings } from '@automaker/types';
+import type { Credentials, Feature, ProjectSettings } from '@instabuild/types';
 import {
   JiraStatusSyncService,
   type JiraSyncFeatureStore,

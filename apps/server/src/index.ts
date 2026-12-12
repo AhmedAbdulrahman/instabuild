@@ -15,8 +15,8 @@ import { createServer } from 'http';
 import morgan from 'morgan';
 import { WebSocket, WebSocketServer } from 'ws';
 
-import { getClaudeAuthIndicators, initAllowedPaths } from '@automaker/platform';
-import { createLogger, LogLevel, setLogLevel } from '@automaker/utils';
+import { getClaudeAuthIndicators, initAllowedPaths } from '@instabuild/platform';
+import { createLogger, LogLevel, setLogLevel } from '@instabuild/utils';
 import { authMiddleware, checkRawAuthentication, validateWsConnectionToken } from './lib/auth.js';
 import { createEventEmitter, type EventEmitter } from './lib/events.js';
 import { requireJsonContentType } from './middleware/require-json-content-type.js';

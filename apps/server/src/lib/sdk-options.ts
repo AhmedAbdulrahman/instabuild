@@ -17,8 +17,8 @@
 
 import type { Options } from '@anthropic-ai/claude-agent-sdk';
 import path from 'path';
-import { resolveModelString } from '@automaker/model-resolver';
-import { createLogger } from '@automaker/utils';
+import { resolveModelString } from '@instabuild/model-resolver';
+import { createLogger } from '@instabuild/utils';
 
 const logger = createLogger('SdkOptions');
 import {
@@ -27,8 +27,8 @@ import {
   type McpServerConfig,
   type ThinkingLevel,
   getThinkingTokenBudget,
-} from '@automaker/types';
-import { isPathAllowed, PathNotAllowedError, getAllowedRootDirectory } from '@automaker/platform';
+} from '@instabuild/types';
+import { isPathAllowed, PathNotAllowedError, getAllowedRootDirectory } from '@instabuild/platform';
 
 /**
  * Result of sandbox compatibility check
@@ -398,13 +398,13 @@ export interface CreateSdkOptionsConfig {
   maxTurns?: number;
 }
 
-// Re-export MCP types from @automaker/types for convenience
+// Re-export MCP types from @instabuild/types for convenience
 export type {
   McpServerConfig,
   McpStdioServerConfig,
   McpSSEServerConfig,
   McpHttpServerConfig,
-} from '@automaker/types';
+} from '@instabuild/types';
 
 /**
  * Create SDK options for spec generation

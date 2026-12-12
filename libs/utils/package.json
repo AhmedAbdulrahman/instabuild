@@ -1,5 +1,5 @@
 {
-  "name": "@automaker/utils",
+  "name": "@instabuild/utils",
   "version": "1.0.0",
   "type": "module",
   "description": "Shared utility functions for Instabuild",
@@ -39,8 +39,8 @@
     "node": ">=22.0.0 <23.0.0"
   },
   "dependencies": {
-    "@automaker/platform": "1.0.0",
-    "@automaker/types": "1.0.0"
+    "@instabuild/platform": "1.0.0",
+    "@instabuild/types": "1.0.0"
   },
   "devDependencies": {
     "@types/node": "22.19.3",

@@ -8,10 +8,10 @@ import type {
   PipelineStep,
   PipelineConfig,
   FeatureStatusWithPipeline,
-} from '@automaker/types';
-import { createLogger, loadContextFiles, classifyError } from '@automaker/utils';
-import { getFeatureDir } from '@automaker/platform';
-import { resolveModelString, DEFAULT_MODELS } from '@automaker/model-resolver';
+} from '@instabuild/types';
+import { createLogger, loadContextFiles, classifyError } from '@instabuild/utils';
+import { getFeatureDir } from '@instabuild/platform';
+import { resolveModelString, DEFAULT_MODELS } from '@instabuild/model-resolver';
 import * as secureFs from '../lib/secure-fs.js';
 import {
   getPromptCustomization,

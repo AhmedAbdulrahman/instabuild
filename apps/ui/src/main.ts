@@ -12,7 +12,7 @@
  * - electron/server/           - Backend and static server management
  * - electron/ipc/              - IPC handlers (dialog, shell, app, auth, window, server)
  *
- * SECURITY: All file system access uses centralized methods from @automaker/platform.
+ * SECURITY: All file system access uses centralized methods from @instabuild/platform.
  */
 
 import path from 'path';
@@ -21,8 +21,8 @@ import {
   setElectronUserDataPath,
   setElectronAppPaths,
   initAllowedPaths,
-} from '@automaker/platform';
-import { createLogger } from '@automaker/utils/logger';
+} from '@instabuild/platform';
+import { createLogger } from '@instabuild/utils/logger';
 import { DEFAULT_SERVER_PORT, DEFAULT_STATIC_PORT } from './electron/constants';
 import { state } from './electron/state';
 import { findAvailablePort } from './electron/utils/port-manager';

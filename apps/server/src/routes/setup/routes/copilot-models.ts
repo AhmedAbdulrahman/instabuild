@@ -9,7 +9,7 @@
 import type { Request, Response } from 'express';
 import { CopilotProvider } from '../../../providers/copilot-provider.js';
 import { getErrorMessage, logError } from '../common.js';
-import type { ModelDefinition } from '@automaker/types';
+import type { ModelDefinition } from '@instabuild/types';
 
 // Singleton provider instance for caching
 let providerInstance: CopilotProvider | null = null;

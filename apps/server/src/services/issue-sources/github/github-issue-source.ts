@@ -13,8 +13,8 @@ import type {
   IssueSource,
   IssueSourceConnection,
   IssueSourceContext,
-} from '@automaker/types';
-import { createLogger } from '@automaker/utils';
+} from '@instabuild/types';
+import { createLogger } from '@instabuild/utils';
 import { execEnv } from '../../../lib/exec-utils.js';
 import {
   checkGitHubRemote,

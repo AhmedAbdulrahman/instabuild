@@ -1,5 +1,5 @@
 {
-  "name": "@automaker/dependency-resolver",
+  "name": "@instabuild/dependency-resolver",
   "version": "1.0.0",
   "description": "Feature dependency resolution for Instabuild",
   "type": "module",
@@ -29,7 +29,7 @@
     "node": ">=22.0.0 <23.0.0"
   },
   "dependencies": {
-    "@automaker/types": "1.0.0"
+    "@instabuild/types": "1.0.0"
   },
   "devDependencies": {
     "@types/node": "22.19.3",

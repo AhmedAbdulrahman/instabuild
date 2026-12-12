@@ -6,10 +6,10 @@ import type { Request, Response } from 'express';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import fs from 'fs/promises';
-import { isGitRepo } from '@automaker/git-utils';
+import { isGitRepo } from '@instabuild/git-utils';
 import { getErrorMessage, logError, isValidBranchName } from '../common.js';
 import { execGitCommand } from '../../../lib/git.js';
-import { createLogger } from '@automaker/utils';
+import { createLogger } from '@instabuild/utils';
 import type { FeatureLoader } from '../../../services/feature-loader.js';
 import type { EventEmitter } from '../../../lib/events.js';
 

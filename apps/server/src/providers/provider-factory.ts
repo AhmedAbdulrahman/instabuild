@@ -14,7 +14,7 @@ import {
   isGeminiModel,
   isCopilotModel,
   type ModelProvider,
-} from '@automaker/types';
+} from '@instabuild/types';
 import * as fs from 'fs';
 import * as path from 'path';
 

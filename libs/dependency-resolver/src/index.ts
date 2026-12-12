@@ -1,5 +1,5 @@
 /**
- * @automaker/dependency-resolver
+ * @instabuild/dependency-resolver
  * Feature dependency resolution for Instabuild
  */
 

@@ -14,16 +14,16 @@
 import path from 'path';
 import { exec } from 'child_process';
 import { promisify } from 'util';
-import type { Feature, PlanningMode, ThinkingLevel, ReasoningEffort } from '@automaker/types';
+import type { Feature, PlanningMode, ThinkingLevel, ReasoningEffort } from '@instabuild/types';
 import {
   DEFAULT_MAX_CONCURRENCY,
   DEFAULT_MODELS,
   stripProviderPrefix,
   isPipelineStatus,
-} from '@automaker/types';
-import { resolveModelString } from '@automaker/model-resolver';
-import { createLogger, loadContextFiles, classifyError } from '@automaker/utils';
-import { getFeatureDir } from '@automaker/platform';
+} from '@instabuild/types';
+import { resolveModelString } from '@instabuild/model-resolver';
+import { createLogger, loadContextFiles, classifyError } from '@instabuild/utils';
+import { getFeatureDir } from '@instabuild/platform';
 import * as secureFs from '../../lib/secure-fs.js';
 import { stripAiAttribution } from '../../lib/ai-attribution.js';
 import { validateWorkingDirectory, createAutoModeOptions } from '../../lib/sdk-options.js';
@@ -33,7 +33,7 @@ import {
   getMCPServersFromSettings,
   getDefaultMaxTurnsSetting,
 } from '../../lib/settings-helpers.js';
-import { execGitCommand } from '@automaker/git-utils';
+import { execGitCommand } from '@instabuild/git-utils';
 import { TypedEventBus } from '../typed-event-bus.js';
 import { ConcurrencyManager } from '../concurrency-manager.js';
 import { WorktreeResolver } from '../worktree-resolver.js';
@@ -275,9 +275,9 @@ export class AutoModeServiceFacade {
 
         // Resolve custom provider (GLM, MiniMax, etc.) for baseUrl and credentials
         let claudeCompatibleProvider:
-          | import('@automaker/types').ClaudeCompatibleProvider
+          | import('@instabuild/types').ClaudeCompatibleProvider
           | undefined;
-        let credentials: import('@automaker/types').Credentials | undefined;
+        let credentials: import('@instabuild/types').Credentials | undefined;
         let providerResolvedModel: string | undefined;
 
         if (settingsService) {
@@ -324,7 +324,7 @@ export class AutoModeServiceFacade {
           thinkingLevel: opts?.thinkingLevel,
           maxTurns: userMaxTurns,
           mcpServers: mcpServers as
-            | Record<string, import('@automaker/types').McpServerConfig>
+            | Record<string, import('@instabuild/types').McpServerConfig>
             | undefined,
         });
 

@@ -16,14 +16,14 @@
  * - Gemini CLI: GEMINI.md only (gemini-cli-core DEFAULT_CONTEXT_FILENAME).
  */
 
-import type { ModelProvider } from '@automaker/types';
+import type { ModelProvider } from '@instabuild/types';
 import type {
   InstructionFileInfo,
   LoadContextFilesOptions,
   ContextFilesResult,
   TaskContext,
-} from '@automaker/utils';
-import { createLogger } from '@automaker/utils';
+} from '@instabuild/utils';
+import { createLogger } from '@instabuild/utils';
 import type { SettingsService } from '../services/settings-service.js';
 import { NO_AI_ATTRIBUTION_INSTRUCTION } from './ai-attribution.js';
 

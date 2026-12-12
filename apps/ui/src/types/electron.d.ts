@@ -15,8 +15,8 @@ import type {
   BranchNameInput,
   BranchPatternDetection,
   BranchPatternSettings,
-} from '@automaker/types';
-export type { MergeStateInfo } from '@automaker/types';
+} from '@instabuild/types';
+export type { MergeStateInfo } from '@instabuild/types';
 
 export interface ImageAttachment {
   id?: string; // Optional - may not be present in messages loaded from server

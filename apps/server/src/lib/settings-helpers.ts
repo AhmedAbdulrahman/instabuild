@@ -3,8 +3,8 @@
  */
 
 import type { SettingsService } from '../services/settings-service.js';
-import type { ContextFilesResult, ContextFileInfo } from '@automaker/utils';
-import { createLogger } from '@automaker/utils';
+import type { ContextFilesResult, ContextFileInfo } from '@instabuild/utils';
+import { createLogger } from '@instabuild/utils';
 import type {
   MCPServerConfig,
   McpServerConfig,
@@ -14,8 +14,8 @@ import type {
   PhaseModelKey,
   PhaseModelEntry,
   Credentials,
-} from '@automaker/types';
-import { DEFAULT_PHASE_MODELS } from '@automaker/types';
+} from '@instabuild/types';
+import { DEFAULT_PHASE_MODELS } from '@instabuild/types';
 import {
   mergeAutoModePrompts,
   mergeAgentPrompts,
@@ -29,7 +29,7 @@ import {
   mergeContextDescriptionPrompts,
   mergeSuggestionsPrompts,
   mergeTaskExecutionPrompts,
-} from '@automaker/prompts';
+} from '@instabuild/prompts';
 
 const logger = createLogger('SettingsHelper');
 
@@ -213,7 +213,7 @@ ${formattedFiles.join('\n\n---\n\n')}
 
 /**
  * Format a single context file entry for the prompt
- * (Matches the format used in @automaker/utils/context-loader.ts)
+ * (Matches the format used in @instabuild/utils/context-loader.ts)
  */
 function formatContextFileEntry(file: ContextFileInfo): string {
   const header = `## ${file.name}`;
@@ -418,7 +418,7 @@ export async function getSubagentsConfiguration(settingsService: SettingsService
 export async function getCustomSubagents(
   settingsService: SettingsService,
   projectPath?: string
-): Promise<Record<string, import('@automaker/types').AgentDefinition> | undefined> {
+): Promise<Record<string, import('@instabuild/types').AgentDefinition> | undefined> {
   // Get global subagents
   const globalSettings = await settingsService.getGlobalSettings();
   const globalSubagents = globalSettings.customSubagents || {};
@@ -446,7 +446,7 @@ export interface ActiveClaudeApiProfileResult {
   /** The active profile, or undefined if using direct Anthropic API */
   profile: ClaudeApiProfile | undefined;
   /** Credentials for resolving 'credentials' apiKeySource */
-  credentials: import('@automaker/types').Credentials | undefined;
+  credentials: import('@instabuild/types').Credentials | undefined;
 }
 
 /**
@@ -682,7 +682,7 @@ export interface ProviderByModelIdResult {
   /** The provider that contains this model, or undefined if not found */
   provider: ClaudeCompatibleProvider | undefined;
   /** The model configuration if found */
-  modelConfig: import('@automaker/types').ProviderModel | undefined;
+  modelConfig: import('@instabuild/types').ProviderModel | undefined;
   /** Credentials for API key resolution */
   credentials: Credentials | undefined;
   /** The resolved Claude model ID to use for API calls (from mapsToClaudeModel) */
@@ -698,7 +698,7 @@ export interface ProviderContextResult {
   /** The resolved Claude model ID for SDK configuration */
   resolvedModel: string | undefined;
   /** The original model config from the provider if found */
-  modelConfig: import('@automaker/types').ProviderModel | undefined;
+  modelConfig: import('@instabuild/types').ProviderModel | undefined;
 }
 
 /**
@@ -716,7 +716,7 @@ function isProviderEnabled(provider: ClaudeCompatibleProvider): boolean {
 function findModelInProvider(
   provider: ClaudeCompatibleProvider,
   modelId: string
-): import('@automaker/types').ProviderModel | undefined {
+): import('@instabuild/types').ProviderModel | undefined {
   return provider.models?.find(
     (m) => m.id === modelId || m.id.toLowerCase() === modelId.toLowerCase()
   );
@@ -752,7 +752,7 @@ export async function resolveProviderContext(
     );
 
     let provider: ClaudeCompatibleProvider | undefined;
-    let modelConfig: import('@automaker/types').ProviderModel | undefined;
+    let modelConfig: import('@instabuild/types').ProviderModel | undefined;
 
     // 1. Try resolving by explicit providerId first (most reliable)
     if (providerId) {
@@ -804,7 +804,7 @@ export async function resolveProviderContext(
     // 3. Resolve the mapped Claude model if specified
     let resolvedModel: string | undefined;
     if (modelConfig?.mapsToClaudeModel) {
-      const { resolveModelString } = await import('@automaker/model-resolver');
+      const { resolveModelString } = await import('@instabuild/model-resolver');
       resolvedModel = resolveModelString(modelConfig.mapsToClaudeModel);
       logger.debug(
         `${logPrefix} Model "${modelId}" maps to Claude model "${modelConfig.mapsToClaudeModel}" -> "${resolvedModel}"`
@@ -870,7 +870,7 @@ export async function getProviderByModelId(
         let resolvedModel: string | undefined;
         if (modelConfig.mapsToClaudeModel) {
           // Import resolveModelString to convert alias to full model ID
-          const { resolveModelString } = await import('@automaker/model-resolver');
+          const { resolveModelString } = await import('@instabuild/model-resolver');
           resolvedModel = resolveModelString(modelConfig.mapsToClaudeModel);
           logger.info(
             `${logPrefix} Model "${modelId}" maps to Claude model "${modelConfig.mapsToClaudeModel}" -> "${resolvedModel}"`
@@ -915,7 +915,7 @@ export async function getAllProviderModels(
   Array<{
     providerId: string;
     providerName: string;
-    model: import('@automaker/types').ProviderModel;
+    model: import('@instabuild/types').ProviderModel;
   }>
 > {
   try {
@@ -925,7 +925,7 @@ export async function getAllProviderModels(
     const allModels: Array<{
       providerId: string;
       providerName: string;
-      model: import('@automaker/types').ProviderModel;
+      model: import('@instabuild/types').ProviderModel;
     }> = [];
 
     for (const provider of providers) {

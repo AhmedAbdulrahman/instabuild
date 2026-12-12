@@ -12,7 +12,7 @@ import { exec } from 'child_process';
 import { promisify } from 'util';
 import path from 'path';
 import * as secureFs from '../../../lib/secure-fs.js';
-import { isGitRepo } from '@automaker/git-utils';
+import { isGitRepo } from '@instabuild/git-utils';
 import {
   getErrorMessage,
   logError,
@@ -26,8 +26,8 @@ import {
   updateWorktreePRInfo,
   type WorktreePRInfo,
 } from '../../../lib/worktree-metadata.js';
-import { createLogger } from '@automaker/utils';
-import { validatePRState } from '@automaker/types';
+import { createLogger } from '@instabuild/utils';
+import { validatePRState } from '@instabuild/types';
 import type { JiraStatusSyncService } from '../../../services/issue-sources/jira/jira-status-sync-service.js';
 import {
   checkGitHubRemote,

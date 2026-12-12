@@ -9,8 +9,8 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import type { IssueImportResult } from '@automaker/types';
-import { createLogger } from '@automaker/utils/logger';
+import type { IssueImportResult } from '@instabuild/types';
+import { createLogger } from '@instabuild/utils/logger';
 import { getHttpApiClient } from '@/lib/http-api-client';
 import { queryKeys } from '@/lib/query-keys';
 

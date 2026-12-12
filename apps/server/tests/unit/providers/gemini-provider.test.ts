@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { GeminiProvider } from '@/providers/gemini-provider.js';
-import type { ProviderMessage } from '@automaker/types';
-import { validateBareModelId } from '@automaker/types';
+import type { ProviderMessage } from '@instabuild/types';
+import { validateBareModelId } from '@instabuild/types';
 
 describe('gemini-provider.ts', () => {
   let provider: GeminiProvider;

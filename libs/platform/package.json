@@ -1,5 +1,5 @@
 {
-  "name": "@automaker/platform",
+  "name": "@instabuild/platform",
   "version": "1.0.0",
   "type": "module",
   "description": "Platform-specific utilities for Instabuild",
@@ -21,7 +21,7 @@
     "node": ">=22.0.0 <23.0.0"
   },
   "dependencies": {
-    "@automaker/types": "1.0.0",
+    "@instabuild/types": "1.0.0",
     "p-limit": "6.2.0"
   },
   "devDependencies": {

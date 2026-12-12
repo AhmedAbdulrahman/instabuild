@@ -21,10 +21,10 @@ import type {
   InstallationStatus,
   ModelDefinition,
 } from './types.js';
-import { validateBareModelId } from '@automaker/types';
-import { GEMINI_MODEL_MAP, type GeminiAuthStatus } from '@automaker/types';
-import { createLogger, isAbortError } from '@automaker/utils';
-import { spawnJSONLProcess, type SubprocessOptions } from '@automaker/platform';
+import { validateBareModelId } from '@instabuild/types';
+import { GEMINI_MODEL_MAP, type GeminiAuthStatus } from '@instabuild/types';
+import { createLogger, isAbortError } from '@instabuild/utils';
+import { spawnJSONLProcess, type SubprocessOptions } from '@instabuild/platform';
 import { normalizeTodos } from './tool-normalization.js';
 
 // Create logger for this module

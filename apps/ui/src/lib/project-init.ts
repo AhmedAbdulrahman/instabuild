@@ -5,7 +5,7 @@
  * new or existing projects.
  */
 
-import { createLogger } from '@automaker/utils/logger';
+import { createLogger } from '@instabuild/utils/logger';
 import { getElectronAPI } from './electron';
 
 const logger = createLogger('ProjectInit');

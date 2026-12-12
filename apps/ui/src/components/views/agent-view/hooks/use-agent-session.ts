@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { createLogger } from '@automaker/utils/logger';
-import type { PhaseModelEntry } from '@automaker/types';
+import { createLogger } from '@instabuild/utils/logger';
+import type { PhaseModelEntry } from '@instabuild/types';
 import { useAppStore } from '@/store/app-store';
 import { useShallow } from 'zustand/react/shallow';
 

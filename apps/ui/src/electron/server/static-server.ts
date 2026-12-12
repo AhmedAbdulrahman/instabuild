@@ -7,8 +7,8 @@
 
 import path from 'path';
 import http from 'http';
-import { electronAppExists, electronAppStat, electronAppReadFile } from '@automaker/platform';
-import { createLogger } from '@automaker/utils/logger';
+import { electronAppExists, electronAppStat, electronAppReadFile } from '@instabuild/platform';
+import { createLogger } from '@instabuild/utils/logger';
 import { state } from '../state';
 
 const logger = createLogger('StaticServer');

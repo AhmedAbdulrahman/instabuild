@@ -63,7 +63,7 @@
 - Locations:
   - `.automaker/` - Project-specific data (features, context, settings)
   - `./data/` or `DATA_DIR` env var - Global data (settings, credentials, sessions)
-- Secure file operations: `@automaker/platform` exports `secureFs` for restricted file access
+- Secure file operations: `@instabuild/platform` exports `secureFs` for restricted file access
 
 **Caching:**
 
@@ -96,13 +96,13 @@
 **Error Tracking:**
 
 - None - No automatic error reporting service integrated
-- Custom error classification: `@automaker/utils` exports `classifyError()`
+- Custom error classification: `@instabuild/utils` exports `classifyError()`
 - User-friendly error messages: `getUserFriendlyErrorMessage()`
 
 **Logs:**
 
 - Console logging with configurable levels
-- Logger: `@automaker/utils` exports `createLogger()`
+- Logger: `@instabuild/utils` exports `createLogger()`
 - Log levels: ERROR, WARN, INFO, DEBUG
 - Environment: `LOG_LEVEL` env var (optional)
 - Storage: Logs output to console/stdout (no persistent logging to files)
@@ -171,7 +171,7 @@
 **Outgoing:**
 
 - GitHub PRs: `apps/server/src/routes/worktree/routes/create-pr.ts`
-- Git operations: `@automaker/git-utils` handles commits, pushes
+- Git operations: `@instabuild/git-utils` handles commits, pushes
 - Terminal output streaming via WebSocket to clients
 - Event hooks: `apps/server/src/services/event-hook-service.ts`
 
@@ -197,13 +197,13 @@
 
 - File: `./data/settings.json` (global) or `.automaker/settings.json` (per-project)
 - Stores: Alternative provider profiles, model mappings, sandbox settings
-- Types: `ClaudeApiProfile`, `ClaudeCompatibleProvider` from `@automaker/types`
+- Types: `ClaudeApiProfile`, `ClaudeCompatibleProvider` from `@instabuild/types`
 
 ## Third-Party Service Integration Points
 
 **Git/GitHub:**
 
-- `@automaker/git-utils` - Git operations (worktrees, commits, diffs)
+- `@instabuild/git-utils` - Git operations (worktrees, commits, diffs)
 - Codex/Cursor providers can create GitHub PRs
 - GitHub CLI (`gh`) detection for Copilot authentication
 
@@ -222,7 +222,7 @@
 
 **Process Spawning:**
 
-- `@automaker/platform` exports `spawnProcess()`, `spawnJSONLProcess()`
+- `@instabuild/platform` exports `spawnProcess()`, `spawnJSONLProcess()`
 - Codex CLI execution: JSONL output parsing
 - Copilot CLI execution: Subprocess management
 - Cursor IDE interaction: Process spawning for tool execution

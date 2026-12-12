@@ -2,7 +2,7 @@
  * Issue sources: GitHub Issues and Jira behind one interface (ADR 0003).
  */
 
-import type { IssueSource, IssueSourceId } from '@automaker/types';
+import type { IssueSource, IssueSourceId } from '@instabuild/types';
 import { GitHubIssueSource } from './github/github-issue-source.js';
 import { JiraIssueSource, type IssueSourceSettingsReader } from './jira/jira-issue-source.js';
 

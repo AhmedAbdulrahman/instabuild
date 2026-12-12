@@ -6,7 +6,7 @@ import type {
   ProviderMessage,
   InstallationStatus,
   ModelDefinition,
-} from '@automaker/types';
+} from '@instabuild/types';
 
 // Concrete implementation for testing the abstract class
 class TestProvider extends BaseProvider {

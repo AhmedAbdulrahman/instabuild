@@ -3,7 +3,7 @@
  * closes, how it was tested, and its Acceptance Criteria.
  */
 
-import type { Feature } from '@automaker/types';
+import type { Feature } from '@instabuild/types';
 import { readVerificationResult, type VerificationResult } from './verification-result.js';
 
 /**

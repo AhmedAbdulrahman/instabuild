@@ -1,5 +1,5 @@
 {
-  "name": "@automaker/ui",
+  "name": "@instabuild/ui",
   "version": "1.0.0",
   "description": "An autonomous AI development studio that helps you build software faster using AI-powered agents",
   "homepage": "https://github.com/AhmedAbdulrahman/instabuild",
@@ -40,9 +40,9 @@
     "dev:electron:wsl:gpu": "cross-env MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA vite"
   },
   "dependencies": {
-    "@automaker/dependency-resolver": "1.0.0",
-    "@automaker/spec-parser": "1.0.0",
-    "@automaker/types": "1.0.0",
+    "@instabuild/dependency-resolver": "1.0.0",
+    "@instabuild/spec-parser": "1.0.0",
+    "@instabuild/types": "1.0.0",
     "@codemirror/lang-cpp": "^6.0.3",
     "@codemirror/lang-css": "^6.3.1",
     "@codemirror/lang-html": "^6.4.11",

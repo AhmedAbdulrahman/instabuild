@@ -14,8 +14,8 @@ import {
   buildEnhancedPath,
   electronAppExists,
   systemPathExists,
-} from '@automaker/platform';
-import { createLogger } from '@automaker/utils/logger';
+} from '@instabuild/platform';
+import { createLogger } from '@instabuild/utils/logger';
 import { state } from '../state';
 
 const logger = createLogger('BackendServer');

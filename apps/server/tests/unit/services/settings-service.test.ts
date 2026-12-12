@@ -14,7 +14,7 @@ import {
   type Credentials,
   type ProjectSettings,
 } from '@/types/settings.js';
-import type { NtfyEndpointConfig } from '@automaker/types';
+import type { NtfyEndpointConfig } from '@instabuild/types';
 
 describe('settings-service.ts', () => {
   let testDataDir: string;

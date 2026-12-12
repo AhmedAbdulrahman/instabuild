@@ -11,17 +11,21 @@
  * - Delete old events to manage disk space
  */
 
-import { createLogger } from '@automaker/utils';
+import { createLogger } from '@instabuild/utils';
 import * as secureFs from '../lib/secure-fs.js';
-import { getEventHistoryIndexPath, getEventPath, ensureEventHistoryDir } from '@automaker/platform';
+import {
+  getEventHistoryIndexPath,
+  getEventPath,
+  ensureEventHistoryDir,
+} from '@instabuild/platform';
 import type {
   StoredEvent,
   StoredEventIndex,
   StoredEventSummary,
   EventHistoryFilter,
   EventHookTrigger,
-} from '@automaker/types';
-import { DEFAULT_EVENT_HISTORY_INDEX } from '@automaker/types';
+} from '@instabuild/types';
+import { DEFAULT_EVENT_HISTORY_INDEX } from '@instabuild/types';
 import { randomUUID } from 'crypto';
 
 const logger = createLogger('EventHistoryService');

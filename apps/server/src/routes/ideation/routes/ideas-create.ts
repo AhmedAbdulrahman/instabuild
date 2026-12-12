@@ -5,7 +5,7 @@
 import type { Request, Response } from 'express';
 import type { EventEmitter } from '../../../lib/events.js';
 import type { IdeationService } from '../../../services/ideation-service.js';
-import type { CreateIdeaInput } from '@automaker/types';
+import type { CreateIdeaInput } from '@instabuild/types';
 import { getErrorMessage, logError } from '../common.js';
 
 export function createIdeasCreateHandler(events: EventEmitter, ideationService: IdeationService) {

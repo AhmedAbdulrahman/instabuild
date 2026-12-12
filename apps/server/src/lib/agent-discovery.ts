@@ -10,9 +10,9 @@
 
 import path from 'path';
 import os from 'os';
-import { createLogger } from '@automaker/utils';
-import { secureFs, systemPaths } from '@automaker/platform';
-import type { AgentDefinition } from '@automaker/types';
+import { createLogger } from '@instabuild/utils';
+import { secureFs, systemPaths } from '@instabuild/platform';
+import type { AgentDefinition } from '@instabuild/types';
 
 const logger = createLogger('AgentDiscovery');
 

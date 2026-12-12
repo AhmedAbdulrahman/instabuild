@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Feature } from '@automaker/types';
+import type { Feature } from '@instabuild/types';
 
 vi.mock('../../../src/lib/secure-fs.js', () => ({ mkdir: vi.fn().mockResolvedValue(undefined) }));
 

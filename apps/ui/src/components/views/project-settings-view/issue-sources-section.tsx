@@ -7,8 +7,8 @@ import type {
   IssueSyncStep,
   JiraProjectSettings,
   JiraTransitionMapping,
-} from '@automaker/types';
-import { DEFAULT_JIRA_TRANSITIONS } from '@automaker/types';
+} from '@instabuild/types';
+import { DEFAULT_JIRA_TRANSITIONS } from '@instabuild/types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';

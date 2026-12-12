@@ -139,14 +139,14 @@
 
 **Infrastructure - Internal Packages:**
 
-- @automaker/types 1.0.0 - Shared TypeScript type definitions
-- @automaker/utils 1.0.0 - Logging, error handling, utilities
-- @automaker/platform 1.0.0 - Path management, security, process spawning
-- @automaker/prompts 1.0.0 - AI prompt templates
-- @automaker/model-resolver 1.0.0 - Claude model alias resolution
-- @automaker/dependency-resolver 1.0.0 - Feature dependency ordering
-- @automaker/git-utils 1.0.0 - Git operations & worktree management
-- @automaker/spec-parser 1.0.0 - Project specification parsing
+- @instabuild/types 1.0.0 - Shared TypeScript type definitions
+- @instabuild/utils 1.0.0 - Logging, error handling, utilities
+- @instabuild/platform 1.0.0 - Path management, security, process spawning
+- @instabuild/prompts 1.0.0 - AI prompt templates
+- @instabuild/model-resolver 1.0.0 - Claude model alias resolution
+- @instabuild/dependency-resolver 1.0.0 - Feature dependency ordering
+- @instabuild/git-utils 1.0.0 - Git operations & worktree management
+- @instabuild/spec-parser 1.0.0 - Project specification parsing
 
 **Server Utilities:**
 

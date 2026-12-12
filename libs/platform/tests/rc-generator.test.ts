@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { generateCommonFunctions, generateThemeColors } from '../src/rc-generator';
 import { terminalThemeColors } from '../src/terminal-theme-colors';
 import type { TerminalConfig } from '../src/rc-generator';
-import type { ThemeMode } from '@automaker/types';
+import type { ThemeMode } from '@instabuild/types';
 
 describe('rc-generator.ts', () => {
   const THEME_DARK = 'dark' as ThemeMode;

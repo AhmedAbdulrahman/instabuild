@@ -1,5 +1,5 @@
 import type { Feature } from '@/store/app-store';
-import type { PipelineConfig, FeatureStatusWithPipeline } from '@automaker/types';
+import type { PipelineConfig, FeatureStatusWithPipeline } from '@instabuild/types';
 
 export type ColumnId = Feature['status'];
 

@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 import { toast } from 'sonner';
 import { PromptPreview } from './prompt-preview';
-import type { TerminalPromptTheme } from '@automaker/types';
+import type { TerminalPromptTheme } from '@instabuild/types';
 import {
   PROMPT_THEME_CUSTOM_ID,
   PROMPT_THEME_PRESETS,
