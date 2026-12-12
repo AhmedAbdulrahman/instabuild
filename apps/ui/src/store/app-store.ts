@@ -300,7 +300,6 @@ const initialState: AppState = {
   boardViewMode: 'kanban',
   defaultSkipTests: true,
   enableDependencyBlocking: true,
-  skipVerificationInAutoMode: false,
   enableAiCommitMessages: true,
   mergePostAction: null,
   planUseSelectedWorktreeBranch: true,
@@ -1149,16 +1148,6 @@ export const useAppStore = create<AppState & AppActions>()((set, get) => ({
   // Feature Default Settings actions
   setDefaultSkipTests: (skip) => set({ defaultSkipTests: skip }),
   setEnableDependencyBlocking: (enabled) => set({ enableDependencyBlocking: enabled }),
-  setSkipVerificationInAutoMode: async (enabled) => {
-    set({ skipVerificationInAutoMode: enabled });
-    // Sync to server
-    try {
-      const httpApi = getHttpApiClient();
-      await httpApi.settings.updateGlobal({ skipVerificationInAutoMode: enabled });
-    } catch (error) {
-      logger.error('Failed to sync skipVerificationInAutoMode:', error);
-    }
-  },
   setEnableAiCommitMessages: async (enabled) => {
     set({ enableAiCommitMessages: enabled });
     // Sync to server

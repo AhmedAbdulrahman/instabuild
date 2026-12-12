@@ -5,6 +5,8 @@
 
 export {
   resolveDependencies,
+  DONE_STATUSES,
+  isDone,
   areDependenciesSatisfied,
   getBlockingDependencies,
   createFeatureMap,
@@ -14,6 +16,5 @@ export {
   getAncestors,
   formatAncestorContextForPrompt,
   type DependencyResolutionResult,
-  type DependencySatisfactionOptions,
   type AncestorContext,
 } from './resolver.js';

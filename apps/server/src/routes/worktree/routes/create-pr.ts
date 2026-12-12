@@ -1,5 +1,8 @@
 /**
  * POST /create-pr endpoint - Commit changes and create a pull request from a worktree
+ *
+ * Without a body from the user, the PR fills the repository's PR template (if it has one)
+ * with AI. The linked Issue of the branch's Feature is always referenced.
  */
 
 import type { Request, Response } from 'express';
@@ -18,10 +21,80 @@ import { updateWorktreePRInfo } from '../../../lib/worktree-metadata.js';
 import { createLogger } from '@automaker/utils';
 import { validatePRState } from '@automaker/types';
 import { resolvePrTarget } from '../../../services/pr-service.js';
+import type { SettingsService } from '../../../services/settings-service.js';
+import type { FeatureLoader } from '../../../services/feature-loader.js';
+import {
+  generatePRDescription,
+  loadPRDescriptionContext,
+  finalizePRBody,
+  type PRDescriptionContext,
+} from '../../../services/pr-description-service.js';
+import { ensureIssueReferences } from '../../../lib/pr-description-context.js';
 
 const logger = createLogger('CreatePR');
 
-export function createCreatePRHandler() {
+/**
+ * The PR title and body. A body the user wrote is kept; otherwise the PR template
+ * is filled in, or the plain default is used when the repo has none.
+ */
+async function resolvePRContent(options: {
+  worktreePath: string;
+  projectPath: string;
+  branchName: string;
+  baseBranch: string;
+  prTitle?: string;
+  prBody?: string;
+  templateId?: string;
+  settingsService?: SettingsService;
+  featureLoader?: FeatureLoader;
+}): Promise<{ title: string; body: string }> {
+  const { worktreePath, branchName, prTitle, prBody } = options;
+  let title = prTitle || branchName;
+  let body = prBody;
+
+  let context: PRDescriptionContext = {};
+  try {
+    context = await loadPRDescriptionContext({
+      worktreePath,
+      branchName,
+      projectPath: options.projectPath,
+      templateId: options.templateId,
+      featureLoader: options.featureLoader,
+    });
+  } catch (error) {
+    logger.warn('Could not load PR template or Feature context:', error);
+  }
+
+  if (!body && context.template) {
+    try {
+      const generated = await generatePRDescription({
+        worktreePath,
+        baseBranch: options.baseBranch,
+        context,
+        settingsService: options.settingsService,
+      });
+      body = generated.body;
+      if (!prTitle && generated.title) title = generated.title;
+    } catch (error) {
+      // Still follow the template, so reviewers get its sections and checklist to fill in
+      logger.warn(`Could not fill PR template ${context.template.id}:`, error);
+      body = finalizePRBody(context.template.content, context);
+    }
+  }
+
+  return {
+    title,
+    body: ensureIssueReferences(
+      body || `Changes from branch ${branchName}`,
+      context.issueReference ?? {}
+    ),
+  };
+}
+
+export function createCreatePRHandler(
+  settingsService?: SettingsService,
+  featureLoader?: FeatureLoader
+) {
   return async (req: Request, res: Response): Promise<void> => {
     try {
       const {
@@ -34,6 +107,7 @@ export function createCreatePRHandler() {
         draft,
         remote,
         targetRemote,
+        templateId,
       } = req.body as {
         worktreePath: string;
         projectPath?: string;
@@ -45,6 +119,8 @@ export function createCreatePRHandler() {
         remote?: string;
         /** Remote to create the PR against (e.g. upstream). If not specified, inferred from repo setup. */
         targetRemote?: string;
+        /** PR template to fill when no body is given (id from /pr-templates); '' for none */
+        templateId?: string;
       };
 
       if (!worktreePath) {
@@ -89,6 +165,14 @@ export function createCreatePRHandler() {
         res.status(400).json({
           success: false,
           error: 'Invalid target remote name contains unsafe characters',
+        });
+        return;
+      }
+
+      if (templateId !== undefined && typeof templateId !== 'string') {
+        res.status(400).json({
+          success: false,
+          error: 'templateId must be a string',
         });
         return;
       }
@@ -201,8 +285,17 @@ export function createCreatePRHandler() {
 
       // Create PR using gh CLI or provide browser fallback
       const base = baseBranch || 'main';
-      const title = prTitle || branchName;
-      const body = prBody || `Changes from branch ${branchName}`;
+      const { title, body } = await resolvePRContent({
+        worktreePath,
+        projectPath: effectiveProjectPath,
+        branchName,
+        baseBranch: base,
+        prTitle,
+        prBody,
+        templateId,
+        settingsService,
+        featureLoader,
+      });
       let prUrl: string | null = null;
       let prError: string | null = null;
       let browserUrl: string | null = null;

@@ -1,0 +1,184 @@
+/**
+ * Import Issues from an Issue source as Features linked to them.
+ *
+ * Idempotent: a Feature is matched to its Issue by (source, Issue ID), and new
+ * Features get a deterministic ID, so importing again never duplicates and,
+ * when nothing changed in the tracker, writes nothing (the same board).
+ *
+ * The tracker owns an Issue's content. When the tracker reports the Issue
+ * changed since the last import, the Feature's title, description and
+ * Acceptance Criteria are refreshed from it; local edits are kept until then.
+ * Nothing is ever written back to the tracker, and a Feature's own state
+ * (status, model, branch...) is never touched by an import.
+ */
+
+import type {
+  Feature,
+  Issue,
+  IssueImportResult,
+  IssueSource,
+  IssueSourceId,
+} from '@automaker/types';
+import { getIssueFeatureId } from '@automaker/types';
+import { createLogger } from '@automaker/utils';
+
+const logger = createLogger('IssueImport');
+
+/** The part of FeatureLoader the import needs */
+export interface IssueImportFeatureStore {
+  getAll(projectPath: string): Promise<Feature[]>;
+  create(projectPath: string, featureData: Partial<Feature>): Promise<Feature>;
+  update(projectPath: string, featureId: string, updates: Partial<Feature>): Promise<Feature>;
+}
+
+/** Feature priority (1 high, 2 medium, 3 low) from a tracker priority name */
+export function featurePriorityFromIssue(priority: string | undefined): number {
+  const name = (priority ?? '').toLowerCase();
+  if (/(highest|high|critical|blocker|urgent)/.test(name)) return 1;
+  if (/(lowest|low|minor|trivial)/.test(name)) return 3;
+  return 2;
+}
+
+/** Fields of a Feature that come from its Issue */
+function issueFields(issue: Issue): Partial<Feature> {
+  return {
+    title: issue.title,
+    description: issue.description.trim() || issue.title,
+    acceptanceCriteria: issue.acceptanceCriteria?.trim() || undefined,
+    issueSource: issue.source,
+    issueId: issue.id,
+    issueKey: issue.key,
+    issueUrl: issue.url,
+    issueType: issue.type,
+    issueUpdatedAt: issue.updatedAt,
+  };
+}
+
+/** Link fields are always kept current; content only when the tracker changed it */
+const LINK_KEYS = ['issueKey', 'issueUrl', 'issueType'] as const;
+const CONTENT_KEYS = ['title', 'description', 'acceptanceCriteria', 'issueUpdatedAt'] as const;
+
+function diff(feature: Feature, issue: Issue): Partial<Feature> {
+  const fresh = issueFields(issue);
+  const changedInTracker = !!issue.updatedAt && feature.issueUpdatedAt !== issue.updatedAt;
+  const keys: readonly (keyof Feature)[] = changedInTracker
+    ? [...LINK_KEYS, ...CONTENT_KEYS]
+    : LINK_KEYS;
+  const patch: Partial<Feature> = {};
+  for (const key of keys) {
+    if (fresh[key] !== feature[key]) {
+      patch[key] = fresh[key];
+    }
+  }
+  return patch;
+}
+
+export class IssueImportService {
+  private readonly sources = new Map<IssueSourceId, IssueSource>();
+  private readonly running = new Map<string, Promise<IssueImportResult>>();
+
+  constructor(
+    private readonly features: IssueImportFeatureStore,
+    sources: IssueSource[]
+  ) {
+    for (const source of sources) {
+      this.sources.set(source.id, source);
+    }
+  }
+
+  getSource(sourceId: IssueSourceId): IssueSource | undefined {
+    return this.sources.get(sourceId);
+  }
+
+  /**
+   * Import the source's Issues for the Project. Concurrent calls for the same
+   * Project and source share one run, so they can't race into duplicates.
+   */
+  importIssues(projectPath: string, sourceId: IssueSourceId): Promise<IssueImportResult> {
+    const lockKey = `${projectPath}\u0000${sourceId}`;
+    const inFlight = this.running.get(lockKey);
+    if (inFlight) return inFlight;
+
+    const run = this.runImport(projectPath, sourceId).finally(() => {
+      this.running.delete(lockKey);
+    });
+    this.running.set(lockKey, run);
+    return run;
+  }
+
+  private async runImport(
+    projectPath: string,
+    sourceId: IssueSourceId
+  ): Promise<IssueImportResult> {
+    const source = this.sources.get(sourceId);
+    if (!source) {
+      throw new Error(`Unknown Issue source: ${sourceId}`);
+    }
+
+    const result: IssueImportResult = {
+      source: sourceId,
+      skipped: false,
+      total: 0,
+      created: [],
+      updated: [],
+      unchanged: [],
+    };
+
+    const ctx = { projectPath };
+    if (!(await source.isConfigured(ctx))) {
+      return { ...result, skipped: true };
+    }
+
+    const issues = await source.listIssues(ctx);
+    result.total = issues.length;
+
+    const existing = await this.features.getAll(projectPath);
+    const byIssue = new Map<string, Feature>();
+    for (const feature of existing) {
+      if (feature.issueSource === sourceId && typeof feature.issueId === 'string') {
+        byIssue.set(feature.issueId, feature);
+      }
+    }
+    const existingIds = new Set(existing.map((f) => f.id));
+
+    for (const issue of issues) {
+      const linked =
+        byIssue.get(issue.id) ??
+        existing.find((f) => f.id === getIssueFeatureId(sourceId, issue.id));
+
+      if (linked) {
+        const patch = diff(linked, issue);
+        if (Object.keys(patch).length === 0) {
+          result.unchanged.push(linked.id);
+        } else {
+          await this.features.update(projectPath, linked.id, patch);
+          result.updated.push(linked.id);
+        }
+        continue;
+      }
+
+      const id = getIssueFeatureId(sourceId, issue.id);
+      if (existingIds.has(id)) {
+        // Same Issue listed twice by the tracker; already handled above
+        continue;
+      }
+      await this.features.create(projectPath, {
+        id,
+        ...issueFields(issue),
+        category: `From ${source.displayName}`,
+        status: 'backlog',
+        passes: false,
+        priority: featurePriorityFromIssue(issue.priority),
+        dependencies: [],
+      });
+      existingIds.add(id);
+      result.created.push(id);
+    }
+
+    logger.info(
+      `Imported ${sourceId} Issues for ${projectPath}: ${result.created.length} created, ` +
+        `${result.updated.length} updated, ${result.unchanged.length} unchanged`
+    );
+    return result;
+  }
+}

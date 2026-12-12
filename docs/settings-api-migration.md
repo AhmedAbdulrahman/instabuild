@@ -99,7 +99,6 @@ const SETTINGS_FIELDS_TO_SYNC = [
   'maxConcurrency',
   'defaultSkipTests',
   'enableDependencyBlocking',
-  'skipVerificationInAutoMode',
   'useWorktrees',
   'defaultPlanningMode',
   'defaultRequirePlanApproval',

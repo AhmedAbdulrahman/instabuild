@@ -4,10 +4,12 @@ export type ProjectSettingsViewId =
   | 'identity'
   | 'theme'
   | 'worktrees'
+  | 'branches'
   | 'commands'
   | 'scripts'
   | 'commands-scripts'
   | 'claude'
+  | 'issue-sources'
   | 'data'
   | 'orphaned'
   | 'danger';

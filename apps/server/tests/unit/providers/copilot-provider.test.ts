@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { CopilotProvider, CopilotErrorCode } from '@/providers/copilot-provider.js';
+import {
+  CopilotProvider,
+  CopilotErrorCode,
+  copilotPermissionHandler,
+} from '@/providers/copilot-provider.js';
+import { checkShellCommand } from '@/lib/process-guard.js';
 import { collectAsyncGenerator } from '../../utils/helpers.js';
 import { CopilotClient } from '@github/copilot-sdk';
 
@@ -31,6 +36,10 @@ vi.mock('@github/copilot-sdk', () => ({
     createSession: createSessionMock,
     resumeSession: resumeSessionMock,
   })),
+}));
+
+vi.mock('@/lib/process-guard.js', () => ({
+  checkShellCommand: vi.fn(),
 }));
 
 // Mock child_process with all needed exports
@@ -684,6 +693,45 @@ describe('copilot-provider.ts', () => {
       );
       expect(createSessionMock).toHaveBeenCalledTimes(1);
       expect(results.some((msg) => msg.session_id === 'fresh-session')).toBe(true);
+    });
+  });
+
+  describe('copilotPermissionHandler (issue #15)', () => {
+    it('denies shell commands that would kill Instabuild', async () => {
+      vi.mocked(checkShellCommand).mockResolvedValue({ allowed: false, reason: 'Blocked' });
+
+      const result = await copilotPermissionHandler({
+        kind: 'shell',
+        fullCommandText: 'killall node',
+      });
+
+      expect(checkShellCommand).toHaveBeenCalledWith('killall node');
+      expect(result).toEqual({ kind: 'denied-by-rules' });
+    });
+
+    it('approves other shell commands', async () => {
+      vi.mocked(checkShellCommand).mockResolvedValue({ allowed: true });
+
+      const result = await copilotPermissionHandler({ kind: 'shell', fullCommandText: 'npm test' });
+
+      expect(result).toEqual({ kind: 'approved' });
+    });
+
+    it('approves non-shell requests without checking', async () => {
+      const result = await copilotPermissionHandler({ kind: 'write' });
+
+      expect(result).toEqual({ kind: 'approved' });
+      expect(checkShellCommand).not.toHaveBeenCalled();
+    });
+
+    it('is the handler passed to new sessions', async () => {
+      await collectAsyncGenerator(
+        provider.executeQuery({ prompt: 'Hi', model: 'claude-sonnet-4.6', cwd: '/tmp' })
+      );
+
+      expect(createSessionMock).toHaveBeenCalledWith(
+        expect.objectContaining({ onPermissionRequest: copilotPermissionHandler })
+      );
     });
   });
 

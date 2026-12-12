@@ -31,7 +31,12 @@ import {
 } from '@automaker/types';
 import { createLogger, isAbortError } from '@automaker/utils';
 import { resolveModelString } from '@automaker/model-resolver';
-import { CopilotClient, type PermissionRequest } from '@github/copilot-sdk';
+import {
+  CopilotClient,
+  type PermissionRequest,
+  type PermissionRequestResult,
+} from '@github/copilot-sdk';
+import { checkShellCommand } from '../lib/process-guard.js';
 import {
   normalizeTodos,
   normalizeFilePathInput,
@@ -246,6 +251,24 @@ function normalizeCopilotToolInput(
  * - Tool call normalization
  * - Per-execution working directory support
  */
+/**
+ * Copilot permission handler: approves everything except shell commands that
+ * would kill Instabuild's own processes (issue #15).
+ */
+export async function copilotPermissionHandler(
+  request: PermissionRequest
+): Promise<PermissionRequestResult> {
+  logger.debug(`Permission request: ${request.kind}`);
+  if (request.kind === 'shell' && typeof request.fullCommandText === 'string') {
+    const verdict = await checkShellCommand(request.fullCommandText);
+    if (!verdict.allowed) {
+      logger.warn(`Denied Copilot shell command: ${verdict.reason}`);
+      return { kind: 'denied-by-rules' };
+    }
+  }
+  return { kind: 'approved' };
+}
+
 export class CopilotProvider extends CliProvider {
   private runtimeModels: CopilotRuntimeModel[] | null = null;
 
@@ -604,16 +627,11 @@ export class CopilotProvider extends CliProvider {
       const sessionOptions: CopilotSessionOptions = {
         model: bareModel,
         streaming: true,
-        // AUTONOMOUS MODE: Auto-approve all permission requests.
-        // AutoMaker is designed for fully autonomous AI agent operation.
+        // AUTONOMOUS MODE: Auto-approve permission requests, except shell
+        // commands that would kill Instabuild's own processes (issue #15).
         // Security boundary is provided by Docker containerization (see CLAUDE.md).
         // User is warned about this at app startup.
-        onPermissionRequest: async (
-          request: PermissionRequest
-        ): Promise<{ kind: 'approved' } | { kind: 'denied-interactively-by-user' }> => {
-          logger.debug(`Permission request: ${request.kind}`);
-          return { kind: 'approved' };
-        },
+        onPermissionRequest: copilotPermissionHandler,
       };
 
       // Resume the previous Copilot session when possible; otherwise create a fresh one.

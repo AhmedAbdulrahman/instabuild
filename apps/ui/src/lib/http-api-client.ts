@@ -39,6 +39,8 @@ import type {
   IdeationStreamEvent,
   IdeationAnalysisEvent,
   Notification,
+  BranchNameInput,
+  BranchPatternSettings,
 } from '@automaker/types';
 import type { Message, SessionListItem } from '@/types/electron';
 import type {
@@ -47,8 +49,21 @@ import type {
   GeminiUsage,
   ZaiUsageResponse,
 } from '@/store/app-store';
-import type { WorktreeAPI, GitAPI, ModelDefinition, ProviderStatus } from '@/types/electron';
+import type {
+  WorktreeAPI,
+  GitAPI,
+  ModelDefinition,
+  ProviderStatus,
+  PRDescriptionOptions,
+} from '@/types/electron';
 import type { ModelId, ThinkingLevel, ReasoningEffort, Feature } from '@automaker/types';
+import type {
+  IssueImportResult,
+  IssueSourceConnection,
+  IssueSourceErrorCode,
+  IssueSourceId,
+  JiraProjectSettings,
+} from '@automaker/types';
 import { getGlobalFileBrowser } from '@/contexts/file-browser-context';
 
 const logger = createLogger('HttpClient');
@@ -2267,6 +2282,12 @@ export class HttpApiClient implements ElectronAPI {
     list: (projectPath: string) => this.post('/api/worktree/list', { projectPath }),
     listAll: (projectPath: string, includeDetails?: boolean, forceRefreshGitHub?: boolean) =>
       this.post('/api/worktree/list', { projectPath, includeDetails, forceRefreshGitHub }),
+    generateBranchName: (projectPath: string, input: BranchNameInput) =>
+      this.post('/api/worktree/branch-name', { projectPath, ...input }),
+    detectBranchPattern: (projectPath: string) =>
+      this.post('/api/worktree/branch-pattern/detect', { projectPath }),
+    previewBranchPattern: (settings: BranchPatternSettings) =>
+      this.post('/api/worktree/branch-pattern/preview', { settings }),
     create: (projectPath: string, branchName: string, baseBranch?: string) =>
       this.post('/api/worktree/create', {
         projectPath,
@@ -2298,7 +2319,8 @@ export class HttpApiClient implements ElectronAPI {
       baseBranch?: string,
       model?: string,
       thinkingLevel?: string,
-      providerId?: string
+      providerId?: string,
+      options?: PRDescriptionOptions
     ) =>
       this.post('/api/worktree/generate-pr-description', {
         worktreePath,
@@ -2306,7 +2328,10 @@ export class HttpApiClient implements ElectronAPI {
         model,
         thinkingLevel,
         providerId,
+        ...options,
       }),
+    listPRTemplates: (worktreePath: string) =>
+      this.post('/api/worktree/pr-templates', { worktreePath }),
     push: (worktreePath: string, force?: boolean, remote?: string, autoResolve?: boolean) =>
       this.post('/api/worktree/push', { worktreePath, force, remote, autoResolve }),
     sync: (worktreePath: string, remote?: string) =>
@@ -2553,6 +2578,26 @@ export class HttpApiClient implements ElectronAPI {
   };
 
   // GitHub API
+  // Issue sources (Jira today): import the active sprint's Issues as Features
+  issueSources = {
+    importIssues: (
+      projectPath: string,
+      source: IssueSourceId = 'jira'
+    ): Promise<{
+      success: boolean;
+      result?: IssueImportResult;
+      error?: string;
+      code?: IssueSourceErrorCode;
+    }> => this.post('/api/issue-sources/import', { projectPath, source }),
+
+    /** Check Jira settings and credentials; unsaved form values override saved ones */
+    checkJira: (
+      projectPath: string,
+      options: { settings?: Partial<JiraProjectSettings>; email?: string; apiToken?: string }
+    ): Promise<{ success: boolean; connection?: IssueSourceConnection; error?: string }> =>
+      this.post('/api/issue-sources/jira/check', { projectPath, ...options }),
+  };
+
   github: GitHubAPI = {
     checkRemote: (projectPath: string) => this.post('/api/github/check-remote', { projectPath }),
     listIssues: (projectPath: string) => this.post('/api/github/issues', { projectPath }),
@@ -2797,18 +2842,21 @@ export class HttpApiClient implements ElectronAPI {
         anthropic: { configured: boolean; masked: string };
         google: { configured: boolean; masked: string };
         openai: { configured: boolean; masked: string };
+        jira?: { configured: boolean; email: string; masked: string };
       };
       error?: string;
     }> => this.get('/api/settings/credentials'),
 
     updateCredentials: (updates: {
       apiKeys?: { anthropic?: string; google?: string; openai?: string };
+      jira?: { email?: string; apiToken?: string };
     }): Promise<{
       success: boolean;
       credentials?: {
         anthropic: { configured: boolean; masked: string };
         google: { configured: boolean; masked: string };
         openai: { configured: boolean; masked: string };
+        jira?: { configured: boolean; email: string; masked: string };
       };
       error?: string;
     }> => this.put('/api/settings/credentials', updates),
@@ -2851,6 +2899,7 @@ export class HttpApiClient implements ElectronAPI {
         alwaysUseWorktreeDropdown?: boolean;
         lastSelectedSessionId?: string;
         testCommand?: string;
+        branchPattern?: BranchPatternSettings;
         loadInstructionFiles?: boolean;
       };
       error?: string;

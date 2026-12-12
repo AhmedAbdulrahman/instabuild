@@ -1,0 +1,217 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { Feature, Issue, IssueSource } from '@automaker/types';
+import {
+  IssueImportService,
+  type IssueImportFeatureStore,
+} from '@/services/issue-sources/issue-import-service.js';
+
+/** In-memory stand-in for FeatureLoader */
+class MemoryFeatureStore implements IssueImportFeatureStore {
+  features = new Map<string, Feature>();
+  getAll = vi.fn(async (_projectPath: string) => [...this.features.values()]);
+  create = vi.fn(async (_projectPath: string, data: Partial<Feature>) => {
+    const feature = { category: '', description: '', ...data } as Feature;
+    if (this.features.has(feature.id)) throw new Error(`duplicate ${feature.id}`);
+    this.features.set(feature.id, feature);
+    return feature;
+  });
+  update = vi.fn(async (_projectPath: string, id: string, updates: Partial<Feature>) => {
+    const feature = { ...this.features.get(id)!, ...updates } as Feature;
+    this.features.set(id, feature);
+    return feature;
+  });
+}
+
+function jiraIssue(id: string, overrides: Partial<Issue> = {}): Issue {
+  return {
+    source: 'jira',
+    id,
+    key: `PBSDE-${id}`,
+    url: `https://acme.atlassian.net/browse/PBSDE-${id}`,
+    title: `Story ${id}`,
+    type: 'Story',
+    state: 'open',
+    status: 'To Do',
+    description: `Description ${id}`,
+    acceptanceCriteria: `- criterion ${id}`,
+    labels: [],
+    priority: 'High',
+    updatedAt: '2026-12-01T00:00:00.000+0000',
+    raw: {},
+    ...overrides,
+  };
+}
+
+function fakeSource(issues: () => Issue[], configured = true): IssueSource {
+  return {
+    id: 'jira',
+    displayName: 'Jira',
+    isConfigured: vi.fn(async () => configured),
+    checkConnection: vi.fn(async () => ({ ok: true })),
+    listIssues: vi.fn(async () => issues()),
+  };
+}
+
+/** The board as a person sees it: what's on each Feature, minus timestamps */
+function board(store: MemoryFeatureStore) {
+  return [...store.features.values()]
+    .map(({ createdAt: _c, updatedAt: _u, ...rest }) => rest)
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+describe('IssueImportService', () => {
+  const projectPath = '/projects/app';
+  let store: MemoryFeatureStore;
+  let issues: Issue[];
+  let source: IssueSource;
+  let service: IssueImportService;
+
+  beforeEach(() => {
+    store = new MemoryFeatureStore();
+    issues = [jiraIssue('1'), jiraIssue('2')];
+    source = fakeSource(() => issues);
+    service = new IssueImportService(store, [source]);
+  });
+
+  it('creates a Backlog Feature linked to each Issue', async () => {
+    const result = await service.importIssues(projectPath, 'jira');
+
+    expect(result).toMatchObject({ source: 'jira', skipped: false, total: 2, updated: [] });
+    expect(result.created).toEqual(['issue-jira-1', 'issue-jira-2']);
+    expect(store.features.get('issue-jira-1')).toMatchObject({
+      id: 'issue-jira-1',
+      title: 'Story 1',
+      description: 'Description 1',
+      acceptanceCriteria: '- criterion 1',
+      status: 'backlog',
+      category: 'From Jira',
+      priority: 1,
+      dependencies: [],
+      issueSource: 'jira',
+      issueId: '1',
+      issueKey: 'PBSDE-1',
+      issueUrl: 'https://acme.atlassian.net/browse/PBSDE-1',
+      issueType: 'Story',
+      issueUpdatedAt: '2026-12-01T00:00:00.000+0000',
+    });
+  });
+
+  it('gives the same board when importing twice', async () => {
+    await service.importIssues(projectPath, 'jira');
+    const first = board(store);
+
+    const again = await service.importIssues(projectPath, 'jira');
+
+    expect(again.created).toEqual([]);
+    expect(again.updated).toEqual([]);
+    expect(again.unchanged).toEqual(['issue-jira-1', 'issue-jira-2']);
+    expect(board(store)).toEqual(first);
+    expect(store.create).toHaveBeenCalledTimes(2);
+    expect(store.update).not.toHaveBeenCalled();
+  });
+
+  it('never duplicates an Issue when imports overlap (project open + Refresh)', async () => {
+    const [a, b] = await Promise.all([
+      service.importIssues(projectPath, 'jira'),
+      service.importIssues(projectPath, 'jira'),
+    ]);
+    expect(a).toEqual(b);
+    expect(store.features.size).toBe(2);
+    expect(source.listIssues).toHaveBeenCalledTimes(1);
+  });
+
+  it('recognises a linked Feature whatever its ID', async () => {
+    store.features.set('custom-id', {
+      id: 'custom-id',
+      category: 'Mine',
+      description: 'Description 1',
+      title: 'Story 1',
+      issueSource: 'jira',
+      issueId: '1',
+      issueKey: 'PBSDE-1',
+      issueUrl: issues[0].url,
+      issueType: 'Story',
+      issueUpdatedAt: issues[0].updatedAt,
+      acceptanceCriteria: '- criterion 1',
+    });
+    const result = await service.importIssues(projectPath, 'jira');
+    expect(result.unchanged).toEqual(['custom-id']);
+    expect(result.created).toEqual(['issue-jira-2']);
+  });
+
+  it('refreshes content from the tracker when the Issue changed there, keeping local state', async () => {
+    await service.importIssues(projectPath, 'jira');
+    await store.update(projectPath, 'issue-jira-1', { status: 'in_progress', model: 'opus' });
+
+    issues = [
+      jiraIssue('1', {
+        title: 'Story 1 (renamed)',
+        acceptanceCriteria: '- new criterion',
+        key: 'NEWKEY-1',
+        url: 'https://acme.atlassian.net/browse/NEWKEY-1',
+        updatedAt: '2026-12-05T00:00:00.000+0000',
+      }),
+      jiraIssue('2'),
+    ];
+    const result = await service.importIssues(projectPath, 'jira');
+
+    expect(result.updated).toEqual(['issue-jira-1']);
+    expect(result.unchanged).toEqual(['issue-jira-2']);
+    expect(store.features.get('issue-jira-1')).toMatchObject({
+      title: 'Story 1 (renamed)',
+      acceptanceCriteria: '- new criterion',
+      issueKey: 'NEWKEY-1',
+      issueUrl: 'https://acme.atlassian.net/browse/NEWKEY-1',
+      issueUpdatedAt: '2026-12-05T00:00:00.000+0000',
+      status: 'in_progress',
+      model: 'opus',
+    });
+  });
+
+  it('keeps local edits while the Issue has not changed in the tracker', async () => {
+    await service.importIssues(projectPath, 'jira');
+    await store.update(projectPath, 'issue-jira-1', { description: 'edited in Instabuild' });
+    store.update.mockClear();
+
+    const result = await service.importIssues(projectPath, 'jira');
+
+    expect(result.unchanged).toContain('issue-jira-1');
+    expect(store.update).not.toHaveBeenCalled();
+    expect(store.features.get('issue-jira-1')!.description).toBe('edited in Instabuild');
+  });
+
+  it('leaves Features alone when their Issue leaves the sprint', async () => {
+    await service.importIssues(projectPath, 'jira');
+    issues = [jiraIssue('2')];
+    const result = await service.importIssues(projectPath, 'jira');
+    expect(result.total).toBe(1);
+    expect(store.features.has('issue-jira-1')).toBe(true);
+  });
+
+  it('skips a source that is not set up for the Project', async () => {
+    service = new IssueImportService(store, [fakeSource(() => issues, false)]);
+    const result = await service.importIssues(projectPath, 'jira');
+    expect(result).toEqual({
+      source: 'jira',
+      skipped: true,
+      total: 0,
+      created: [],
+      updated: [],
+      unchanged: [],
+    });
+    expect(store.features.size).toBe(0);
+  });
+
+  it('rejects an unknown source', async () => {
+    await expect(service.importIssues(projectPath, 'github')).rejects.toThrow(/github/);
+  });
+
+  it('uses the title when an Issue has no description', async () => {
+    issues = [jiraIssue('3', { description: '', acceptanceCriteria: undefined, priority: 'Low' })];
+    await service.importIssues(projectPath, 'jira');
+    const feature = store.features.get('issue-jira-3')!;
+    expect(feature.description).toBe('Story 3');
+    expect(feature.acceptanceCriteria).toBeUndefined();
+    expect(feature.priority).toBe(3);
+  });
+});

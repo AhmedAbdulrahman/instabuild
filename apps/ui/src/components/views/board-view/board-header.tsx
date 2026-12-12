@@ -68,8 +68,6 @@ export function BoardHeader({
   onViewModeChange,
 }: BoardHeaderProps) {
   const claudeAuthStatus = useSetupStore((state) => state.claudeAuthStatus);
-  const skipVerificationInAutoMode = useAppStore((state) => state.skipVerificationInAutoMode);
-  const setSkipVerificationInAutoMode = useAppStore((state) => state.setSkipVerificationInAutoMode);
   const planUseSelectedWorktreeBranch = useAppStore((state) => state.planUseSelectedWorktreeBranch);
   const setPlanUseSelectedWorktreeBranch = useAppStore(
     (state) => state.setPlanUseSelectedWorktreeBranch
@@ -185,8 +183,6 @@ export function BoardHeader({
             onConcurrencyChange={onConcurrencyChange}
             isAutoModeRunning={isAutoModeRunning}
             onAutoModeToggle={onAutoModeToggle}
-            skipVerificationInAutoMode={skipVerificationInAutoMode}
-            onSkipVerificationChange={setSkipVerificationInAutoMode}
             onOpenPlanDialog={onOpenPlanDialog}
             showClaudeUsage={showClaudeUsage}
             showCodexUsage={showCodexUsage}
@@ -242,8 +238,6 @@ export function BoardHeader({
               data-testid="auto-mode-toggle"
             />
             <AutoModeSettingsPopover
-              skipVerificationInAutoMode={skipVerificationInAutoMode}
-              onSkipVerificationChange={setSkipVerificationInAutoMode}
               maxConcurrency={maxConcurrency}
               runningAgentsCount={runningAgentsCount}
               onConcurrencyChange={onConcurrencyChange}

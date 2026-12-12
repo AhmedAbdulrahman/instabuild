@@ -5,10 +5,12 @@ import { Button } from '@/components/ui/button';
 import { ProjectIdentitySection } from './project-identity-section';
 import { ProjectThemeSection } from './project-theme-section';
 import { WorktreePreferencesSection } from './worktree-preferences-section';
+import { BranchPatternSection } from './branch-pattern-section';
 import { CommandsAndScriptsSection } from './commands-and-scripts-section';
 import { ProjectModelsSection } from './project-models-section';
 import { InstructionFilesSection } from './instruction-files-section';
 import { DataManagementSection } from './data-management-section';
+import { IssueSourcesSection } from './issue-sources-section';
 import { OrphanedFeaturesSection } from './orphaned-features-section';
 import { DangerZoneSection } from '../settings-view/danger-zone/danger-zone-section';
 import { DeleteProjectDialog } from '../settings-view/components/delete-project-dialog';
@@ -103,6 +105,8 @@ export function ProjectSettingsView() {
         return <ProjectThemeSection project={currentProject} />;
       case 'worktrees':
         return <WorktreePreferencesSection project={currentProject} />;
+      case 'branches':
+        return <BranchPatternSection project={currentProject} />;
       case 'commands':
       case 'scripts':
       case 'commands-scripts':
@@ -114,6 +118,8 @@ export function ProjectSettingsView() {
             <InstructionFilesSection project={currentProject} />
           </div>
         );
+      case 'issue-sources':
+        return <IssueSourcesSection project={currentProject} />;
       case 'data':
         return <DataManagementSection project={currentProject} />;
       case 'orphaned':

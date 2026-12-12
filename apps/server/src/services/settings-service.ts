@@ -785,6 +785,12 @@ export class SettingsService {
       };
     }
 
+    // Deep merge Jira credentials so changing the email keeps the saved token
+    if (updates.jira) {
+      const merged = { ...current.jira, ...updates.jira };
+      updated.jira = { email: merged.email ?? '', apiToken: merged.apiToken ?? '' };
+    }
+
     await writeSettingsJson(credentialsPath, updated);
     logger.info('Credentials updated');
 
@@ -805,6 +811,7 @@ export class SettingsService {
     google: { configured: boolean; masked: string };
     openai: { configured: boolean; masked: string };
     zai: { configured: boolean; masked: string };
+    jira: { configured: boolean; email: string; masked: string };
   }> {
     const credentials = await this.getCredentials();
 
@@ -829,6 +836,11 @@ export class SettingsService {
       zai: {
         configured: !!credentials.apiKeys.zai,
         masked: maskKey(credentials.apiKeys.zai),
+      },
+      jira: {
+        configured: !!credentials.jira?.email && !!credentials.jira?.apiToken,
+        email: credentials.jira?.email ?? '',
+        masked: maskKey(credentials.jira?.apiToken ?? ''),
       },
     };
   }
@@ -1038,10 +1050,6 @@ export class SettingsService {
           appState.enableDependencyBlocking !== undefined
             ? (appState.enableDependencyBlocking as boolean)
             : true,
-        skipVerificationInAutoMode:
-          appState.skipVerificationInAutoMode !== undefined
-            ? (appState.skipVerificationInAutoMode as boolean)
-            : false,
         useWorktrees:
           appState.useWorktrees !== undefined ? (appState.useWorktrees as boolean) : true,
         defaultPlanningMode:

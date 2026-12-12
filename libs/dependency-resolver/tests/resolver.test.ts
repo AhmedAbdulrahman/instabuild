@@ -7,6 +7,7 @@ import {
   getBlockingDependenciesFromMap,
   wouldCreateCircularDependency,
   dependencyExists,
+  isDone,
 } from '../src/resolver';
 import type { Feature } from '@automaker/types';
 
@@ -158,7 +159,7 @@ describe('resolver.ts', () => {
       expect(result.blockedFeatures.has('B')).toBe(false);
     });
 
-    it('should not mark features as blocked if dependencies are verified', () => {
+    it('should mark features as blocked if dependencies are only verified (not Done)', () => {
       const features = [
         createFeature('A', { status: 'verified' }),
         createFeature('B', { dependencies: ['A'], status: 'pending' }),
@@ -166,7 +167,7 @@ describe('resolver.ts', () => {
 
       const result = resolveDependencies(features);
 
-      expect(result.blockedFeatures.has('B')).toBe(false);
+      expect(result.blockedFeatures.get('B')).toEqual(['A']);
     });
 
     it('should handle complex dependency graph', () => {
@@ -250,12 +251,29 @@ describe('resolver.ts', () => {
       expect(areDependenciesSatisfied(feature, allFeatures)).toBe(true);
     });
 
-    it('should return true when all dependencies are verified', () => {
-      const dep = createFeature('Dep', { status: 'verified' });
+    // A Feature is Blocked while any dependency is not yet Done (merged).
+    // Verified, Needs Review and running Features are not Done.
+    it.each(['verified', 'needs_review', 'in_progress', 'backlog', 'failed'])(
+      'should return false when a dependency is %s (not Done)',
+      (status) => {
+        const dep = createFeature('Dep', { status });
+        const feature = createFeature('A', { dependencies: ['Dep'] });
+        const allFeatures = [dep, feature];
+
+        expect(areDependenciesSatisfied(feature, allFeatures)).toBe(false);
+      }
+    );
+
+    // Regression for #2: the old skipVerification option only blocked on the
+    // status 'running', which the server never writes, so dependencies never
+    // blocked. Blocking must not be switchable off by any option.
+    it('should block on an in_progress dependency even if skipVerification is passed', () => {
+      const dep = createFeature('Dep', { status: 'in_progress' });
       const feature = createFeature('A', { dependencies: ['Dep'] });
       const allFeatures = [dep, feature];
+      const check = areDependenciesSatisfied as (...args: unknown[]) => boolean;
 
-      expect(areDependenciesSatisfied(feature, allFeatures)).toBe(true);
+      expect(check(feature, allFeatures, { skipVerification: true })).toBe(false);
     });
 
     it('should return false when any dependency is pending', () => {
@@ -307,12 +325,20 @@ describe('resolver.ts', () => {
       expect(getBlockingDependencies(feature, allFeatures)).toEqual([]);
     });
 
-    it('should return empty array when all dependencies are verified', () => {
+    it('should return verified dependencies (Verified is not Done until merged)', () => {
       const dep = createFeature('Dep', { status: 'verified' });
       const feature = createFeature('A', { dependencies: ['Dep'] });
       const allFeatures = [dep, feature];
 
-      expect(getBlockingDependencies(feature, allFeatures)).toEqual([]);
+      expect(getBlockingDependencies(feature, allFeatures)).toEqual(['Dep']);
+    });
+
+    it('should return in_progress dependencies', () => {
+      const dep = createFeature('Dep', { status: 'in_progress' });
+      const feature = createFeature('A', { dependencies: ['Dep'] });
+      const allFeatures = [dep, feature];
+
+      expect(getBlockingDependencies(feature, allFeatures)).toEqual(['Dep']);
     });
 
     it('should return pending dependencies', () => {
@@ -365,6 +391,31 @@ describe('resolver.ts', () => {
       expect(getBlockingDependenciesFromMap(feature, featureMap)).toEqual(
         getBlockingDependencies(feature, allFeatures)
       );
+    });
+  });
+
+  describe('isDone', () => {
+    it('should treat only the Done status as done', () => {
+      expect(isDone(createFeature('A', { status: 'done' }))).toBe(true);
+      for (const status of ['verified', 'needs_review', 'in_progress', 'backlog', 'failed']) {
+        expect(isDone(createFeature('A', { status }))).toBe(false);
+      }
+    });
+
+    it('should agree with getBlockingDependencies and areDependenciesSatisfied', () => {
+      const statuses = ['done', 'verified', 'in_progress', 'needs_review', 'backlog'];
+      for (const status of statuses) {
+        const dep = createFeature('Dep', { status });
+        const feature = createFeature('A', { dependencies: ['Dep'] });
+        const allFeatures = [dep, feature];
+        const done = isDone(dep);
+
+        expect(areDependenciesSatisfied(feature, allFeatures)).toBe(done);
+        expect(getBlockingDependencies(feature, allFeatures)).toEqual(done ? [] : ['Dep']);
+        expect(getBlockingDependenciesFromMap(feature, createFeatureMap(allFeatures))).toEqual(
+          done ? [] : ['Dep']
+        );
+      }
     });
   });
 

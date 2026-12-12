@@ -4,6 +4,7 @@ import { createLogger } from '@automaker/utils/logger';
 import { CircleDot, RefreshCw, SearchX } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getElectronAPI, GitHubIssue, IssueValidationResult } from '@/lib/electron';
+import { getGitHubIssueType, requestBranchName } from '@/lib/branch-name';
 import { useAppStore } from '@/store/app-store';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -198,6 +199,33 @@ export function GitHubIssuesView() {
       try {
         const api = getElectronAPI();
         if (api.features?.create) {
+          // In auto mode the server names the branch from the Project's Branch Pattern,
+          // using this GitHub issue's number as {key} and its labels for {type}.
+          let branchName: string | undefined =
+            featureData.workMode === 'current' ? currentBranch : featureData.branchName;
+          let branchNameError: string | undefined;
+          if (featureData.workMode === 'auto') {
+            branchName = undefined;
+            const named = await requestBranchName(currentProject.path, {
+              title: featureData.title || createFeatureIssue?.title || '',
+              issueKey: createFeatureIssue ? String(createFeatureIssue.number) : undefined,
+              issueType: getGitHubIssueType(createFeatureIssue?.labels),
+            });
+            if (named.ok) {
+              const created = await api.worktree?.create(currentProject.path, named.branchName);
+              if (created?.success) {
+                branchName = named.branchName;
+              } else {
+                branchNameError = created?.error || 'Failed to create worktree';
+              }
+            } else {
+              branchNameError = named.error;
+            }
+            if (branchNameError) {
+              toast.error('Could not create the Feature branch', { description: branchNameError });
+            }
+          }
+
           const feature = {
             id: `issue-${createFeatureIssue?.number || 'new'}-${generateUUID()}`,
             title: featureData.title,
@@ -211,7 +239,8 @@ export function GitHubIssuesView() {
             reasoningEffort: featureData.reasoningEffort,
             providerId: featureData.providerId,
             skipTests: featureData.skipTests,
-            branchName: featureData.workMode === 'current' ? currentBranch : featureData.branchName,
+            branchName,
+            ...(branchNameError ? { error: branchNameError } : {}),
             planningMode: featureData.planningMode,
             requirePlanApproval: featureData.requirePlanApproval,
             dependencies: [],

@@ -156,6 +156,13 @@ ${feature.spec}
 `;
     }
 
+    if (feature.acceptanceCriteria?.trim()) {
+      prompt += `
+**Acceptance Criteria:**
+${feature.acceptanceCriteria.trim()}
+`;
+    }
+
     if (feature.imagePaths && feature.imagePaths.length > 0) {
       const imagesList = feature.imagePaths
         .map((img, idx) => {

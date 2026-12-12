@@ -65,6 +65,8 @@ import { getDevServerService } from './services/dev-server-service.js';
 import { getEventHistoryService } from './services/event-history-service.js';
 import { eventHookService } from './services/event-hook-service.js';
 import { FeatureLoader } from './services/feature-loader.js';
+import { IssueImportService, createIssueSources } from './services/issue-sources/index.js';
+import { createIssueSourceRoutes } from './routes/issue-sources/index.js';
 import { IdeationService } from './services/ideation-service.js';
 import { MCPTestService } from './services/mcp-test-service.js';
 import { getNotificationService } from './services/notification-service.js';
@@ -338,6 +340,10 @@ const events: EventEmitter = createEventEmitter();
 const settingsService = new SettingsService(DATA_DIR);
 const agentService = new AgentService(DATA_DIR, events, settingsService);
 const featureLoader = new FeatureLoader();
+const issueImportService = new IssueImportService(
+  featureLoader,
+  createIssueSources(settingsService)
+);
 
 // Auto-mode services: compatibility layer provides old interface while using new architecture
 const autoModeService = new AutoModeServiceCompat(events, settingsService, featureLoader);
@@ -510,6 +516,7 @@ app.use('/api/codex', createCodexRoutes(codexUsageService, codexModelCacheServic
 app.use('/api/zai', createZaiRoutes(zaiUsageService, settingsService));
 app.use('/api/gemini', createGeminiRoutes(geminiUsageService, events));
 app.use('/api/github', createGitHubRoutes(events, settingsService));
+app.use('/api/issue-sources', createIssueSourceRoutes(issueImportService));
 app.use('/api/context', createContextRoutes(settingsService));
 app.use('/api/backlog-plan', createBacklogPlanRoutes(events, settingsService));
 app.use('/api/mcp', createMCPRoutes(mcpTestService));

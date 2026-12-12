@@ -332,6 +332,21 @@ describe('execution-service.ts', () => {
       expect(prompt).toContain('Detailed specification here');
     });
 
+    it('should include Acceptance Criteria when present (e.g. imported from an Issue)', () => {
+      const featureWithAc: Feature = {
+        ...testFeature,
+        acceptanceCriteria: '- Login works with SSO',
+      };
+      const prompt = service.buildFeaturePrompt(featureWithAc, taskPrompts);
+      expect(prompt).toContain('**Acceptance Criteria:**');
+      expect(prompt).toContain('- Login works with SSO');
+    });
+
+    it('should omit Acceptance Criteria when absent', () => {
+      const prompt = service.buildFeaturePrompt(testFeature, taskPrompts);
+      expect(prompt).not.toContain('**Acceptance Criteria:**');
+    });
+
     it('includes acceptance criteria from task prompts', () => {
       const prompt = service.buildFeaturePrompt(testFeature, taskPrompts);
       expect(prompt).toContain('impl instructions');

@@ -18,6 +18,7 @@ import { getAllCopilotModelIds, DEFAULT_COPILOT_MODEL } from './copilot-models.j
 import type { PromptCustomization } from './prompts.js';
 import type { CodexSandboxMode, CodexApprovalPolicy } from './codex.js';
 import type { ReasoningEffort } from './provider.js';
+import type { JiraCredentials, ProjectIssueSourceSettings } from './issue-source.js';
 
 // Re-export ModelAlias for convenience
 export type { ModelAlias };
@@ -1269,8 +1270,6 @@ export interface GlobalSettings {
   defaultSkipTests: boolean;
   /** Default: enable dependency blocking */
   enableDependencyBlocking: boolean;
-  /** Skip verification requirement in auto-mode (treat 'done' same as 'verified') */
-  skipVerificationInAutoMode: boolean;
   /** User's preferred action after a clean merge (null = ask every time) */
   mergePostAction: 'commit' | 'manual' | null;
   /** Default: use git worktrees for feature branches */
@@ -1559,6 +1558,8 @@ export interface Credentials {
     /** z.ai API key (for GLM models and usage tracking) */
     zai: string;
   };
+  /** Jira Cloud credentials (one Atlassian account; its API token works on every site it can access) */
+  jira?: JiraCredentials;
 }
 
 /**
@@ -1676,6 +1677,13 @@ export interface ProjectSettings {
    */
   alwaysUseWorktreeDropdown?: boolean;
 
+  // Branch Pattern
+  /**
+   * How Feature branches are named in this Project (see GLOSSARY: Branch Pattern).
+   * Detected from the repository and confirmed once by the user. Undefined = default pattern.
+   */
+  branchPattern?: import('./branch-pattern.js').BranchPatternSettings;
+
   // Session Tracking
   /** Last chat session selected in this project */
   lastSelectedSessionId?: string;
@@ -1787,6 +1795,10 @@ export interface ProjectSettings {
    * Each PhaseModelEntry can specify a providerId for provider-specific models.
    */
   activeClaudeApiProfileId?: string | null;
+
+  // Issue sources (per-project)
+  /** Outside trackers whose Issues are imported as Features. Credentials live in credentials.json. */
+  issueSources?: ProjectIssueSourceSettings;
 }
 
 /**
@@ -1869,7 +1881,6 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSettings = {
   maxConcurrency: DEFAULT_MAX_CONCURRENCY,
   defaultSkipTests: true,
   enableDependencyBlocking: true,
-  skipVerificationInAutoMode: false,
   mergePostAction: null,
   useWorktrees: true,
   defaultPlanningMode: 'skip',
