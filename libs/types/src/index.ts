@@ -68,6 +68,7 @@ export type {
   FeatureImportResult,
   ParsedTask,
   PlanSpec,
+  ServerVerification,
 } from './feature.js';
 
 // Session types

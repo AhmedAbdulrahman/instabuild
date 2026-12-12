@@ -38,6 +38,7 @@ import {
   filterClaudeMdFromContext,
 } from '../../../src/lib/settings-helpers.js';
 import { extractSummary } from '../../../src/services/spec-parser.js';
+import { verifyAndDecide, saveServerVerification } from '../../../src/lib/server-verification.js';
 import { resolveModelString } from '@automaker/model-resolver';
 import { ProviderFactory } from '../../../src/providers/provider-factory.js';
 import type { InstructionFileInfo } from '@automaker/utils';
@@ -96,6 +97,31 @@ vi.mock('@automaker/model-resolver', () => ({
   resolveModelString: vi.fn().mockReturnValue('claude-sonnet-4'),
   DEFAULT_MODELS: { claude: 'claude-sonnet-4' },
 }));
+
+// Server-run tests are covered in tests/unit/lib/server-verification.test.ts. These tests are
+// about the Run's flow, so by default the server's test run passes exactly when the Agent
+function mockServerVerificationFor(agentOutput: string) {
+  return /<verification>\s*passed\s*<\/verification>/i.test(agentOutput)
+    ? ({ outcome: 'passed', ranAt: '' } as const)
+    : ({ outcome: 'failed', reason: 'server-run tests failed (exit code 1)', ranAt: '' } as const);
+}
+
+// reported a pass.
+vi.mock('../../../src/lib/server-verification.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/lib/server-verification.js')>();
+  return {
+    ...actual,
+    saveServerVerification: vi.fn().mockResolvedValue(undefined),
+    verifyAndDecide: vi.fn(async (o: { skipTests?: boolean; agentOutput: string }) => ({
+      ...actual.decideCompletion(
+        o.skipTests,
+        o.agentOutput,
+        o.skipTests ? null : mockServerVerificationFor(o.agentOutput)
+      ),
+      verification: o.skipTests ? null : mockServerVerificationFor(o.agentOutput),
+    })),
+  };
+});
 
 // Mock provider-factory
 vi.mock('../../../src/providers/provider-factory.js', () => ({
@@ -532,6 +558,37 @@ describe('execution-service.ts', () => {
       await service.executeFeature('/test/project', 'feature-1');
 
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
+        '/test/project',
+        'feature-1',
+        'verified'
+      );
+    });
+
+    it('lets the server test result decide, whatever the Agent reported', async () => {
+      const verification = {
+        outcome: 'failed' as const,
+        reason: 'server-run tests failed (exit code 1)',
+        ranAt: '',
+      };
+      vi.mocked(verifyAndDecide).mockResolvedValueOnce({
+        status: 'needs_review',
+        notVerifiedReason: verification.reason,
+        verification,
+      });
+
+      await service.executeFeature('/test/project', 'feature-1');
+
+      expect(saveServerVerification).toHaveBeenCalledWith(
+        '/test/project',
+        'feature-1',
+        verification
+      );
+      expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
+        '/test/project',
+        'feature-1',
+        'needs_review'
+      );
+      expect(mockUpdateFeatureStatusFn).not.toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
         'verified'

@@ -36,6 +36,28 @@ vi.mock('../../../src/services/pipeline-service.js', () => ({
 }));
 
 // Mock merge-service
+// Server-run tests are covered in tests/unit/lib/server-verification.test.ts. These tests are
+// about the pipeline's flow, so the server's test run passes exactly when the Agent reported a pass.
+vi.mock('../../../src/lib/server-verification.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../src/lib/server-verification.js')>();
+  const serverResultFor = (agentOutput: string) =>
+    /<verification>\s*passed\s*<\/verification>/i.test(agentOutput)
+      ? ({ outcome: 'passed', ranAt: '' } as const)
+      : ({
+          outcome: 'failed',
+          reason: 'server-run tests failed (exit code 1)',
+          ranAt: '',
+        } as const);
+  return {
+    ...actual,
+    saveServerVerification: vi.fn().mockResolvedValue(undefined),
+    verifyAndDecide: vi.fn(async (o: { skipTests?: boolean; agentOutput: string }) => {
+      const verification = o.skipTests ? null : serverResultFor(o.agentOutput);
+      return { ...actual.decideCompletion(o.skipTests, o.agentOutput, verification), verification };
+    }),
+  };
+});
+
 vi.mock('../../../src/services/merge-service.js', () => ({
   performMerge: vi.fn(),
 }));
