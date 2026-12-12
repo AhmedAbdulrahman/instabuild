@@ -32,16 +32,13 @@ function formatToolUseBlock(toolName: string, input?: Record<string, unknown>): 
  * Simulates the execution-service's output validation logic.
  * See: execution-service.ts lines ~427-429
  */
-function validateAgentOutput(
-  agentOutput: string,
-  skipTests: boolean
-): 'verified' | 'waiting_approval' {
+function validateAgentOutput(agentOutput: string, skipTests: boolean): 'verified' | 'needs_review' {
   const hasToolUsage = agentOutput.includes(TOOL_MARKER);
   const hasMinimalOutput = agentOutput.trim().length < MIN_OUTPUT_LENGTH;
   const agentDidWork = hasToolUsage && !hasMinimalOutput;
 
-  if (skipTests) return 'waiting_approval';
-  if (!agentDidWork) return 'waiting_approval';
+  if (skipTests) return 'needs_review';
+  if (!agentDidWork) return 'needs_review';
   return 'verified';
 }
 
@@ -94,25 +91,25 @@ describe('Agent Output Validation - Contract Tests', () => {
       expect(validateAgentOutput(output, false)).toBe('verified');
     });
 
-    it('waiting_approval: no tool markers regardless of length', () => {
+    it('needs_review: no tool markers regardless of length', () => {
       const longOutput = 'I analyzed the codebase. '.repeat(50);
       expect(longOutput.trim().length).toBeGreaterThan(MIN_OUTPUT_LENGTH);
 
-      expect(validateAgentOutput(longOutput, false)).toBe('waiting_approval');
+      expect(validateAgentOutput(longOutput, false)).toBe('needs_review');
     });
 
-    it('waiting_approval: tool markers but insufficient length', () => {
+    it('needs_review: tool markers but insufficient length', () => {
       const shortOutput = formatToolUseBlock('Read', { file_path: '/src/a.ts' });
       expect(shortOutput.trim().length).toBeLessThan(MIN_OUTPUT_LENGTH);
 
-      expect(validateAgentOutput(shortOutput, false)).toBe('waiting_approval');
+      expect(validateAgentOutput(shortOutput, false)).toBe('needs_review');
     });
 
-    it('waiting_approval: empty output', () => {
-      expect(validateAgentOutput('', false)).toBe('waiting_approval');
+    it('needs_review: empty output', () => {
+      expect(validateAgentOutput('', false)).toBe('needs_review');
     });
 
-    it('waiting_approval: skipTests always overrides', () => {
+    it('needs_review: skipTests always overrides', () => {
       const goodOutput =
         'Starting...\n' +
         formatToolUseBlock('Read', { file_path: '/src/index.ts' }) +
@@ -120,7 +117,7 @@ describe('Agent Output Validation - Contract Tests', () => {
         'Done implementing. '.repeat(15);
       expect(goodOutput.trim().length).toBeGreaterThanOrEqual(MIN_OUTPUT_LENGTH);
 
-      expect(validateAgentOutput(goodOutput, true)).toBe('waiting_approval');
+      expect(validateAgentOutput(goodOutput, true)).toBe('needs_review');
     });
 
     it('boundary: exactly MIN_OUTPUT_LENGTH chars with tool is verified', () => {
@@ -132,13 +129,13 @@ describe('Agent Output Validation - Contract Tests', () => {
       expect(validateAgentOutput(output, false)).toBe('verified');
     });
 
-    it('boundary: MIN_OUTPUT_LENGTH - 1 chars with tool is waiting_approval', () => {
+    it('boundary: MIN_OUTPUT_LENGTH - 1 chars with tool is needs_review', () => {
       const marker = `${TOOL_MARKER} Read\n`;
       const padding = 'x'.repeat(MIN_OUTPUT_LENGTH - 1 - marker.length);
       const output = marker + padding;
       expect(output.trim().length).toBe(MIN_OUTPUT_LENGTH - 1);
 
-      expect(validateAgentOutput(output, false)).toBe('waiting_approval');
+      expect(validateAgentOutput(output, false)).toBe('needs_review');
     });
   });
 
@@ -157,20 +154,20 @@ describe('Agent Output Validation - Contract Tests', () => {
       expect(validateAgentOutput(output, false)).toBe('verified');
     });
 
-    it('Cursor CLI quick exit (no tools) → waiting_approval', () => {
+    it('Cursor CLI quick exit (no tools) → needs_review', () => {
       const output = 'Task received. Processing...\nResult: completed successfully.';
-      expect(validateAgentOutput(output, false)).toBe('waiting_approval');
+      expect(validateAgentOutput(output, false)).toBe('needs_review');
     });
 
-    it('Codex CLI with brief acknowledgment → waiting_approval', () => {
+    it('Codex CLI with brief acknowledgment → needs_review', () => {
       const output = 'Understood the task. Starting implementation.\nDone.';
-      expect(validateAgentOutput(output, false)).toBe('waiting_approval');
+      expect(validateAgentOutput(output, false)).toBe('needs_review');
     });
 
-    it('Agent that only reads but makes no edits (single Read tool, short output) → waiting_approval', () => {
+    it('Agent that only reads but makes no edits (single Read tool, short output) → needs_review', () => {
       const output = formatToolUseBlock('Read', { file_path: '/src/index.ts' }) + 'File read.';
       expect(output.trim().length).toBeLessThan(MIN_OUTPUT_LENGTH);
-      expect(validateAgentOutput(output, false)).toBe('waiting_approval');
+      expect(validateAgentOutput(output, false)).toBe('needs_review');
     });
 
     it('Agent with extensive tool usage and explanation → verified', () => {

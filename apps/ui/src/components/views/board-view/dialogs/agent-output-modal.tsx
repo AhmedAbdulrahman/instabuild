@@ -526,9 +526,11 @@ export function AgentOutputModal({
         <DialogHeader className="shrink-0">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pr-10">
             <DialogTitle className="flex items-center gap-2">
-              {resolvedStatus !== 'verified' && resolvedStatus !== 'waiting_approval' && (
-                <Spinner size="md" />
-              )}
+              {resolvedStatus !== 'verified' &&
+                resolvedStatus !== 'needs_review' &&
+                resolvedStatus !== 'done' &&
+                resolvedStatus !== 'failed' &&
+                resolvedStatus !== 'interrupted' && <Spinner size="md" />}
               Agent Output
             </DialogTitle>
             <div className="flex items-center gap-1 bg-muted rounded-lg p-1 overflow-x-auto">
