@@ -122,6 +122,13 @@ export type SaveExecutionStateFn = (projectPath: string) => Promise<void>;
  */
 export type LoadContextFilesFn = typeof loadContextFiles;
 
+/** Opens the pull request for a Feature whose Run finished (never throws) */
+export type OpenPullRequestFn = (options: {
+  projectPath: string;
+  feature: Feature;
+  worktreePath: string | null;
+}) => Promise<void>;
+
 // =============================================================================
 // PipelineOrchestrator Callback Types
 // =============================================================================

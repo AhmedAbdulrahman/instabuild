@@ -46,6 +46,7 @@ export type {
   RecordSuccessFn,
   SaveExecutionStateFn,
   LoadContextFilesFn,
+  OpenPullRequestFn,
 } from './execution-types.js';
 
 import type {
@@ -63,6 +64,7 @@ import type {
   RecordSuccessFn,
   SaveExecutionStateFn,
   LoadContextFilesFn,
+  OpenPullRequestFn,
 } from './execution-types.js';
 
 const logger = createLogger('ExecutionService');
@@ -104,7 +106,9 @@ export class ExecutionService {
     private signalPauseFn: SignalPauseFn,
     private recordSuccessFn: RecordSuccessFn,
     private saveExecutionStateFn: SaveExecutionStateFn,
-    private loadContextFilesFn: LoadContextFilesFn
+    private loadContextFilesFn: LoadContextFilesFn,
+    /** Opens the pull request when a Run finishes (ADR 0004); never throws */
+    private openPullRequestFn?: OpenPullRequestFn
   ) {}
 
   private acquireRunningFeature(options: {
@@ -509,11 +513,6 @@ Please continue from where you left off and complete all remaining tasks. Use th
           maxTestAttempts: 5,
         });
         pipelineCompleted = true;
-        // Check if pipeline set a terminal status (e.g., merge_conflict) — don't overwrite it
-        const refreshed = await this.loadFeatureFn(projectPath, featureId);
-        if (refreshed?.status === 'merge_conflict') {
-          return;
-        }
       }
 
       // Read agent output before determining final status.
@@ -554,6 +553,14 @@ Please continue from where you left off and complete all remaining tasks. Use th
 
       await this.updateFeatureStatusFn(projectPath, featureId, finalStatus);
       this.recordSuccessFn();
+
+      // Instabuild never merges: the finished Run (with or without a pipeline) opens a pull
+      // request. A failure is recorded on the Feature and never fails the Run.
+      try {
+        await this.openPullRequestFn?.({ projectPath, feature, worktreePath });
+      } catch (prError) {
+        logger.warn(`Could not open a pull request for Feature ${featureId}:`, prError);
+      }
 
       // Check final task completion state for accurate reporting
       const completedFeature = await this.loadFeatureFn(projectPath, featureId);
@@ -632,7 +639,7 @@ Please continue from where you left off and complete all remaining tasks. Use th
               `Setting status to needs_review to preserve pipeline work.`
           );
         }
-        // Don't overwrite terminal states like 'merge_conflict' that were set during pipeline execution
+        // Don't overwrite Conflicted, which the pull request step may have set
         let currentStatus: string | undefined;
         try {
           const currentFeature = await this.loadFeatureFn(projectPath, featureId);

@@ -37,7 +37,6 @@ import {
   ViewWorktreeChangesDialog,
   ViewCommitsDialog,
   PushToRemoteDialog,
-  MergeWorktreeDialog,
   DiscardWorktreeChangesDialog,
   SelectRemoteDialog,
   StashChangesDialog,
@@ -69,7 +68,6 @@ export function WorktreePanel({
   onBranchSwitchConflict,
   onStashPopConflict,
   onStashApplyConflict,
-  onBranchDeletedDuringMerge,
   onRemovedWorktrees,
   runningFeatureIds = [],
   features = [],
@@ -532,8 +530,6 @@ export function WorktreePanel({
   const [pushToRemoteWorktree, setPushToRemoteWorktree] = useState<WorktreeInfo | null>(null);
 
   // Integrate branch dialog state
-  const [mergeDialogOpen, setMergeDialogOpen] = useState(false);
-  const [mergeWorktree, setMergeWorktree] = useState<WorktreeInfo | null>(null);
 
   // Select remote dialog state (for pull/push with multiple remotes)
   const [selectRemoteDialogOpen, setSelectRemoteDialogOpen] = useState(false);
@@ -951,24 +947,6 @@ export function WorktreePanel({
     [fetchBranches, fetchWorktrees]
   );
 
-  // Handle opening the merge dialog
-  const handleMerge = useCallback((worktree: WorktreeInfo) => {
-    setMergeWorktree(worktree);
-    setMergeDialogOpen(true);
-  }, []);
-
-  // Handle integration completion - refresh worktrees and reassign features if branch was deleted
-  const handleIntegrated = useCallback(
-    (integratedWorktree: WorktreeInfo, deletedBranch: boolean) => {
-      fetchWorktrees();
-      // If the branch was deleted, notify parent to reassign features to main
-      if (deletedBranch && onBranchDeletedDuringMerge) {
-        onBranchDeletedDuringMerge(integratedWorktree.branch);
-      }
-    },
-    [fetchWorktrees, onBranchDeletedDuringMerge]
-  );
-
   const mainWorktree = worktrees.find((w) => w.isMain);
 
   // Mobile view: single dropdown for all worktrees
@@ -1055,7 +1033,6 @@ export function WorktreePanel({
             onAddressPRComments={onAddressPRComments}
             onAutoAddressPRComments={onAutoAddressPRComments}
             onResolveConflicts={onResolveConflicts}
-            onMerge={handleMerge}
             onDeleteWorktree={onDeleteWorktree}
             onStartDevServer={handleStartDevServer}
             onStopDevServer={handleStopDevServer}
@@ -1209,16 +1186,6 @@ export function WorktreePanel({
           onConfirm={handleConfirmSelectRemote}
         />
 
-        {/* Integrate Branch Dialog */}
-        <MergeWorktreeDialog
-          open={mergeDialogOpen}
-          onOpenChange={setMergeDialogOpen}
-          projectPath={projectPath}
-          worktree={mergeWorktree}
-          onIntegrated={handleIntegrated}
-          onCreateConflictResolutionFeature={onCreateMergeConflictResolutionFeature}
-        />
-
         {/* Test Logs Panel */}
         <TestLogsPanel
           open={testLogsPanelOpen}
@@ -1295,7 +1262,6 @@ export function WorktreePanel({
           onAddressPRComments={onAddressPRComments}
           onAutoAddressPRComments={onAutoAddressPRComments}
           onResolveConflicts={onResolveConflicts}
-          onMerge={handleMerge}
           onDeleteWorktree={onDeleteWorktree}
           onStartDevServer={handleStartDevServer}
           onStopDevServer={handleStopDevServer}
@@ -1377,7 +1343,6 @@ export function WorktreePanel({
             onAddressPRComments={onAddressPRComments}
             onAutoAddressPRComments={onAutoAddressPRComments}
             onResolveConflicts={onResolveConflicts}
-            onMerge={handleMerge}
             onDeleteWorktree={onDeleteWorktree}
             onStartDevServer={handleStartDevServer}
             onStopDevServer={handleStopDevServer}
@@ -1465,7 +1430,6 @@ export function WorktreePanel({
               onAddressPRComments={onAddressPRComments}
               onAutoAddressPRComments={onAutoAddressPRComments}
               onResolveConflicts={onResolveConflicts}
-              onMerge={handleMerge}
               onDeleteWorktree={onDeleteWorktree}
               onStartDevServer={handleStartDevServer}
               onStopDevServer={handleStopDevServer}
@@ -1578,16 +1542,6 @@ export function WorktreePanel({
         worktree={selectRemoteWorktree}
         operation={selectRemoteOperation}
         onConfirm={handleConfirmSelectRemote}
-      />
-
-      {/* Integrate Branch Dialog */}
-      <MergeWorktreeDialog
-        open={mergeDialogOpen}
-        onOpenChange={setMergeDialogOpen}
-        projectPath={projectPath}
-        worktree={mergeWorktree}
-        onIntegrated={handleIntegrated}
-        onCreateConflictResolutionFeature={onCreateMergeConflictResolutionFeature}
       />
 
       {/* Test Logs Panel */}

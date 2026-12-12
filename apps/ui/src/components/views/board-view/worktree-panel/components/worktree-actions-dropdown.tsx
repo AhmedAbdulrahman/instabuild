@@ -128,7 +128,6 @@ interface WorktreeActionsDropdownProps {
   onViewDevServerLogs: (worktree: WorktreeInfo) => void;
   onRunInitScript: (worktree: WorktreeInfo) => void;
   onToggleAutoMode?: (worktree: WorktreeInfo) => void;
-  onMerge: (worktree: WorktreeInfo) => void;
   /** Start running tests for this worktree */
   onStartTests?: (worktree: WorktreeInfo) => void;
   /** Stop running tests for this worktree */
@@ -294,7 +293,6 @@ export function WorktreeActionsDropdown({
   onViewDevServerLogs,
   onRunInitScript,
   onToggleAutoMode,
-  onMerge,
   onStartTests,
   onStopTests,
   onViewTestLogs,
@@ -1155,27 +1153,6 @@ export function WorktreeActionsDropdown({
             )}
           </DropdownMenuItem>
         </TooltipWrapper>
-        {!worktree.isMain && (
-          <TooltipWrapper
-            showTooltip={!!gitOpsDisabledReason}
-            tooltipContent={gitOpsDisabledReason}
-          >
-            <DropdownMenuItem
-              onClick={() => isGitOpsAvailable && onMerge(worktree)}
-              disabled={!isGitOpsAvailable}
-              className={cn(
-                'text-xs text-green-600 focus:text-green-700',
-                !isGitOpsAvailable && 'opacity-50 cursor-not-allowed'
-              )}
-            >
-              <GitMerge className="w-3.5 h-3.5 mr-2" />
-              Integrate Branch
-              {!isGitOpsAvailable && (
-                <AlertCircle className="w-3 h-3 ml-auto text-muted-foreground" />
-              )}
-            </DropdownMenuItem>
-          </TooltipWrapper>
-        )}
         {/* View Commits - split button when Cherry Pick is available:
             click main area to view commits directly, chevron opens sub-menu with Cherry Pick */}
         {onCherryPick ? (

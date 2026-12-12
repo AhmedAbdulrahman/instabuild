@@ -9,6 +9,7 @@ import type { Request, Response } from 'express';
 import { exec, execFile } from 'child_process';
 import { promisify } from 'util';
 import { getErrorMessage, logError } from '../common.js';
+import { stripAiAttribution } from '../../../lib/ai-attribution.js';
 
 const execAsync = promisify(exec);
 const execFileAsync = promisify(execFile);
@@ -60,7 +61,7 @@ export function createCommitHandler() {
       }
 
       // Create commit (pass message as arg to avoid shell injection)
-      await execFileAsync('git', ['commit', '-m', message], {
+      await execFileAsync('git', ['commit', '-m', stripAiAttribution(message)], {
         cwd: worktreePath,
       });
 

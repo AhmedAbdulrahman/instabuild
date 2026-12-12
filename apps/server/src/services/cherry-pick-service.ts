@@ -3,7 +3,7 @@
  *
  * Extracted from worktree cherry-pick route to encapsulate all git
  * cherry-pick business logic in a single service. Follows the same
- * pattern as merge-service.ts.
+ * pattern as the other worktree git services.
  */
 
 import { createLogger } from '@automaker/utils';

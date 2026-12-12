@@ -1964,10 +1964,6 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
               onBranchSwitchConflict={handleBranchSwitchConflict}
               onStashPopConflict={handleStashPopConflict}
               onStashApplyConflict={handleStashApplyConflict}
-              onBranchDeletedDuringMerge={(branchName) => {
-                batchResetBranchFeatures(branchName);
-                setWorktreeRefreshKey((k) => k + 1);
-              }}
               onRemovedWorktrees={handleRemovedWorktrees}
               runningFeatureIds={runningAutoTasksAllWorktrees}
               branchCardCounts={branchCardCounts}

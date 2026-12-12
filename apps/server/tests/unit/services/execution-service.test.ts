@@ -1489,8 +1489,10 @@ describe('execution-service.ts', () => {
 
       // The assembled prompt is the system prompt of every Run of the Feature
       expect(mockRunAgentFn.mock.calls[0][7]).toEqual(
-        expect.objectContaining({ systemPrompt: 'test context' })
+        expect.objectContaining({ systemPrompt: expect.stringContaining('test context') })
       );
+      // ... and tells the Agent not to write AI attribution (ADR 0004)
+      expect(mockRunAgentFn.mock.calls[0][7].systemPrompt).toContain('Co-Authored-By');
     });
 
     it('injects no Instruction Files when the Project opts out', async () => {
@@ -2307,32 +2309,94 @@ describe('execution-service.ts', () => {
       );
     });
 
-    it('pipeline merge_conflict status short-circuits before output validation', async () => {
-      // Set up pipeline that results in merge_conflict
-      vi.mocked(pipelineService.getPipelineConfig).mockResolvedValue({
-        version: 1,
-        steps: [{ id: 'step-1', name: 'Step 1', order: 1, instructions: 'Do step 1' }] as any,
+    describe('opening the pull request when the Run finishes (ADR 0004)', () => {
+      const verifiedOutput = () =>
+        makeAgentOutput(3, 'Updated the login flow.' + VERIFICATION_PASSED);
+
+      const createServiceWithPR = (openPullRequestFn: ReturnType<typeof vi.fn>) =>
+        new ExecutionService(
+          mockEventBus,
+          mockConcurrencyManager,
+          mockWorktreeResolver,
+          mockSettingsService,
+          mockRunAgentFn,
+          mockExecutePipelineFn,
+          mockUpdateFeatureStatusFn,
+          mockLoadFeatureFn,
+          mockGetPlanningPromptPrefixFn,
+          mockSaveFeatureSummaryFn,
+          mockRecordLearningsFn,
+          mockContextExistsFn,
+          mockResumeFeatureFn,
+          mockTrackFailureFn,
+          mockSignalPauseFn,
+          mockRecordSuccessFn,
+          mockSaveExecutionStateFn,
+          mockLoadContextFilesFn,
+          openPullRequestFn
+        );
+
+      it('opens a pull request for a Run with no pipeline, after the final status is set', async () => {
+        vi.mocked(secureFs.readFile).mockResolvedValue(verifiedOutput());
+        const openPullRequest = vi.fn().mockResolvedValue(undefined);
+
+        await createServiceWithPR(openPullRequest).executeFeature(
+          '/test/project',
+          'feature-1',
+          true
+        );
+
+        expect(openPullRequest).toHaveBeenCalledTimes(1);
+        expect(openPullRequest).toHaveBeenCalledWith(
+          expect.objectContaining({
+            projectPath: '/test/project',
+            worktreePath: '/test/worktree',
+            feature: expect.objectContaining({ id: 'feature-1' }),
+          })
+        );
+        const statusOrder = mockUpdateFeatureStatusFn.mock.invocationCallOrder.at(-1)!;
+        expect(statusOrder).toBeLessThan(openPullRequest.mock.invocationCallOrder[0]);
       });
 
-      // After pipeline, loadFeature returns merge_conflict status
-      let loadCallCount = 0;
-      mockLoadFeatureFn = vi.fn().mockImplementation(() => {
-        loadCallCount++;
-        if (loadCallCount === 1) return testFeature; // initial load
-        // All subsequent loads (task check + pipeline refresh) return merge_conflict
-        return { ...testFeature, status: 'merge_conflict' };
+      it('opens a pull request when a pipeline finishes, instead of merging', async () => {
+        vi.mocked(pipelineService.getPipelineConfig).mockResolvedValue({
+          version: 1,
+          steps: [{ id: 'step-1', name: 'Step 1', order: 1, instructions: 'Do step 1' }] as any,
+        });
+        vi.mocked(secureFs.readFile).mockResolvedValue(verifiedOutput());
+        const openPullRequest = vi.fn().mockResolvedValue(undefined);
+
+        await createServiceWithPR(openPullRequest).executeFeature(
+          '/test/project',
+          'feature-1',
+          true
+        );
+
+        expect(mockExecutePipelineFn).toHaveBeenCalledTimes(1);
+        expect(openPullRequest).toHaveBeenCalledTimes(1);
       });
 
-      const svc = createServiceWithMocks();
-      await svc.executeFeature('/test/project', 'feature-1');
+      it('does not fail the Run when opening the pull request throws', async () => {
+        vi.mocked(secureFs.readFile).mockResolvedValue(verifiedOutput());
+        const openPullRequest = vi.fn().mockRejectedValue(new Error('gh exploded'));
 
-      // Should NOT have called updateFeatureStatusFn with 'verified' or 'needs_review'
-      // because pipeline merge_conflict short-circuits the method
-      const statusCalls = vi
-        .mocked(mockUpdateFeatureStatusFn)
-        .mock.calls.filter((call) => call[2] === 'verified' || call[2] === 'needs_review');
-      // The only non-in_progress status call should be absent since merge_conflict returns early
-      expect(statusCalls.length).toBe(0);
+        await createServiceWithPR(openPullRequest).executeFeature(
+          '/test/project',
+          'feature-1',
+          true
+        );
+
+        expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
+          '/test/project',
+          'feature-1',
+          'verified'
+        );
+        expect(mockUpdateFeatureStatusFn).not.toHaveBeenCalledWith(
+          '/test/project',
+          'feature-1',
+          'failed'
+        );
+      });
     });
 
     it('sets needs_review instead of backlog when error occurs after pipeline completes', async () => {

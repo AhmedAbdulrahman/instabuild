@@ -42,10 +42,6 @@ vi.mock('../../../src/services/pipeline-service.js', () => ({
   },
 }));
 
-vi.mock('../../../src/services/merge-service.js', () => ({
-  performMerge: vi.fn().mockResolvedValue({ success: true }),
-}));
-
 vi.mock('../../../src/lib/secure-fs.js', () => ({
   readFile: vi.fn(),
   access: vi.fn(),

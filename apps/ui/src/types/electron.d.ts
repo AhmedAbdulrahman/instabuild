@@ -872,30 +872,6 @@ export interface WorktreeAPI {
     error?: string;
   }>;
 
-  // Merge worktree branch into a target branch (defaults to 'main') and optionally clean up
-  mergeFeature: (
-    projectPath: string,
-    branchName: string,
-    worktreePath: string,
-    targetBranch?: string,
-    options?: {
-      squash?: boolean;
-      message?: string;
-      deleteWorktreeAndBranch?: boolean;
-    }
-  ) => Promise<{
-    success: boolean;
-    mergedBranch?: string;
-    targetBranch?: string;
-    deleted?: {
-      worktreeDeleted: boolean;
-      branchDeleted: boolean;
-    };
-    error?: string;
-    hasConflicts?: boolean;
-    conflictFiles?: string[];
-  }>;
-
   // Rebase the current branch onto a target branch
   rebase: (
     worktreePath: string,

@@ -918,45 +918,6 @@ export function useBoardActions({
     [currentProject, persistFeatureUpdate, loadFeatures, onWorktreeCreated]
   );
 
-  const handleMergeFeature = useCallback(
-    async (feature: Feature) => {
-      if (!currentProject) return;
-
-      try {
-        const api = getElectronAPI();
-        if (!api?.worktree?.mergeFeature) {
-          logger.error('Worktree API not available');
-          toast.error('Merge not available', {
-            description: 'This feature is not available in the current version.',
-          });
-          return;
-        }
-
-        const result = await api.worktree.mergeFeature(currentProject.path, feature.id);
-
-        if (result.success) {
-          await loadFeatures();
-          toast.success('Feature merged', {
-            description: `Changes merged to main branch: ${truncateDescription(
-              feature.description
-            )}`,
-          });
-        } else {
-          logger.error('Failed to merge feature:', result.error);
-          toast.error('Failed to merge feature', {
-            description: result.error || 'An error occurred',
-          });
-        }
-      } catch (error) {
-        logger.error('Error merging feature:', error);
-        toast.error('Failed to merge feature', {
-          description: error instanceof Error ? error.message : 'An error occurred',
-        });
-      }
-    },
-    [currentProject, loadFeatures]
-  );
-
   const handleCompleteFeature = useCallback(
     (feature: Feature) => {
       persistFeatureUpdate(feature.id, { status: 'done' as const });
@@ -1352,7 +1313,6 @@ export function useBoardActions({
     handleOpenFollowUp,
     handleSendFollowUp,
     handleCommitFeature,
-    handleMergeFeature,
     handleCompleteFeature,
     handleUnarchiveFeature,
     handleViewOutput,

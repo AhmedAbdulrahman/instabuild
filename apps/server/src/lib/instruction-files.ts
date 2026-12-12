@@ -25,6 +25,7 @@ import type {
 } from '@automaker/utils';
 import { createLogger } from '@automaker/utils';
 import type { SettingsService } from '../services/settings-service.js';
+import { NO_AI_ATTRIBUTION_INSTRUCTION } from './ai-attribution.js';
 
 const logger = createLogger('InstructionFiles');
 
@@ -121,6 +122,11 @@ export async function loadRunContext(options: RunContextOptions): Promise<Contex
         providerLoadsInstructionFile(options.provider, file, allFiles, nativeContext),
     },
   });
+
+  // Providers with no setting to turn off commit attribution are told not to write it (ADR 0004)
+  result.formattedPrompt = [result.formattedPrompt, NO_AI_ATTRIBUTION_INSTRUCTION]
+    .filter(Boolean)
+    .join('\n\n');
 
   const injected = result.instructionFiles?.map((f) => f.relativePath) ?? [];
   const native = result.nativeInstructionFiles?.map((f) => f.relativePath) ?? [];
