@@ -1269,8 +1269,6 @@ export interface GlobalSettings {
   defaultSkipTests: boolean;
   /** Default: enable dependency blocking */
   enableDependencyBlocking: boolean;
-  /** Skip verification requirement in auto-mode (treat 'done' same as 'verified') */
-  skipVerificationInAutoMode: boolean;
   /** User's preferred action after a clean merge (null = ask every time) */
   mergePostAction: 'commit' | 'manual' | null;
   /** Default: use git worktrees for feature branches */
@@ -1863,7 +1861,6 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSettings = {
   maxConcurrency: DEFAULT_MAX_CONCURRENCY,
   defaultSkipTests: true,
   enableDependencyBlocking: true,
-  skipVerificationInAutoMode: false,
   mergePostAction: null,
   useWorktrees: true,
   defaultPlanningMode: 'skip',

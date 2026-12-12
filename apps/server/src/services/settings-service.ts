@@ -1038,10 +1038,6 @@ export class SettingsService {
           appState.enableDependencyBlocking !== undefined
             ? (appState.enableDependencyBlocking as boolean)
             : true,
-        skipVerificationInAutoMode:
-          appState.skipVerificationInAutoMode !== undefined
-            ? (appState.skipVerificationInAutoMode as boolean)
-            : false,
         useWorktrees:
           appState.useWorktrees !== undefined ? (appState.useWorktrees as boolean) : true,
         defaultPlanningMode:
