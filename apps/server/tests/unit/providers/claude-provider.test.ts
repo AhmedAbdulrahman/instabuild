@@ -1,9 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ClaudeProvider } from '@/providers/claude-provider.js';
+import { ClaudeProvider, processGuardHook } from '@/providers/claude-provider.js';
 import * as sdk from '@anthropic-ai/claude-agent-sdk';
+import { checkShellCommand } from '@/lib/process-guard.js';
 import { collectAsyncGenerator } from '../../utils/helpers.js';
 
 vi.mock('@anthropic-ai/claude-agent-sdk');
+
+vi.mock('@/lib/process-guard.js', () => ({
+  checkShellCommand: vi.fn(),
+}));
 
 vi.mock('@automaker/platform', () => ({
   getClaudeAuthIndicators: vi.fn().mockResolvedValue({
@@ -495,6 +500,66 @@ describe('claude-provider.ts', () => {
       const config = provider.getConfig();
       expect(config.apiKey).toBe('key1');
       expect(config.model).toBe('model1');
+    });
+  });
+
+  describe('process guard (issue #15)', () => {
+    const hookInput = (command: unknown) =>
+      ({
+        hook_event_name: 'PreToolUse',
+        tool_name: 'Bash',
+        tool_input: { command },
+        tool_use_id: 'tool-1',
+        session_id: 's',
+        transcript_path: '/tmp/t',
+        cwd: '/project',
+      }) as Parameters<typeof processGuardHook>[0];
+    const signal = new AbortController().signal;
+
+    it('registers a PreToolUse Bash hook on every query', async () => {
+      vi.mocked(sdk.query).mockReturnValue((async function* () {})() as never);
+
+      await collectAsyncGenerator(
+        provider.executeQuery({ prompt: 'Test', model: 'claude-opus-4-6', cwd: '/test' })
+      );
+
+      const call = vi.mocked(sdk.query).mock.calls[0][0];
+      expect(call.options?.hooks?.PreToolUse).toEqual([
+        { matcher: 'Bash', hooks: [processGuardHook] },
+      ]);
+    });
+
+    it('denies a Bash command that would kill Instabuild', async () => {
+      vi.mocked(checkShellCommand).mockResolvedValue({
+        allowed: false,
+        reason: 'Blocked by Instabuild',
+      });
+
+      const result = await processGuardHook(hookInput('pkill -f vite'), 'tool-1', { signal });
+
+      expect(checkShellCommand).toHaveBeenCalledWith('pkill -f vite');
+      expect(result).toEqual({
+        hookSpecificOutput: {
+          hookEventName: 'PreToolUse',
+          permissionDecision: 'deny',
+          permissionDecisionReason: 'Blocked by Instabuild',
+        },
+      });
+    });
+
+    it('lets other Bash commands through without a decision', async () => {
+      vi.mocked(checkShellCommand).mockResolvedValue({ allowed: true });
+
+      const result = await processGuardHook(hookInput('npm test'), 'tool-1', { signal });
+
+      expect(result).toEqual({});
+    });
+
+    it('ignores tool input without a command string', async () => {
+      const result = await processGuardHook(hookInput(undefined), 'tool-1', { signal });
+
+      expect(result).toEqual({});
+      expect(checkShellCommand).not.toHaveBeenCalled();
     });
   });
 });
