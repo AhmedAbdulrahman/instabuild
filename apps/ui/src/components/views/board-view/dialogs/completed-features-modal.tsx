@@ -35,11 +35,11 @@ export function CompletedFeaturesModal({
         data-testid="completed-features-modal"
       >
         <DialogHeader>
-          <DialogTitle>Completed Features</DialogTitle>
+          <DialogTitle>Done Features</DialogTitle>
           <DialogDescription>
             {completedFeatures.length === 0
-              ? 'No completed features yet.'
-              : `${completedFeatures.length} completed feature${
+              ? 'No done features yet.'
+              : `${completedFeatures.length} done feature${
                   completedFeatures.length > 1 ? 's' : ''
                 }`}
           </DialogDescription>

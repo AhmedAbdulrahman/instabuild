@@ -113,7 +113,7 @@ interface FeatureCompletedPayload {
  */
 export class EventHookService {
   /** Feature status that indicates agent work is done and awaiting human review (tests skipped) */
-  private static readonly STATUS_WAITING_APPROVAL = 'waiting_approval';
+  private static readonly STATUS_NEEDS_REVIEW = 'needs_review';
   /** Feature status that indicates agent work passed automated verification */
   private static readonly STATUS_VERIFIED = 'verified';
 
@@ -320,7 +320,7 @@ export class EventHookService {
    *
    * Auto-mode features already emit auto_mode_feature_complete which triggers hooks.
    * This handler catches manual (non-auto-mode) feature completions by detecting
-   * status transitions to completion states (verified, waiting_approval).
+   * status transitions to completion states (verified, needs_review).
    */
   private async handleFeatureStatusChanged(payload: FeatureStatusChangedPayload): Promise<void> {
     // Skip if this feature was already handled via auto_mode_feature_complete
@@ -332,7 +332,7 @@ export class EventHookService {
 
     if (
       payload.status === EventHookService.STATUS_VERIFIED ||
-      payload.status === EventHookService.STATUS_WAITING_APPROVAL
+      payload.status === EventHookService.STATUS_NEEDS_REVIEW
     ) {
       trigger = 'feature_success';
     } else {

@@ -43,20 +43,22 @@ function computeFeatureCounts(features: Feature[]): FeatureStatusCounts {
 
   for (const feature of features) {
     switch (feature.status) {
-      case 'pending':
+      case 'backlog':
       case 'ready':
         counts.pending++;
         break;
-      case 'running':
-      case 'generating_spec':
       case 'in_progress':
         counts.running++;
         break;
-      case 'waiting_approval':
-        // waiting_approval means agent finished, needs human review - count as pending
+      case 'needs_review':
+        // needs_review means the agent finished but a human must confirm - count as pending
         counts.pending++;
         break;
-      case 'completed':
+      case 'interrupted':
+        // Stopped from outside; waiting for someone to resume it - count as pending
+        counts.pending++;
+        break;
+      case 'done':
         counts.completed++;
         break;
       case 'failed':

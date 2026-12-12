@@ -192,7 +192,7 @@ describe('feature-export-service.ts', () => {
   describe('exportFeatures', () => {
     const features: Feature[] = [
       { ...sampleFeature, id: 'feature-1', category: 'UI' },
-      { ...sampleFeature, id: 'feature-2', category: 'Backend', status: 'completed' },
+      { ...sampleFeature, id: 'feature-2', category: 'Backend', status: 'done' },
       { ...sampleFeature, id: 'feature-3', category: 'UI', status: 'pending' },
     ];
 
@@ -219,11 +219,11 @@ describe('feature-export-service.ts', () => {
     it('should filter by status', async () => {
       mockFeatureLoader.getAll.mockResolvedValue(features);
 
-      const result = await exportService.exportFeatures(testProjectPath, { status: 'completed' });
+      const result = await exportService.exportFeatures(testProjectPath, { status: 'done' });
 
       const parsed = JSON.parse(result);
       expect(parsed.count).toBe(1);
-      expect(parsed.features[0].feature.status).toBe('completed');
+      expect(parsed.features[0].feature.status).toBe('done');
     });
 
     it('should filter by feature IDs', async () => {

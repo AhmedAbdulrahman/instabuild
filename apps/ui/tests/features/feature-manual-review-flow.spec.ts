@@ -1,13 +1,13 @@
 /**
  * Feature Manual Review Flow E2E Test
  *
- * Happy path: Manually verify a feature in the waiting_approval column
+ * Happy path: Manually verify a feature in the needs_review column
  *
  * This test verifies that:
- * 1. A feature in waiting_approval column shows the mark as verified button
+ * 1. A feature in needs_review column shows the mark as verified button
  * 2. Clicking mark as verified moves the feature to the verified column
  *
- * Note: For waiting_approval features, the button is "mark-as-verified-{id}" not "manual-verify-{id}"
+ * Note: For needs_review features, the button is "mark-as-verified-{id}" not "manual-verify-{id}"
  */
 
 import { test, expect } from '@playwright/test';
@@ -63,7 +63,7 @@ test.describe('Feature Manual Review Flow', () => {
       `# ${projectName}\n\nA test project for e2e testing.`
     );
 
-    // Create a feature file that is in waiting_approval status
+    // Create a feature file that is in needs_review status
     const featureDir = path.join(automakerDir, 'features', featureId);
     fs.mkdirSync(featureDir, { recursive: true });
 
@@ -75,7 +75,7 @@ test.describe('Feature Manual Review Flow', () => {
     cleanupTempDir(TEST_TEMP_DIR);
   });
 
-  test('should manually verify a feature in waiting_approval column', async ({ page }) => {
+  test('should manually verify a feature in needs_review column', async ({ page }) => {
     // Set up the project in localStorage with a deterministic projectId
     await setupRealProject(page, projectPath, projectName, {
       setAsCurrent: true,
@@ -147,7 +147,7 @@ test.describe('Feature Manual Review Flow', () => {
       id: featureId,
       description: 'Test feature for manual review flow',
       category: 'test',
-      status: 'waiting_approval',
+      status: 'needs_review',
       skipTests: true,
       model: 'sonnet',
       thinkingLevel: 'none',
@@ -177,15 +177,15 @@ test.describe('Feature Manual Review Flow', () => {
     const featureCard = page.locator(`[data-testid="kanban-card-${featureId}"]`);
     await expect(featureCard).toBeVisible({ timeout: 20000 });
 
-    // Verify the feature appears in the waiting_approval column
-    const waitingApprovalColumn = await getKanbanColumn(page, 'waiting_approval');
+    // Verify the feature appears in the needs_review column
+    const waitingApprovalColumn = await getKanbanColumn(page, 'needs_review');
     await expect(waitingApprovalColumn).toBeVisible({ timeout: 5000 });
 
-    // Verify the card is in the waiting_approval column
+    // Verify the card is in the needs_review column
     const cardInColumn = waitingApprovalColumn.locator(`[data-testid="kanban-card-${featureId}"]`);
     await expect(cardInColumn).toBeVisible({ timeout: 5000 });
 
-    // For waiting_approval features, the button is "mark-as-verified-{id}"
+    // For needs_review features, the button is "mark-as-verified-{id}"
     const markAsVerifiedButton = page.locator(`[data-testid="mark-as-verified-${featureId}"]`);
     await expect(markAsVerifiedButton).toBeVisible({ timeout: 5000 });
 
@@ -199,9 +199,9 @@ test.describe('Feature Manual Review Flow', () => {
       expect(await cardInVerified.count()).toBe(1);
     }).toPass({ timeout: 15000 });
 
-    // Verify the feature is no longer in waiting_approval column
+    // Verify the feature is no longer in needs_review column
     await expect(async () => {
-      const waitingColumn = await getKanbanColumn(page, 'waiting_approval');
+      const waitingColumn = await getKanbanColumn(page, 'needs_review');
       const cardInWaiting = waitingColumn.locator(`[data-testid="kanban-card-${featureId}"]`);
       expect(await cardInWaiting.count()).toBe(0);
     }).toPass({ timeout: 5000 });

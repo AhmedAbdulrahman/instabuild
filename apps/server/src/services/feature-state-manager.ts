@@ -15,7 +15,7 @@
 
 import path from 'path';
 import type { Feature, FeatureStatusWithPipeline, ParsedTask, PlanSpec } from '@automaker/types';
-import { isPipelineStatus } from '@automaker/types';
+import { isPipelineStatus, migrateLegacyFeatureStatus } from '@automaker/types';
 import {
   atomicWriteJson,
   readJsonWithRecovery,
@@ -34,13 +34,13 @@ import { pipelineService } from './pipeline-service.js';
 const logger = createLogger('FeatureStateManager');
 
 // Notification type constants
-const NOTIFICATION_TYPE_WAITING_APPROVAL = 'feature_waiting_approval';
+const NOTIFICATION_TYPE_NEEDS_REVIEW = 'feature_needs_review';
 const NOTIFICATION_TYPE_VERIFIED = 'feature_verified';
 const NOTIFICATION_TYPE_FEATURE_ERROR = 'feature_error';
 const NOTIFICATION_TYPE_AUTO_MODE_ERROR = 'auto_mode_error';
 
 // Notification title constants
-const NOTIFICATION_TITLE_WAITING_APPROVAL = 'Feature Ready for Review';
+const NOTIFICATION_TITLE_NEEDS_REVIEW = 'Feature Needs Review';
 const NOTIFICATION_TITLE_VERIFIED = 'Feature Verified';
 const NOTIFICATION_TITLE_FEATURE_ERROR = 'Feature Failed';
 const NOTIFICATION_TITLE_AUTO_MODE_ERROR = 'Auto Mode Error';
@@ -116,6 +116,8 @@ export class FeatureStateManager {
         autoRestore: true,
       });
       logRecoveryWarning(result, `Feature ${featureId}`, logger);
+      // Old feature.json files may still use statuses retired by ADR 0001
+      if (result.data) migrateLegacyFeatureStatus(result.data);
       return result.data;
     } catch {
       return null;
@@ -155,16 +157,16 @@ export class FeatureStateManager {
       feature.updatedAt = new Date().toISOString();
 
       // Handle justFinishedAt timestamp based on status
-      const shouldSetJustFinishedAt = status === 'waiting_approval';
-      const shouldClearJustFinishedAt = status !== 'waiting_approval';
+      const shouldSetJustFinishedAt = status === 'needs_review';
+      const shouldClearJustFinishedAt = status !== 'needs_review';
       if (shouldSetJustFinishedAt) {
         feature.justFinishedAt = new Date().toISOString();
       } else if (shouldClearJustFinishedAt) {
         feature.justFinishedAt = undefined;
       }
 
-      // Finalize in-progress tasks when reaching terminal states (waiting_approval or verified)
-      if (status === 'waiting_approval' || status === 'verified') {
+      // Finalize in-progress tasks when reaching terminal states (needs_review or verified)
+      if (status === 'needs_review' || status === 'verified') {
         this.finalizeInProgressTasks(feature, featureId, status);
       }
 
@@ -184,11 +186,11 @@ export class FeatureStateManager {
         const notificationService = getNotificationService();
         const displayName = this.getFeatureDisplayName(feature, featureId);
 
-        if (status === 'waiting_approval') {
+        if (status === 'needs_review') {
           await notificationService.createNotification({
-            type: NOTIFICATION_TYPE_WAITING_APPROVAL,
+            type: NOTIFICATION_TYPE_NEEDS_REVIEW,
             title: displayName,
-            message: NOTIFICATION_TITLE_WAITING_APPROVAL,
+            message: NOTIFICATION_TITLE_NEEDS_REVIEW,
             featureId,
             projectPath,
           });
@@ -205,8 +207,8 @@ export class FeatureStateManager {
         logger.warn(`Failed to create notification for feature ${featureId}:`, notificationError);
       }
 
-      // Sync completed/verified features to app_spec.txt
-      if (status === 'verified' || status === 'completed') {
+      // Sync done/verified features to app_spec.txt
+      if (status === 'verified' || status === 'done') {
         try {
           await this.featureLoader.syncFeatureToAppSpec(projectPath, feature);
         } catch (syncError) {
@@ -262,8 +264,8 @@ export class FeatureStateManager {
   }
 
   /**
-   * Shared helper that scans features in a project directory and resets any stuck
-   * in transient states (in_progress, interrupted) back to resting states.
+   * Shared helper that scans features in a project directory and marks any left
+   * in_progress as interrupted (no Run survives a restart).
    * Pipeline_* statuses are preserved so they can be resumed.
    *
    * Also resets:
@@ -313,19 +315,19 @@ export class FeatureStateManager {
         const feature = result.data;
         if (!feature) continue;
 
-        let needsUpdate = false;
+        // Upgrade statuses retired by ADR 0001 (waiting_approval, completed)
+        let needsUpdate = migrateLegacyFeatureStatus(feature);
         const originalStatus = feature.status;
 
-        // Reset features in active execution states back to a resting state
-        // After a server restart, no processes are actually running
-        const isActiveState = originalStatus === 'in_progress' || originalStatus === 'interrupted';
-
-        if (isActiveState) {
-          const hasApprovedPlan = feature.planSpec?.status === 'approved';
-          feature.status = hasApprovedPlan ? 'ready' : 'backlog';
+        // After a server restart no Run is actually executing. A Feature left in_progress
+        // was stopped from outside, so it becomes Interrupted (ADR 0001) and stays visible
+        // until someone resumes it or returns it to the Backlog. Interrupted Features are
+        // left as they are; they are never silently sent back to the Backlog.
+        if (originalStatus === 'in_progress') {
+          feature.status = 'interrupted';
           needsUpdate = true;
           logger.info(
-            `[${callerLabel}] Reset feature ${feature.id} from ${originalStatus} to ${feature.status}`
+            `[${callerLabel}] Marked feature ${feature.id} as interrupted (was ${originalStatus})`
           );
         }
 
@@ -396,8 +398,7 @@ export class FeatureStateManager {
    * Called when auto mode is enabled to clean up from previous session.
    *
    * Resets:
-   * - in_progress features back to ready (if has plan) or backlog (if no plan)
-   * - interrupted features back to ready (if has plan) or backlog (if no plan)
+   * - in_progress features to interrupted (interrupted features are left as they are)
    * - generating planSpec status back to pending
    * - in_progress tasks back to pending
    *
@@ -492,6 +493,7 @@ export class FeatureStateManager {
         logger.warn(`Feature ${featureId} not found or could not be recovered`);
         return;
       }
+      migrateLegacyFeatureStatus(feature);
 
       // Initialize planSpec if it doesn't exist
       if (!feature.planSpec) {
@@ -560,6 +562,7 @@ export class FeatureStateManager {
         logger.warn(`Feature ${featureId} not found or could not be recovered`);
         return;
       }
+      migrateLegacyFeatureStatus(feature);
 
       if (!normalizedSummary) {
         logger.debug(
@@ -694,6 +697,7 @@ export class FeatureStateManager {
         logger.warn(`Feature ${featureId} not found or has no tasks`);
         return;
       }
+      migrateLegacyFeatureStatus(feature);
 
       // Find and update the task
       const task = feature.planSpec.tasks.find((t) => t.id === taskId);

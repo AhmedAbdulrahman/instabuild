@@ -67,7 +67,7 @@ describe('FeatureStateManager', () => {
     name: 'Test Feature',
     title: 'Test Feature Title',
     description: 'A test feature',
-    status: 'pending',
+    status: 'backlog',
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z',
   };
@@ -140,20 +140,20 @@ describe('FeatureStateManager', () => {
       expect(savedFeature.updatedAt).toBeDefined();
     });
 
-    it('should set justFinishedAt when status is waiting_approval', async () => {
+    it('should set justFinishedAt when status is needs_review', async () => {
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...mockFeature },
         recovered: false,
         source: 'main',
       });
 
-      await manager.updateFeatureStatus('/project', 'feature-123', 'waiting_approval');
+      await manager.updateFeatureStatus('/project', 'feature-123', 'needs_review');
 
       const savedFeature = (atomicWriteJson as Mock).mock.calls[0][1] as Feature;
       expect(savedFeature.justFinishedAt).toBeDefined();
     });
 
-    it('should clear justFinishedAt when status is not waiting_approval', async () => {
+    it('should clear justFinishedAt when status is not needs_review', async () => {
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...mockFeature, justFinishedAt: '2024-01-01T00:00:00Z' },
         recovered: false,
@@ -166,7 +166,7 @@ describe('FeatureStateManager', () => {
       expect(savedFeature.justFinishedAt).toBeUndefined();
     });
 
-    it('should finalize in_progress tasks but keep pending tasks when moving to waiting_approval', async () => {
+    it('should finalize in_progress tasks but keep pending tasks when moving to needs_review', async () => {
       const featureWithTasks: Feature = {
         ...mockFeature,
         status: 'in_progress',
@@ -190,7 +190,7 @@ describe('FeatureStateManager', () => {
         source: 'main',
       });
 
-      await manager.updateFeatureStatus('/project', 'feature-123', 'waiting_approval');
+      await manager.updateFeatureStatus('/project', 'feature-123', 'needs_review');
 
       const savedFeature = (atomicWriteJson as Mock).mock.calls[0][1] as Feature;
       // Already completed tasks stay completed
@@ -246,21 +246,21 @@ describe('FeatureStateManager', () => {
       expect(savedFeature.justFinishedAt).toBeUndefined();
     });
 
-    it('should handle waiting_approval without planSpec tasks gracefully', async () => {
+    it('should handle needs_review without planSpec tasks gracefully', async () => {
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...mockFeature },
         recovered: false,
         source: 'main',
       });
 
-      await manager.updateFeatureStatus('/project', 'feature-123', 'waiting_approval');
+      await manager.updateFeatureStatus('/project', 'feature-123', 'needs_review');
 
       const savedFeature = (atomicWriteJson as Mock).mock.calls[0][1] as Feature;
-      expect(savedFeature.status).toBe('waiting_approval');
+      expect(savedFeature.status).toBe('needs_review');
       expect(savedFeature.justFinishedAt).toBeDefined();
     });
 
-    it('should create notification for waiting_approval status', async () => {
+    it('should create notification for needs_review status', async () => {
       const mockNotificationService = { createNotification: vi.fn() };
       (getNotificationService as Mock).mockReturnValue(mockNotificationService);
       (readJsonWithRecovery as Mock).mockResolvedValue({
@@ -269,17 +269,17 @@ describe('FeatureStateManager', () => {
         source: 'main',
       });
 
-      await manager.updateFeatureStatus('/project', 'feature-123', 'waiting_approval');
+      await manager.updateFeatureStatus('/project', 'feature-123', 'needs_review');
 
       expect(mockNotificationService.createNotification).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'feature_waiting_approval',
+          type: 'feature_needs_review',
           featureId: 'feature-123',
         })
       );
     });
 
-    it('should use feature.title as notification title for waiting_approval status', async () => {
+    it('should use feature.title as notification title for needs_review status', async () => {
       const mockNotificationService = { createNotification: vi.fn() };
       (getNotificationService as Mock).mockReturnValue(mockNotificationService);
       const featureWithTitle: Feature = {
@@ -293,18 +293,18 @@ describe('FeatureStateManager', () => {
         source: 'main',
       });
 
-      await manager.updateFeatureStatus('/project', 'feature-123', 'waiting_approval');
+      await manager.updateFeatureStatus('/project', 'feature-123', 'needs_review');
 
       expect(mockNotificationService.createNotification).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'feature_waiting_approval',
+          type: 'feature_needs_review',
           title: 'My Awesome Feature Title',
-          message: 'Feature Ready for Review',
+          message: 'Feature Needs Review',
         })
       );
     });
 
-    it('should fallback to featureId as notification title when feature.title is undefined in waiting_approval notification', async () => {
+    it('should fallback to featureId as notification title when feature.title is undefined in needs_review notification', async () => {
       const mockNotificationService = { createNotification: vi.fn() };
       (getNotificationService as Mock).mockReturnValue(mockNotificationService);
       const featureWithoutTitle: Feature = {
@@ -318,18 +318,18 @@ describe('FeatureStateManager', () => {
         source: 'main',
       });
 
-      await manager.updateFeatureStatus('/project', 'feature-123', 'waiting_approval');
+      await manager.updateFeatureStatus('/project', 'feature-123', 'needs_review');
 
       expect(mockNotificationService.createNotification).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'feature_waiting_approval',
+          type: 'feature_needs_review',
           title: 'feature-123',
-          message: 'Feature Ready for Review',
+          message: 'Feature Needs Review',
         })
       );
     });
 
-    it('should handle empty string title by using featureId as notification title in waiting_approval notification', async () => {
+    it('should handle empty string title by using featureId as notification title in needs_review notification', async () => {
       const mockNotificationService = { createNotification: vi.fn() };
       (getNotificationService as Mock).mockReturnValue(mockNotificationService);
       const featureWithEmptyTitle: Feature = {
@@ -343,13 +343,13 @@ describe('FeatureStateManager', () => {
         source: 'main',
       });
 
-      await manager.updateFeatureStatus('/project', 'feature-123', 'waiting_approval');
+      await manager.updateFeatureStatus('/project', 'feature-123', 'needs_review');
 
       expect(mockNotificationService.createNotification).toHaveBeenCalledWith(
         expect.objectContaining({
-          type: 'feature_waiting_approval',
+          type: 'feature_needs_review',
           title: 'feature-123',
-          message: 'Feature Ready for Review',
+          message: 'Feature Needs Review',
         })
       );
     });
@@ -448,18 +448,18 @@ describe('FeatureStateManager', () => {
       );
     });
 
-    it('should sync to app_spec for completed status', async () => {
+    it('should sync to app_spec for done status', async () => {
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...mockFeature },
         recovered: false,
         source: 'main',
       });
 
-      await manager.updateFeatureStatus('/project', 'feature-123', 'completed');
+      await manager.updateFeatureStatus('/project', 'feature-123', 'done');
 
       expect(mockFeatureLoader.syncFeatureToAppSpec).toHaveBeenCalledWith(
         '/project',
-        expect.objectContaining({ status: 'completed' })
+        expect.objectContaining({ status: 'done' })
       );
     });
 
@@ -485,7 +485,7 @@ describe('FeatureStateManager', () => {
 
       // Should not throw
       await expect(
-        manager.updateFeatureStatus('/project', 'feature-123', 'completed')
+        manager.updateFeatureStatus('/project', 'feature-123', 'done')
       ).resolves.not.toThrow();
     });
 
@@ -560,7 +560,7 @@ describe('FeatureStateManager', () => {
   });
 
   describe('resetStuckFeatures', () => {
-    it('should reset in_progress features to ready if has approved plan', async () => {
+    it('should mark in_progress features as interrupted even with an approved plan', async () => {
       const stuckFeature: Feature = {
         ...mockFeature,
         status: 'in_progress',
@@ -580,10 +580,10 @@ describe('FeatureStateManager', () => {
 
       expect(atomicWriteJson).toHaveBeenCalled();
       const savedFeature = (atomicWriteJson as Mock).mock.calls[0][1] as Feature;
-      expect(savedFeature.status).toBe('ready');
+      expect(savedFeature.status).toBe('interrupted');
     });
 
-    it('should reset in_progress features to backlog if no approved plan', async () => {
+    it('should mark in_progress features as interrupted, never backlog', async () => {
       const stuckFeature: Feature = {
         ...mockFeature,
         status: 'in_progress',
@@ -602,7 +602,41 @@ describe('FeatureStateManager', () => {
       await manager.resetStuckFeatures('/project');
 
       const savedFeature = (atomicWriteJson as Mock).mock.calls[0][1] as Feature;
-      expect(savedFeature.status).toBe('backlog');
+      expect(savedFeature.status).toBe('interrupted');
+    });
+
+    it('should leave interrupted features interrupted', async () => {
+      (secureFs.readdir as Mock).mockResolvedValue([
+        { name: 'feature-123', isDirectory: () => true },
+      ]);
+      (readJsonWithRecovery as Mock).mockResolvedValue({
+        data: { ...mockFeature, status: 'interrupted', planSpec: undefined },
+        recovered: false,
+        source: 'main',
+      });
+
+      await manager.resetStuckFeatures('/project');
+
+      expect(atomicWriteJson).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['waiting_approval', 'needs_review'],
+      ['completed', 'done'],
+    ])('should migrate legacy status %s to %s on disk', async (legacy, current) => {
+      (secureFs.readdir as Mock).mockResolvedValue([
+        { name: 'feature-123', isDirectory: () => true },
+      ]);
+      (readJsonWithRecovery as Mock).mockResolvedValue({
+        data: { ...mockFeature, status: legacy, planSpec: undefined },
+        recovered: false,
+        source: 'main',
+      });
+
+      await manager.resetStuckFeatures('/project');
+
+      const savedFeature = (atomicWriteJson as Mock).mock.calls[0][1] as Feature;
+      expect(savedFeature.status).toBe(current);
     });
 
     it('should preserve pipeline_* statuses during reset', async () => {
@@ -712,7 +746,7 @@ describe('FeatureStateManager', () => {
     it('should not update feature if nothing is stuck', async () => {
       const normalFeature: Feature = {
         ...mockFeature,
-        status: 'completed',
+        status: 'done',
         planSpec: { status: 'approved', version: 1, reviewedByUser: true },
       };
 

@@ -777,7 +777,7 @@ describe('recovery-service.ts', () => {
         { name: 'feature-1', isDirectory: () => true } as any,
       ]);
       vi.mocked(utils.readJsonWithRecovery).mockResolvedValueOnce({
-        data: { id: 'feature-1', title: 'Feature 1', status: 'completed' },
+        data: { id: 'feature-1', title: 'Feature 1', status: 'done' },
         wasRecovered: false,
       });
 

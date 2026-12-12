@@ -202,7 +202,7 @@ export const CardActions = memo(function CardActions({
                     data-testid={`manual-verify-${feature.id}`}
                   >
                     <CheckCircle2 className="w-3 h-3 mr-1" />
-                    Verify
+                    Accept
                   </Button>
                 ) : onResume ? (
                   <Button
@@ -292,7 +292,7 @@ export const CardActions = memo(function CardActions({
           )}
         </>
       )}
-      {!isCurrentAutoTask && feature.status === 'waiting_approval' && (
+      {!isCurrentAutoTask && feature.status === 'needs_review' && (
         <>
           {/* Refine prompt button */}
           {onFollowUp && (
@@ -311,7 +311,7 @@ export const CardActions = memo(function CardActions({
               <span className="truncate">Refine</span>
             </Button>
           )}
-          {/* Show Verify button if PR was created (changes are committed), otherwise show Mark as Verified button */}
+          {/* A human accepting the work sends it to Done, never Verified (ADR 0001). Show Accept if a PR was created, otherwise Mark as Done */}
           {feature.prUrl && onManualVerify ? (
             <Button
               variant="default"
@@ -325,7 +325,7 @@ export const CardActions = memo(function CardActions({
               data-testid={`verify-${feature.id}`}
             >
               <CheckCircle2 className="w-3 h-3 mr-1" />
-              Verify
+              Accept
             </Button>
           ) : onManualVerify ? (
             <Button
@@ -340,7 +340,7 @@ export const CardActions = memo(function CardActions({
               data-testid={`mark-as-verified-${feature.id}`}
             >
               <CheckCircle2 className="w-3 h-3 mr-1" />
-              Mark as Verified
+              Mark as Done
             </Button>
           ) : null}
         </>
@@ -352,6 +352,7 @@ export const CardActions = memo(function CardActions({
         (feature.status === 'backlog' ||
           feature.status === 'merge_conflict' ||
           feature.status === 'interrupted' ||
+          feature.status === 'failed' ||
           feature.status === 'ready') && (
           <>
             {onViewOutput && (
@@ -400,6 +401,7 @@ export const CardActions = memo(function CardActions({
         (feature.status === 'backlog' ||
           feature.status === 'merge_conflict' ||
           feature.status === 'interrupted' ||
+          feature.status === 'failed' ||
           feature.status === 'ready') && (
           <>
             <Button
