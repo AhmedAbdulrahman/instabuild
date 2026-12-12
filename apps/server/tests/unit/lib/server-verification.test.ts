@@ -7,6 +7,7 @@ import {
   runTestCommand,
   runServerVerification,
   decideCompletion,
+  NO_TEST_COMMAND_REASON,
   verifyAndDecide,
 } from '@/lib/server-verification.js';
 
@@ -184,11 +185,11 @@ describe('decideCompletion', () => {
     ).toBe('needs_review');
   });
 
-  it('falls back to the Agent report only when there is no test command', () => {
+  it('needs review when there is no test command, whatever the Agent reported', () => {
     const none = { outcome: 'no_command', ranAt: '' } as const;
-    expect(decideCompletion(false, '<verification>passed</verification>', { ...none }).status).toBe(
-      'verified'
-    );
+    const r = decideCompletion(false, '<verification>passed</verification>', { ...none });
+    expect(r.status).toBe('needs_review');
+    expect(r.notVerifiedReason).toBe(NO_TEST_COMMAND_REASON);
     expect(decideCompletion(false, '', { ...none }).status).toBe('needs_review');
   });
 

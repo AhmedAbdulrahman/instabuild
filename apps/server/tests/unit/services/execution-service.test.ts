@@ -98,16 +98,27 @@ vi.mock('@automaker/model-resolver', () => ({
   DEFAULT_MODELS: { claude: 'claude-sonnet-4' },
 }));
 
-// Server-run tests are covered in tests/unit/lib/server-verification.test.ts. Here, by default,
-// no test command exists, so the Agent's report decides (the fallback).
+// Server-run tests are covered in tests/unit/lib/server-verification.test.ts. These tests are
+// about the Run's flow, so by default the server's test run passes exactly when the Agent
+function mockServerVerificationFor(agentOutput: string) {
+  return /<verification>\s*passed\s*<\/verification>/i.test(agentOutput)
+    ? ({ outcome: 'passed', ranAt: '' } as const)
+    : ({ outcome: 'failed', reason: 'server-run tests failed (exit code 1)', ranAt: '' } as const);
+}
+
+// reported a pass.
 vi.mock('../../../src/lib/server-verification.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../src/lib/server-verification.js')>();
   return {
     ...actual,
     saveServerVerification: vi.fn().mockResolvedValue(undefined),
     verifyAndDecide: vi.fn(async (o: { skipTests?: boolean; agentOutput: string }) => ({
-      ...actual.decideCompletion(o.skipTests, o.agentOutput, null),
-      verification: null,
+      ...actual.decideCompletion(
+        o.skipTests,
+        o.agentOutput,
+        o.skipTests ? null : mockServerVerificationFor(o.agentOutput)
+      ),
+      verification: o.skipTests ? null : mockServerVerificationFor(o.agentOutput),
     })),
   };
 });

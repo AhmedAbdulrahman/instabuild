@@ -13,11 +13,7 @@ import type { Feature, ServerVerification } from '@automaker/types';
 import { atomicWriteJson, readJsonWithRecovery, DEFAULT_BACKUP_COUNT } from '@automaker/utils';
 import { getFeatureDir } from '@automaker/platform';
 import { checkShellCommand } from './process-guard.js';
-import {
-  readVerificationResult,
-  resolveCompletionStatus,
-  type CompletionStatus,
-} from './verification-result.js';
+import { readVerificationResult, type CompletionStatus } from './verification-result.js';
 
 /** How long the tests may run before they count as a timeout */
 export const DEFAULT_TEST_TIMEOUT_MS = 10 * 60 * 1000;
@@ -209,18 +205,23 @@ export async function runServerVerification(
   };
 }
 
+/** Why a Feature without a server-run check is not Verified. */
+export const NO_TEST_COMMAND_REASON =
+  'no test command, so the server could not check this work; set one in Project settings';
+
 /**
- * The Feature's final status. The server's test run decides when there is a
- * test command. Without one, today's rule applies: the Agent's own report.
+ * The Feature's final status. Only the server's own test run can make a
+ * Feature Verified (ADR 0001). Without a test command there is no automated
+ * check, so a person must review it; the Agent's own report never decides.
  */
 export function decideCompletion(
   skipTests: boolean | undefined,
-  agentOutput: string,
+  _agentOutput: string,
   verification: ServerVerification | null
 ): { status: CompletionStatus; notVerifiedReason?: string } {
   if (skipTests) return { status: 'needs_review' };
   if (!verification || verification.outcome === 'no_command') {
-    return resolveCompletionStatus(skipTests, agentOutput);
+    return { status: 'needs_review', notVerifiedReason: NO_TEST_COMMAND_REASON };
   }
   if (verification.outcome === 'passed') return { status: 'verified' };
   return { status: 'needs_review', notVerifiedReason: verification.reason };
