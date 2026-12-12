@@ -818,6 +818,20 @@ export interface FileDiffResult {
   error?: string;
 }
 
+/** A pull request template found in the repository */
+export interface PRTemplateInfo {
+  /** Path relative to the repository root */
+  id: string;
+  name: string;
+}
+
+export interface PRDescriptionOptions {
+  /** Main project path, so the description can use the branch's Feature */
+  projectPath?: string;
+  /** PR template to fill; '' for none, omit for the default */
+  templateId?: string;
+}
+
 export interface WorktreeAPI {
   // Merge worktree branch into a target branch (defaults to 'main') and optionally clean up
   mergeFeature: (
@@ -989,11 +1003,21 @@ export interface WorktreeAPI {
     baseBranch?: string,
     model?: string,
     thinkingLevel?: string,
-    providerId?: string
+    providerId?: string,
+    options?: PRDescriptionOptions
   ) => Promise<{
     success: boolean;
     title?: string;
     body?: string;
+    /** The PR template that was filled, if any */
+    templateId?: string;
+    error?: string;
+  }>;
+
+  // List the repository's pull request templates (first is the default)
+  listPRTemplates: (worktreePath: string) => Promise<{
+    success: boolean;
+    templates?: PRTemplateInfo[];
     error?: string;
   }>;
 
@@ -1069,6 +1093,8 @@ export interface WorktreeAPI {
       remote?: string;
       /** Remote to create the PR against (e.g. upstream). If not specified, inferred from repo setup. */
       targetRemote?: string;
+      /** PR template to fill when no body is given; '' for none, omit for the default */
+      templateId?: string;
     }
   ) => Promise<{
     success: boolean;
