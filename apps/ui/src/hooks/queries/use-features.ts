@@ -12,7 +12,7 @@ import { getElectronAPI } from '@/lib/electron';
 import { queryKeys } from '@/lib/query-keys';
 import { STALE_TIMES } from '@/lib/query-client';
 import { createSmartPollingInterval, getGlobalEventsRecent } from '@/hooks/use-event-recency';
-import { isPipelineStatus } from '@automaker/types';
+import { isPipelineStatus, migrateFeatureStatus } from '@automaker/types';
 import type { Feature } from '@/store/app-store';
 
 const FEATURES_REFETCH_ON_FOCUS = false;
@@ -26,7 +26,7 @@ const FEATURES_CACHE_PREFIX = 'automaker:features-cache:';
  * Bump this version whenever the Feature shape changes so stale localStorage
  * entries with incompatible schemas are automatically discarded.
  */
-const FEATURES_CACHE_VERSION = 2;
+const FEATURES_CACHE_VERSION = 3;
 
 /** Maximum number of per-project cache entries to keep in localStorage (LRU). */
 const MAX_FEATURES_CACHE_ENTRIES = 10;
@@ -44,9 +44,10 @@ const STATIC_FEATURE_STATUSES: ReadonlySet<string> = new Set([
   'ready',
   'in_progress',
   'interrupted',
-  'waiting_approval',
+  'failed',
+  'needs_review',
   'verified',
-  'completed',
+  'done',
 ]);
 
 function isValidFeatureStatus(value: unknown): value is Feature['status'] {
@@ -65,6 +66,8 @@ function sanitizePersistedFeatureEntry(value: unknown): Feature | null {
   if (!id) {
     return null;
   }
+  // Rename statuses retired by ADR 0001 (waiting_approval, completed)
+  const status = typeof raw.status === 'string' ? migrateFeatureStatus(raw.status) : raw.status;
 
   return {
     ...(raw as Feature),
@@ -76,7 +79,7 @@ function sanitizePersistedFeatureEntry(value: unknown): Feature | null {
     steps: Array.isArray(raw.steps)
       ? raw.steps.filter((step): step is string => typeof step === 'string')
       : [],
-    status: isValidFeatureStatus(raw.status) ? raw.status : 'backlog',
+    status: isValidFeatureStatus(status) ? status : 'backlog',
     branchName:
       typeof raw.branchName === 'string' && raw.branchName.trim() ? raw.branchName : undefined,
   };

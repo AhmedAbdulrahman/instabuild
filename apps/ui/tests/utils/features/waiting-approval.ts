@@ -1,14 +1,14 @@
 import { Page, Locator } from '@playwright/test';
 
 /**
- * Get the follow-up button for a waiting_approval feature
+ * Get the follow-up button for a needs_review feature
  */
 export async function getFollowUpButton(page: Page, featureId: string): Promise<Locator> {
   return page.locator(`[data-testid="follow-up-${featureId}"]`);
 }
 
 /**
- * Click the follow-up button for a waiting_approval feature
+ * Click the follow-up button for a needs_review feature
  */
 export async function clickFollowUpButton(page: Page, featureId: string): Promise<void> {
   const button = page.locator(`[data-testid="follow-up-${featureId}"]`);
@@ -24,14 +24,14 @@ export async function isFollowUpButtonVisible(page: Page, featureId: string): Pr
 }
 
 /**
- * Get the commit button for a waiting_approval feature
+ * Get the commit button for a needs_review feature
  */
 export async function getCommitButton(page: Page, featureId: string): Promise<Locator> {
   return page.locator(`[data-testid="commit-${featureId}"]`);
 }
 
 /**
- * Click the commit button for a waiting_approval feature
+ * Click the commit button for a needs_review feature
  */
 export async function clickCommitButton(page: Page, featureId: string): Promise<void> {
   const button = page.locator(`[data-testid="commit-${featureId}"]`);
@@ -47,16 +47,16 @@ export async function isCommitButtonVisible(page: Page, featureId: string): Prom
 }
 
 /**
- * Get the waiting_approval kanban column
+ * Get the needs_review kanban column
  */
 export async function getWaitingApprovalColumn(page: Page): Promise<Locator> {
-  return page.locator('[data-testid="kanban-column-waiting_approval"]');
+  return page.locator('[data-testid="kanban-column-needs_review"]');
 }
 
 /**
- * Check if the waiting_approval column is visible
+ * Check if the needs_review column is visible
  */
 export async function isWaitingApprovalColumnVisible(page: Page): Promise<boolean> {
-  const column = page.locator('[data-testid="kanban-column-waiting_approval"]');
+  const column = page.locator('[data-testid="kanban-column-needs_review"]');
   return await column.isVisible().catch(() => false);
 }

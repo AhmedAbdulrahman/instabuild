@@ -29,20 +29,44 @@ const BASE_STATUS_DISPLAY: Record<string, StatusDisplay> = {
     bgClass: 'bg-[var(--status-warning)]/15',
     borderClass: 'border-[var(--status-warning)]/30',
   },
+  ready: {
+    label: 'Ready',
+    colorClass: 'text-[var(--status-backlog)]',
+    bgClass: 'bg-[var(--status-backlog)]/15',
+    borderClass: 'border-[var(--status-backlog)]/30',
+  },
+  failed: {
+    label: 'Failed',
+    colorClass: 'text-[var(--status-error)]',
+    bgClass: 'bg-[var(--status-error)]/15',
+    borderClass: 'border-[var(--status-error)]/30',
+  },
+  interrupted: {
+    label: 'Interrupted',
+    colorClass: 'text-[var(--status-warning)]',
+    bgClass: 'bg-[var(--status-warning)]/15',
+    borderClass: 'border-[var(--status-warning)]/30',
+  },
   in_progress: {
     label: 'In Progress',
     colorClass: 'text-[var(--status-in-progress)]',
     bgClass: 'bg-[var(--status-in-progress)]/15',
     borderClass: 'border-[var(--status-in-progress)]/30',
   },
-  waiting_approval: {
-    label: 'Waiting Approval',
+  needs_review: {
+    label: 'Needs Review',
     colorClass: 'text-[var(--status-waiting)]',
     bgClass: 'bg-[var(--status-waiting)]/15',
     borderClass: 'border-[var(--status-waiting)]/30',
   },
   verified: {
     label: 'Verified',
+    colorClass: 'text-[var(--status-success)]',
+    bgClass: 'bg-[var(--status-success)]/15',
+    borderClass: 'border-[var(--status-success)]/30',
+  },
+  done: {
+    label: 'Done',
     colorClass: 'text-[var(--status-success)]',
     bgClass: 'bg-[var(--status-success)]/15',
     borderClass: 'border-[var(--status-success)]/30',
@@ -143,7 +167,7 @@ export interface StatusBadgeProps {
  *
  * Features:
  * - Displays status with appropriate color based on status type
- * - Supports base statuses (backlog, in_progress, waiting_approval, verified)
+ * - Supports base statuses (backlog, in_progress, needs_review, verified)
  * - Supports pipeline statuses with custom colors from pipeline configuration
  * - Size variants (sm, default, lg)
  * - Uses CSS variables for consistent theming
@@ -210,14 +234,18 @@ export function getStatusLabel(
 export function getStatusOrder(status: FeatureStatusWithPipeline): number {
   const baseOrder: Record<string, number> = {
     backlog: 0,
+    ready: 0,
     merge_conflict: 0,
+    failed: 0,
+    interrupted: 0,
     in_progress: 1,
-    waiting_approval: 2,
+    needs_review: 2,
     verified: 3,
+    done: 4,
   };
 
   if (isPipelineStatus(status)) {
-    // Pipeline statuses come after in_progress but before waiting_approval
+    // Pipeline statuses come after in_progress but before needs_review
     return 1.5;
   }
 

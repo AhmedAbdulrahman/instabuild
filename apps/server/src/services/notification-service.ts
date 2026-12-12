@@ -5,7 +5,7 @@
  * {projectPath}/.automaker/notifications.json
  *
  * Notifications alert users when:
- * - Features reach specific statuses (waiting_approval, verified)
+ * - Features reach specific statuses (needs_review, verified)
  * - Long-running operations complete (spec generation)
  */
 

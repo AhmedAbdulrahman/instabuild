@@ -521,7 +521,7 @@ describe('execution-service.ts', () => {
       );
     });
 
-    it('updates status to waiting_approval when skipTests is true', async () => {
+    it('updates status to needs_review when skipTests is true', async () => {
       mockLoadFeatureFn = vi.fn().mockResolvedValue({ ...testFeature, skipTests: true });
       const svc = new ExecutionService(
         mockEventBus,
@@ -549,7 +549,7 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
@@ -1063,7 +1063,7 @@ describe('execution-service.ts', () => {
       );
     });
 
-    it('updates status to backlog on error', async () => {
+    it('marks the feature failed (not backlog) when the run errors', async () => {
       const testError = new Error('Test error');
       mockRunAgentFn = vi.fn().mockRejectedValue(testError);
       const svc = new ExecutionService(
@@ -1090,6 +1090,11 @@ describe('execution-service.ts', () => {
       await svc.executeFeature('/test/project', 'feature-1');
 
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
+        '/test/project',
+        'feature-1',
+        'failed'
+      );
+      expect(mockUpdateFeatureStatusFn).not.toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
         'backlog'
@@ -1207,6 +1212,12 @@ describe('execution-service.ts', () => {
         .mocked(mockEventBus.emitAutoModeEvent)
         .mock.calls.filter((call) => call[0] === 'auto_mode_error');
       expect(errorCalls.length).toBe(0);
+
+      // Stopped from outside: Interrupted, not Failed or Backlog
+      const statuses = vi.mocked(mockUpdateFeatureStatusFn).mock.calls.map((call) => call[2]);
+      expect(statuses).toContain('interrupted');
+      expect(statuses).not.toContain('failed');
+      expect(statuses).not.toContain('backlog');
     });
 
     it('handles abort signal without emitting feature_complete when isAutoMode=false', async () => {
@@ -1683,7 +1694,7 @@ describe('execution-service.ts', () => {
         );
       });
 
-      it('sets waiting_approval when the verification run reports failure', async () => {
+      it('sets needs_review when the verification run reports failure', async () => {
         vi.mocked(secureFs.readFile).mockImplementation(
           outputAfterRuns('\n<verification>failed</verification>')
         );
@@ -1693,7 +1704,7 @@ describe('execution-service.ts', () => {
         expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
           '/test/project',
           'feature-1',
-          'waiting_approval'
+          'needs_review'
         );
       });
 
@@ -1723,7 +1734,7 @@ describe('execution-service.ts', () => {
       });
     });
 
-    it('sets waiting_approval when the agent did work but reported no verification result', async () => {
+    it('sets needs_review when the agent did work but reported no verification result', async () => {
       vi.mocked(secureFs.readFile).mockResolvedValue(makeAgentOutput(3, 'Tests look fine to me.'));
 
       await service.executeFeature('/test/project', 'feature-1');
@@ -1731,7 +1742,7 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
       expect(mockUpdateFeatureStatusFn).not.toHaveBeenCalledWith(
         '/test/project',
@@ -1740,7 +1751,7 @@ describe('execution-service.ts', () => {
       );
     });
 
-    it('sets waiting_approval when the agent reported failed verification', async () => {
+    it('sets needs_review when the agent reported failed verification', async () => {
       vi.mocked(secureFs.readFile).mockResolvedValue(
         makeAgentOutput(3, 'Gave up.\n<verification>failed</verification>')
       );
@@ -1750,7 +1761,7 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
       expect(mockUpdateFeatureStatusFn).not.toHaveBeenCalledWith(
         '/test/project',
@@ -1759,7 +1770,7 @@ describe('execution-service.ts', () => {
       );
     });
 
-    it('sets waiting_approval when agent output is empty', async () => {
+    it('sets needs_review when agent output is empty', async () => {
       vi.mocked(secureFs.readFile).mockResolvedValue('');
 
       const svc = createServiceWithMocks();
@@ -1768,11 +1779,11 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
-    it('sets waiting_approval when agent output has no tool usage markers', async () => {
+    it('sets needs_review when agent output has no tool usage markers', async () => {
       // Long output but no tool markers - agent printed text but didn't use tools
       const longOutputNoTools = 'I analyzed the codebase and found several issues. '.repeat(20);
       vi.mocked(secureFs.readFile).mockResolvedValue(longOutputNoTools);
@@ -1783,11 +1794,11 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
-    it('sets waiting_approval when agent output has tool markers but is too short', async () => {
+    it('sets needs_review when agent output has tool markers but is too short', async () => {
       // Has a tool marker but total output is under 200 chars
       const shortWithTool = '🔧 Tool: Read\nInput: {"file_path": "/src/index.ts"}\nDone.';
       expect(shortWithTool.trim().length).toBeLessThan(200);
@@ -1800,11 +1811,11 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
-    it('sets waiting_approval when agent output file is missing (ENOENT)', async () => {
+    it('sets needs_review when agent output file is missing (ENOENT)', async () => {
       vi.mocked(secureFs.readFile).mockRejectedValue(new Error('ENOENT'));
 
       const svc = createServiceWithMocks();
@@ -1813,11 +1824,11 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
-    it('sets waiting_approval when agent output is only whitespace', async () => {
+    it('sets needs_review when agent output is only whitespace', async () => {
       vi.mocked(secureFs.readFile).mockResolvedValue('   \n\n\t  \n  ');
 
       const svc = createServiceWithMocks();
@@ -1826,7 +1837,7 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
@@ -1849,7 +1860,7 @@ describe('execution-service.ts', () => {
       );
     });
 
-    it('sets waiting_approval when output is 199 chars with tool usage (below threshold)', async () => {
+    it('sets needs_review when output is 199 chars with tool usage (below threshold)', async () => {
       const toolMarker = '🔧 Tool: Read\n';
       const padding = 'x'.repeat(199 - toolMarker.length);
       const output = toolMarker + padding;
@@ -1863,7 +1874,7 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
@@ -1877,15 +1888,15 @@ describe('execution-service.ts', () => {
 
       await svc.executeFeature('/test/project', 'feature-1');
 
-      // skipTests=true always means waiting_approval regardless of output quality
+      // skipTests=true always means needs_review regardless of output quality
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
-    it('skipTests with empty output still results in waiting_approval', async () => {
+    it('skipTests with empty output still results in needs_review', async () => {
       vi.mocked(secureFs.readFile).mockResolvedValue('');
 
       mockLoadFeatureFn = vi.fn().mockResolvedValue({ ...testFeature, skipTests: true });
@@ -1896,7 +1907,7 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
@@ -1917,7 +1928,7 @@ describe('execution-service.ts', () => {
       const svc = createServiceWithMocks();
       await svc.executeFeature('/test/project', 'feature-1');
 
-      // Summary extraction still runs even though status is waiting_approval
+      // Summary extraction still runs even though status is needs_review
       expect(extractSummary).toHaveBeenCalledWith(outputNoTools);
       expect(mockSaveFeatureSummaryFn).toHaveBeenCalledWith(
         '/test/project',
@@ -1926,7 +1937,7 @@ describe('execution-service.ts', () => {
       );
     });
 
-    it('emits feature_complete with passes=true even when output validation routes to waiting_approval', async () => {
+    it('emits feature_complete with passes=true even when output validation routes to needs_review', async () => {
       vi.mocked(secureFs.readFile).mockResolvedValue('');
 
       const svc = createServiceWithMocks();
@@ -1949,11 +1960,11 @@ describe('execution-service.ts', () => {
       const svc = createServiceWithMocks();
       await svc.executeFeature('/test/project', 'feature-1');
 
-      // No tool usage = waiting_approval
+      // No tool usage = needs_review
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
@@ -2010,8 +2021,8 @@ describe('execution-service.ts', () => {
       );
     });
 
-    it('completion message does NOT include auto-verified when status is waiting_approval', async () => {
-      // Empty output → waiting_approval
+    it('completion message does NOT include auto-verified when status is needs_review', async () => {
+      // Empty output → needs_review
       vi.mocked(secureFs.readFile).mockResolvedValue('');
 
       const svc = createServiceWithMocks();
@@ -2099,7 +2110,7 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
@@ -2113,11 +2124,11 @@ describe('execution-service.ts', () => {
       const svc = createServiceWithMocks();
       await svc.executeFeature('/test/project', 'feature-1');
 
-      // "🔧 Tools:" is not the same as "🔧 Tool:" - should be waiting_approval
+      // "🔧 Tools:" is not the same as "🔧 Tool:" - should be needs_review
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
     });
 
@@ -2140,16 +2151,16 @@ describe('execution-service.ts', () => {
       const svc = createServiceWithMocks();
       await svc.executeFeature('/test/project', 'feature-1');
 
-      // Should NOT have called updateFeatureStatusFn with 'verified' or 'waiting_approval'
+      // Should NOT have called updateFeatureStatusFn with 'verified' or 'needs_review'
       // because pipeline merge_conflict short-circuits the method
       const statusCalls = vi
         .mocked(mockUpdateFeatureStatusFn)
-        .mock.calls.filter((call) => call[2] === 'verified' || call[2] === 'waiting_approval');
+        .mock.calls.filter((call) => call[2] === 'verified' || call[2] === 'needs_review');
       // The only non-in_progress status call should be absent since merge_conflict returns early
       expect(statusCalls.length).toBe(0);
     });
 
-    it('sets waiting_approval instead of backlog when error occurs after pipeline completes', async () => {
+    it('sets needs_review instead of backlog when error occurs after pipeline completes', async () => {
       // Set up pipeline with steps
       vi.mocked(pipelineService.getPipelineConfig).mockResolvedValue({
         version: 1,
@@ -2172,7 +2183,7 @@ describe('execution-service.ts', () => {
       const svc = createServiceWithMocks();
       await svc.executeFeature('/test/project', 'feature-1');
 
-      // Should set to waiting_approval, NOT backlog, since pipeline completed
+      // Should set to needs_review, NOT backlog, since pipeline completed
       const backlogCalls = vi
         .mocked(mockUpdateFeatureStatusFn)
         .mock.calls.filter((call) => call[2] === 'backlog');
@@ -2180,11 +2191,11 @@ describe('execution-service.ts', () => {
 
       const waitingCalls = vi
         .mocked(mockUpdateFeatureStatusFn)
-        .mock.calls.filter((call) => call[2] === 'waiting_approval');
+        .mock.calls.filter((call) => call[2] === 'needs_review');
       expect(waitingCalls.length).toBeGreaterThan(0);
     });
 
-    it('still sets backlog when error occurs before pipeline completes', async () => {
+    it('sets failed (never backlog) when error occurs before pipeline completes', async () => {
       // Set up pipeline with steps
       vi.mocked(pipelineService.getPipelineConfig).mockResolvedValue({
         version: 1,
@@ -2197,11 +2208,10 @@ describe('execution-service.ts', () => {
       const svc = createServiceWithMocks();
       await svc.executeFeature('/test/project', 'feature-1');
 
-      // Should still set to backlog since pipeline did NOT complete
-      const backlogCalls = vi
-        .mocked(mockUpdateFeatureStatusFn)
-        .mock.calls.filter((call) => call[2] === 'backlog');
-      expect(backlogCalls.length).toBe(1);
+      // Pipeline did NOT complete: the Run failed, keeping its partial work
+      const statuses = vi.mocked(mockUpdateFeatureStatusFn).mock.calls.map((call) => call[2]);
+      expect(statuses).toContain('failed');
+      expect(statuses).not.toContain('backlog');
     });
   });
 });

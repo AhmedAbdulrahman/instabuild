@@ -41,11 +41,11 @@ export function DependencyTreeDialog({
 
   const getStatusIcon = (status: Feature['status']) => {
     switch (status) {
-      case 'completed':
+      case 'done':
       case 'verified':
         return <CheckCircle2 className="w-4 h-4 text-green-500" />;
       case 'in_progress':
-      case 'waiting_approval':
+      case 'needs_review':
         return <Circle className="w-4 h-4 text-blue-500 fill-blue-500/20" />;
       default:
         return <Circle className="w-4 h-4 text-muted-foreground/50" />;
@@ -107,7 +107,7 @@ export function DependencyTreeDialog({
                     key={dep.id}
                     className={cn(
                       'border rounded-lg p-3 transition-colors',
-                      dep.status === 'completed' || dep.status === 'verified'
+                      dep.status === 'done' || dep.status === 'verified'
                         ? 'bg-green-500/5 border-green-500/20'
                         : 'bg-muted/30 border-border'
                     )}
@@ -125,7 +125,7 @@ export function DependencyTreeDialog({
                       <span
                         className={cn(
                           'text-xs px-2 py-0.5 rounded-full',
-                          dep.status === 'completed' || dep.status === 'verified'
+                          dep.status === 'done' || dep.status === 'verified'
                             ? 'bg-green-500/20 text-green-600'
                             : dep.status === 'in_progress'
                               ? 'bg-blue-500/20 text-blue-600'
@@ -171,7 +171,7 @@ export function DependencyTreeDialog({
                       <span
                         className={cn(
                           'text-xs px-2 py-0.5 rounded-full',
-                          dependent.status === 'completed' || dependent.status === 'verified'
+                          dependent.status === 'done' || dependent.status === 'verified'
                             ? 'bg-green-500/20 text-green-600'
                             : dependent.status === 'in_progress'
                               ? 'bg-blue-500/20 text-blue-600'
@@ -189,7 +189,7 @@ export function DependencyTreeDialog({
 
           {/* Warning for incomplete dependencies */}
           {dependencyTree.dependencies.some(
-            (d) => d.status !== 'completed' && d.status !== 'verified'
+            (d) => d.status !== 'done' && d.status !== 'verified'
           ) && (
             <div className="flex items-start gap-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
               <AlertCircle className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />

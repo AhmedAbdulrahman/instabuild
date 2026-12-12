@@ -243,6 +243,7 @@ export const CardHeaderSection = memo(function CardHeaderSection({
         (feature.status === 'backlog' ||
           feature.status === 'merge_conflict' ||
           feature.status === 'interrupted' ||
+          feature.status === 'failed' ||
           feature.status === 'ready') && (
           <div className="absolute top-2 right-2 flex items-center gap-1">
             <Button
@@ -315,7 +316,7 @@ export const CardHeaderSection = memo(function CardHeaderSection({
       {/* Waiting approval / Verified header */}
       {!isCurrentAutoTask &&
         !isSelectionMode &&
-        (feature.status === 'waiting_approval' || feature.status === 'verified') && (
+        (feature.status === 'needs_review' || feature.status === 'verified') && (
           <>
             <div className="absolute top-2 right-2 flex items-center gap-1">
               <Button
@@ -328,7 +329,7 @@ export const CardHeaderSection = memo(function CardHeaderSection({
                 }}
                 onPointerDown={(e) => e.stopPropagation()}
                 data-testid={`edit-${
-                  feature.status === 'waiting_approval' ? 'waiting' : 'verified'
+                  feature.status === 'needs_review' ? 'waiting' : 'verified'
                 }-${feature.id}`}
                 title="Edit"
               >
@@ -345,7 +346,7 @@ export const CardHeaderSection = memo(function CardHeaderSection({
                   }}
                   onPointerDown={(e) => e.stopPropagation()}
                   data-testid={`logs-${
-                    feature.status === 'waiting_approval' ? 'waiting' : 'verified'
+                    feature.status === 'needs_review' ? 'waiting' : 'verified'
                   }-${feature.id}`}
                   title="Logs"
                 >
@@ -359,7 +360,7 @@ export const CardHeaderSection = memo(function CardHeaderSection({
                 onClick={handleDeleteClick}
                 onPointerDown={(e) => e.stopPropagation()}
                 data-testid={`delete-${
-                  feature.status === 'waiting_approval' ? 'waiting' : 'verified'
+                  feature.status === 'needs_review' ? 'waiting' : 'verified'
                 }-${feature.id}`}
                 title="Delete"
               >
@@ -374,7 +375,7 @@ export const CardHeaderSection = memo(function CardHeaderSection({
                     onClick={(e) => e.stopPropagation()}
                     onPointerDown={(e) => e.stopPropagation()}
                     data-testid={`menu-${
-                      feature.status === 'waiting_approval' ? 'waiting' : 'verified'
+                      feature.status === 'needs_review' ? 'waiting' : 'verified'
                     }-${feature.id}`}
                   >
                     <MoreVertical className="w-3.5 h-3.5 text-muted-foreground" />
@@ -387,7 +388,7 @@ export const CardHeaderSection = memo(function CardHeaderSection({
                       onSpawnTask?.();
                     }}
                     data-testid={`spawn-${
-                      feature.status === 'waiting_approval' ? 'waiting' : 'verified'
+                      feature.status === 'needs_review' ? 'waiting' : 'verified'
                     }-${feature.id}`}
                     className="text-xs"
                   >

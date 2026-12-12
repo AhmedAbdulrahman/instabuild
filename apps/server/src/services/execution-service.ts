@@ -20,6 +20,7 @@ import {
   buildVerificationInstructions,
   readVerificationResult,
   resolveCompletionStatus,
+  resolveRunErrorStatus,
   type CompletionStatus,
 } from '../lib/verification-result.js';
 import { extractSummary } from './spec-parser.js';
@@ -221,7 +222,8 @@ ${feature.spec}
         !options?._calledInternally &&
         (feature.status === 'backlog' ||
           feature.status === 'ready' ||
-          feature.status === 'interrupted')
+          feature.status === 'interrupted' ||
+          feature.status === 'failed')
       ) {
         await this.updateFeatureStatusFn(projectPath, featureId, 'in_progress');
       }
@@ -265,12 +267,13 @@ ${feature.spec}
       // Ensure status is in_progress (may already be set from the early update above,
       // but internal/recursive calls skip the early update and need it here).
       // Mirror the external guard: only transition when the feature is still in
-      // backlog, ready, or interrupted to avoid overwriting a concurrent terminal status.
+      // backlog, ready, interrupted or failed to avoid overwriting a concurrent terminal status.
       if (
         options?._calledInternally &&
         (feature.status === 'backlog' ||
           feature.status === 'ready' ||
-          feature.status === 'interrupted')
+          feature.status === 'interrupted' ||
+          feature.status === 'failed')
       ) {
         await this.updateFeatureStatusFn(projectPath, featureId, 'in_progress');
       }
@@ -507,12 +510,12 @@ Please continue from where you left off and complete all remaining tasks. Use th
       let notVerifiedReason: string | undefined;
       if (!feature.skipTests && !isMeaningfulWork(agentOutput)) {
         // Agent didn't produce meaningful output (e.g., CLI exited quickly).
-        // Route to waiting_approval so the user can review and re-run.
-        finalStatus = 'waiting_approval';
+        // Route to needs_review so the user can review and re-run.
+        finalStatus = 'needs_review';
         logger.warn(
           `[executeFeature] Feature ${featureId}: agent produced insufficient output ` +
             `(${agentOutput.trim().length}/${MIN_MEANINGFUL_OUTPUT_LENGTH} chars, toolUsage=${agentOutput.includes(TOOL_USE_MARKER)}). ` +
-            `Setting status to waiting_approval instead of verified.`
+            `Setting status to needs_review instead of verified.`
         );
       } else {
         ({ status: finalStatus, notVerifiedReason } = resolveCompletionStatus(
@@ -522,7 +525,7 @@ Please continue from where you left off and complete all remaining tasks. Use th
         if (notVerifiedReason) {
           logger.warn(
             `[executeFeature] Feature ${featureId}: ${notVerifiedReason}. ` +
-              `Setting status to waiting_approval instead of verified.`
+              `Setting status to needs_review instead of verified.`
           );
         }
       }
@@ -596,13 +599,15 @@ Please continue from where you left off and complete all remaining tasks. Use th
         }
       } else {
         logger.error(`Feature ${featureId} failed:`, error);
-        // If pipeline steps completed successfully, don't send the feature back to backlog.
-        // The pipeline work is done — set to waiting_approval so the user can review.
-        const fallbackStatus = pipelineCompleted ? 'waiting_approval' : 'backlog';
+        // ADR 0001: a Run that ends without a trustworthy result is Failed (partial work
+        // in its Worktree is kept); it is never silently sent back to Backlog.
+        // If the pipeline already finished, the implementation is done but unchecked,
+        // so it needs a human to review it instead.
+        const fallbackStatus = resolveRunErrorStatus(pipelineCompleted);
         if (pipelineCompleted) {
           logger.info(
             `[executeFeature] Feature ${featureId} failed after pipeline completed. ` +
-              `Setting status to waiting_approval instead of backlog to preserve pipeline work.`
+              `Setting status to needs_review to preserve pipeline work.`
           );
         }
         // Don't overwrite terminal states like 'merge_conflict' that were set during pipeline execution

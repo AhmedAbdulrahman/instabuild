@@ -110,8 +110,6 @@ export interface Feature {
   [key: string]: unknown; // Keep catch-all for extensibility
 }
 
-export type FeatureStatus = 'pending' | 'running' | 'completed' | 'failed' | 'verified';
-
 /**
  * Export format for a feature, used when exporting features to share or backup
  */

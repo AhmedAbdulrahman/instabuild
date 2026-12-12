@@ -9,3 +9,4 @@ Inherited from Automaker, a Feature's status could mislead: `verified` was set w
 - A human accepting a Needs Review Feature sends it to Done, never to Verified, so Verified always means "automated checks passed".
 - Blocked and Archived are conditions shown on a Feature, not states it moves into.
 - Memory is recorded only from Runs whose Feature was Verified or accepted, so unchecked work cannot teach later agents.
+- Until #14 lands, Verified rests on the Agent's own report of its test results (#12). The goal is for the server to run the Project's tests itself before a Feature becomes Verified.

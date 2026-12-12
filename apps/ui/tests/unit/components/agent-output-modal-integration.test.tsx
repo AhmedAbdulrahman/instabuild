@@ -211,10 +211,10 @@ Successfully implemented a responsive navigation menu with hamburger menu for mo
       expect(screen.queryByTestId('spinner')).not.toBeInTheDocument();
     });
 
-    it('should not show spinner when status is waiting_approval', () => {
-      render(<AgentOutputModal {...defaultProps} featureStatus="waiting_approval" />);
+    it('should not show spinner when status is needs_review', () => {
+      render(<AgentOutputModal {...defaultProps} featureStatus="needs_review" />);
 
-      // Spinner should NOT be present when status is waiting_approval
+      // Spinner should NOT be present when status is needs_review
       expect(screen.queryByTestId('spinner')).not.toBeInTheDocument();
     });
 

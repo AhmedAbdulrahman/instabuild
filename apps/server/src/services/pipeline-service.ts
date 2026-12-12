@@ -75,7 +75,7 @@ function getPipelineConfigPath(projectPath: string): string {
  *
  * Handles reading and writing pipeline config to JSON files with atomic operations.
  * Pipeline steps define custom columns that appear between "in_progress" and
- * "waiting_approval/verified" columns in the kanban board.
+ * "needs_review/verified" columns in the kanban board.
  */
 export class PipelineService {
   /**
@@ -260,7 +260,7 @@ export class PipelineService {
     if (sortedSteps.length === 0) {
       // If coming from in_progress or already in a pipeline step, go to final status
       if (currentStatus === 'in_progress' || currentStatus.startsWith('pipeline_')) {
-        return skipTests ? 'waiting_approval' : 'verified';
+        return skipTests ? 'needs_review' : 'verified';
       }
       return currentStatus;
     }
@@ -283,7 +283,7 @@ export class PipelineService {
 
         if (originalIndex === -1) {
           // Step truly doesn't exist, go to final status
-          return skipTests ? 'waiting_approval' : 'verified';
+          return skipTests ? 'needs_review' : 'verified';
         }
 
         // Find the next non-excluded step after the current one
@@ -294,7 +294,7 @@ export class PipelineService {
         }
 
         // No more non-excluded steps, go to final status
-        return skipTests ? 'waiting_approval' : 'verified';
+        return skipTests ? 'needs_review' : 'verified';
       }
 
       if (currentIndex < sortedSteps.length - 1) {
@@ -303,7 +303,7 @@ export class PipelineService {
       }
 
       // Last non-excluded step completed, go to final status
-      return skipTests ? 'waiting_approval' : 'verified';
+      return skipTests ? 'needs_review' : 'verified';
     }
 
     // For other statuses, don't change
