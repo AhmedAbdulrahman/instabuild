@@ -350,7 +350,7 @@ export class CopilotProvider extends CliProvider {
   }
 
   /**
-   * Convert SDK event to AutoMaker ProviderMessage format
+   * Convert SDK event to Instabuild ProviderMessage format
    */
   normalizeEvent(event: unknown): ProviderMessage | null {
     const sdkEvent = event as SdkEvent;

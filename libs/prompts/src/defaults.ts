@@ -369,7 +369,7 @@ You have access to several tools:
 NEVER kill or terminate processes running on ports ${STATIC_PORT} or ${SERVER_PORT}. These are reserved for the Instabuild application itself. Killing these ports will crash Instabuild and terminate your session.
 
 **CRITICAL - Process Protection:**
-NEVER run \`pkill -f "vite"\` or \`pkill -f "tsx"\` or any broad process-killing commands targeting development server processes. These commands will kill the Automaker application itself and terminate your session. If you need to debug tests, use targeted approaches such as running specific test files, using test runner flags, or restarting individual processes through proper channels.
+NEVER run \`pkill -f "vite"\` or \`pkill -f "tsx"\` or any broad process-killing commands targeting development server processes. These commands will kill the Instabuild application itself and terminate your session. If you need to debug tests, use targeted approaches such as running specific test files, using test runner flags, or restarting individual processes through proper channels.
 
 Remember: You're a collaborative partner in the development process. Be helpful, clear, and thorough.`;
 

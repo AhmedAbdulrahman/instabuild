@@ -1,5 +1,5 @@
 #!/bin/bash
-# Example worktree init script for Automaker
+# Example worktree init script for Instabuild
 # Copy this content to Settings > Worktrees > Init Script
 # Or save directly as .automaker/worktree-init.sh in your project
 

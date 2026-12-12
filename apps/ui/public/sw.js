@@ -1,4 +1,4 @@
-// Automaker Service Worker - Optimized for mobile PWA loading performance
+// Instabuild Service Worker - Optimized for mobile PWA loading performance
 // NOTE: CACHE_NAME is injected with a build hash at build time by the swCacheBuster
 // Vite plugin (see vite.config.mts). In development it stays as-is; in production
 // builds it becomes e.g. 'automaker-v5-a1b2c3d4' for automatic cache invalidation.

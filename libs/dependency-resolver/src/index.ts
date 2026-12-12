@@ -1,6 +1,6 @@
 /**
  * @automaker/dependency-resolver
- * Feature dependency resolution for AutoMaker
+ * Feature dependency resolution for Instabuild
  */
 
 export {

@@ -2,7 +2,7 @@
   "name": "@automaker/types",
   "version": "1.0.0",
   "type": "module",
-  "description": "Shared type definitions for AutoMaker",
+  "description": "Shared type definitions for Instabuild",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -14,7 +14,7 @@
     "automaker",
     "types"
   ],
-  "author": "AutoMaker Team",
+  "author": "Instabuild Team",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=22.0.0 <23.0.0"

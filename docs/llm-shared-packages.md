@@ -1,10 +1,10 @@
-# AutoMaker Shared Packages - LLM Guide
+# Instabuild Shared Packages - LLM Guide
 
-This guide helps AI assistants understand how to use AutoMaker's shared packages effectively.
+This guide helps AI assistants understand how to use Instabuild's shared packages effectively.
 
 ## Package Overview
 
-AutoMaker uses a monorepo structure with shared packages in `libs/`:
+Instabuild uses a monorepo structure with shared packages in `libs/`:
 
 ```
 libs/
@@ -21,7 +21,7 @@ libs/
 
 ### @automaker/types
 
-**Use when:** You need type definitions for any AutoMaker concept.
+**Use when:** You need type definitions for any Instabuild concept.
 
 **Import for:**
 
@@ -99,7 +99,7 @@ if (isValidEnhancementMode('improve')) {
 
 ### @automaker/platform
 
-**Use when:** You need to work with AutoMaker's directory structure or spawn processes.
+**Use when:** You need to work with Instabuild's directory structure or spawn processes.
 
 **Import for:**
 

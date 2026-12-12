@@ -1,4 +1,4 @@
-# Automaker Development Dockerfile
+# Instabuild Development Dockerfile
 # For development with live reload via volume mounting
 # Source code is NOT copied - it's mounted as a volume
 #

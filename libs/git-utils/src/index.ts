@@ -1,6 +1,6 @@
 /**
  * @automaker/git-utils
- * Git operations utilities for AutoMaker
+ * Git operations utilities for Instabuild
  */
 
 // Export command execution utilities

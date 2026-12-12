@@ -1,6 +1,6 @@
 /**
  * @automaker/model-resolver
- * Model resolution utilities for AutoMaker
+ * Model resolution utilities for Instabuild
  */
 
 // Re-export constants from types

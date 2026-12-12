@@ -26,11 +26,11 @@ export function RemoveFromAutomakerDialog({
       open={open}
       onOpenChange={onOpenChange}
       onConfirm={handleConfirm}
-      title="Remove from Automaker"
-      description="Remove this project from Automaker? The folder will remain on disk and can be re-added later."
+      title="Remove from Instabuild"
+      description="Remove this project from Instabuild? The folder will remain on disk and can be re-added later."
       icon={LogOut}
       iconClassName="text-muted-foreground"
-      confirmText="Remove from Automaker"
+      confirmText="Remove from Instabuild"
       confirmVariant="secondary"
     >
       {project && (

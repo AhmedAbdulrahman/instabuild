@@ -451,7 +451,7 @@ export class TerminalService extends EventEmitter {
 
     // Build environment with some useful defaults
     // These settings ensure consistent terminal behavior across platforms
-    // First, create a clean copy of process.env excluding Automaker-specific variables
+    // First, create a clean copy of process.env excluding Instabuild-specific variables
     // that could pollute user shells (e.g., PORT would affect Next.js/other dev servers)
     const automakerEnvVars = ['PORT', 'DATA_DIR', 'AUTOMAKER_API_KEY', 'NODE_PATH'];
     const cleanEnv: Record<string, string> = {};

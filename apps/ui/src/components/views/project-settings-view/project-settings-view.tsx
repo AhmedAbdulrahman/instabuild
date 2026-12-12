@@ -211,7 +211,7 @@ export function ProjectSettingsView() {
         onConfirm={moveProjectToTrash}
       />
 
-      {/* Remove from Automaker Confirmation Dialog */}
+      {/* Remove from Instabuild Confirmation Dialog */}
       <RemoveFromAutomakerDialog
         open={showRemoveFromAutomakerDialog}
         onOpenChange={setShowRemoveFromAutomakerDialog}

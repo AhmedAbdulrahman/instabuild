@@ -1,10 +1,10 @@
-# Installing Automaker on Fedora/RHEL
+# Installing Instabuild on Fedora/RHEL
 
-This guide covers installation of Automaker on Fedora, RHEL, Rocky Linux, AlmaLinux, and other RPM-based distributions.
+This guide covers installation of Instabuild on Fedora, RHEL, Rocky Linux, AlmaLinux, and other RPM-based distributions.
 
 ## Prerequisites
 
-Automaker requires:
+Instabuild requires:
 
 - **64-bit x86_64 architecture**
 - **Fedora 39+** or **RHEL 9+** (earlier versions may work but not officially supported)
@@ -25,48 +25,48 @@ See main [README.md authentication section](../README.md#authentication) for det
 
 ### Option 1: Download and Install from GitHub
 
-1. Visit [GitHub Releases](https://github.com/AutoMaker-Org/automaker/releases)
+1. Visit [GitHub Releases](https://github.com/AhmedAbdulrahman/instabuild/releases)
 2. Find the latest release and download the `.rpm` file:
-   - Download: `Automaker-<version>-x86_64.rpm`
+   - Download: `Instabuild-<version>-x86_64.rpm`
 
 3. Install using dnf (Fedora):
 
    ```bash
-   sudo dnf install ./Automaker-<version>-x86_64.rpm
+   sudo dnf install ./Instabuild-<version>-x86_64.rpm
    ```
 
    Or using yum (RHEL/CentOS):
 
    ```bash
-   sudo yum localinstall ./Automaker-<version>-x86_64.rpm
+   sudo yum localinstall ./Instabuild-<version>-x86_64.rpm
    ```
 
 ### Option 2: Install Directly from URL
 
-Install from GitHub releases URL without downloading first. Visit [releases page](https://github.com/AutoMaker-Org/automaker/releases) to find the latest version.
+Install from GitHub releases URL without downloading first. Visit [releases page](https://github.com/AhmedAbdulrahman/instabuild/releases) to find the latest version.
 
 **Fedora:**
 
 ```bash
 # Replace v0.11.0 with the actual latest version
-sudo dnf install https://github.com/AutoMaker-Org/automaker/releases/download/v0.11.0/Automaker-0.11.0-x86_64.rpm
+sudo dnf install https://github.com/AhmedAbdulrahman/instabuild/releases/download/v0.11.0/Instabuild-0.11.0-x86_64.rpm
 ```
 
 **RHEL/CentOS:**
 
 ```bash
 # Replace v0.11.0 with the actual latest version
-sudo yum install https://github.com/AutoMaker-Org/automaker/releases/download/v0.11.0/Automaker-0.11.0-x86_64.rpm
+sudo yum install https://github.com/AhmedAbdulrahman/instabuild/releases/download/v0.11.0/Instabuild-0.11.0-x86_64.rpm
 ```
 
-## Running Automaker
+## Running Instabuild
 
-After successful installation, launch Automaker:
+After successful installation, launch Instabuild:
 
 ### From Application Menu
 
 - Open Activities/Applications
-- Search for "Automaker"
+- Search for "Instabuild"
 - Click to launch
 
 ### From Terminal
@@ -151,7 +151,7 @@ ANTHROPIC_API_KEY=sk-ant-...
 
 ### Configuration Directory
 
-Automaker stores configuration and cache in:
+Instabuild stores configuration and cache in:
 
 ```
 ~/.automaker/                # Project-specific data
@@ -201,7 +201,7 @@ sudo dnf install gtk3 libnotify nss libXScrnSaver libXtst xdg-utils at-spi2-core
 
 ### SELinux Denials
 
-If Automaker fails on SELinux-enforced systems:
+If Instabuild fails on SELinux-enforced systems:
 
 **Temporary workaround (testing):**
 
@@ -209,7 +209,7 @@ If Automaker fails on SELinux-enforced systems:
 # Set SELinux to permissive mode
 sudo setenforce 0
 
-# Run Automaker
+# Run Instabuild
 automaker
 
 # Check for denials
@@ -220,11 +220,11 @@ sudo setenforce 1
 ```
 
 **Permanent fix (not recommended for production):**
-Create custom SELinux policy based on ausearch output. For support, see [GitHub Issues](https://github.com/AutoMaker-Org/automaker/issues).
+Create custom SELinux policy based on ausearch output. For support, see [GitHub Issues](https://github.com/AhmedAbdulrahman/instabuild/issues).
 
 ### Port Conflicts
 
-Automaker uses port 3008 for the internal server. If port is already in use:
+Instabuild uses port 3008 for the internal server. If port is already in use:
 
 **Find process using port 3008:**
 
@@ -240,7 +240,7 @@ lsof -i :3008
 sudo kill -9 <PID>
 ```
 
-Or configure Automaker to use different port (see Configuration section).
+Or configure Instabuild to use different port (see Configuration section).
 
 ### Firewall Issues
 
@@ -254,7 +254,7 @@ sudo firewall-cmd --permanent --add-port=3008/tcp
 
 ### GPU/Acceleration
 
-Automaker uses Chromium for rendering. GPU acceleration should work automatically on supported systems.
+Instabuild uses Chromium for rendering. GPU acceleration should work automatically on supported systems.
 
 **Check acceleration:**
 
@@ -335,7 +335,7 @@ rm -rf ~/.cache/automaker
 
 ## Building from Source
 
-To build Automaker from source on Fedora/RHEL:
+To build Instabuild from source on Fedora/RHEL:
 
 **Prerequisites:**
 
@@ -352,8 +352,8 @@ sudo dnf install nodejs npm git
 
 ```bash
 # Clone repository
-git clone https://github.com/AutoMaker-Org/automaker.git
-cd automaker
+git clone https://github.com/AhmedAbdulrahman/instabuild.git
+cd instabuild
 
 # Install dependencies
 npm install
@@ -370,10 +370,10 @@ ls apps/ui/release/*.rpm
 
 See main [README.md](../README.md) for detailed build instructions.
 
-## Updating Automaker
+## Updating Instabuild
 
 **Automatic Updates:**
-Automaker checks for updates on startup. Install available updates through notifications.
+Instabuild checks for updates on startup. Install available updates through notifications.
 
 **Manual Update:**
 
@@ -388,9 +388,9 @@ sudo yum update automaker
 sudo dnf remove automaker
 
 # Download the latest .rpm from releases page
-# https://github.com/AutoMaker-Org/automaker/releases
+# https://github.com/AhmedAbdulrahman/instabuild/releases
 # Then reinstall with:
-# sudo dnf install ./Automaker-<VERSION>-x86_64.rpm
+# sudo dnf install ./Instabuild-<VERSION>-x86_64.rpm
 ```
 
 ## Getting Help
@@ -399,8 +399,8 @@ sudo dnf remove automaker
 
 - [Main README](../README.md) - Project overview
 - [CONTRIBUTING.md](../CONTRIBUTING.md) - Contributing guide
-- [GitHub Issues](https://github.com/AutoMaker-Org/automaker/issues) - Bug reports & feature requests
-- [Discussions](https://github.com/AutoMaker-Org/automaker/discussions) - Questions & community
+- [GitHub Issues](https://github.com/AhmedAbdulrahman/instabuild/issues) - Bug reports & feature requests
+- [Issues](https://github.com/AhmedAbdulrahman/instabuild/issues) - Questions and bug reports
 
 ### Reporting Issues
 
@@ -411,7 +411,7 @@ When reporting Fedora/RHEL issues, include:
 lsb_release -a
 uname -m
 
-# Automaker version
+# Instabuild version
 rpm -qi automaker
 
 # Error output (run from terminal)

@@ -2,7 +2,7 @@
   "name": "@automaker/prompts",
   "version": "1.0.0",
   "type": "module",
-  "description": "AI prompt templates for AutoMaker",
+  "description": "AI prompt templates for Instabuild",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -16,7 +16,7 @@
     "prompts",
     "ai"
   ],
-  "author": "AutoMaker Team",
+  "author": "Instabuild Team",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=22.0.0 <23.0.0"

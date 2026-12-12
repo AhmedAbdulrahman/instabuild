@@ -35,14 +35,14 @@ export function DangerZoneSection({
       <div className="p-6 space-y-4">
         {project ? (
           <>
-            {/* Remove from Automaker */}
+            {/* Remove from Instabuild */}
             {onRemoveFromAutomakerClick && (
               <div className="flex items-start justify-between gap-4 p-4 rounded-xl bg-muted/30 border border-border">
                 <div className="min-w-0">
-                  <p className="font-medium text-foreground">Remove from Automaker</p>
+                  <p className="font-medium text-foreground">Remove from Instabuild</p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Remove this project from Automaker without deleting any files from disk. You can
-                    re-add it later by opening the folder.
+                    Remove this project from Instabuild without deleting any files from disk. You
+                    can re-add it later by opening the folder.
                   </p>
                 </div>
                 <Button

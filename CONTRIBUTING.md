@@ -1,14 +1,14 @@
-# Contributing to Automaker
+# Contributing to Instabuild
 
-Thank you for your interest in contributing to Automaker! We're excited to have you join our community of developers building the future of autonomous AI development.
+Thank you for your interest in contributing to Instabuild! We're excited to have you join our community of developers building the future of autonomous AI development.
 
-Automaker is an autonomous AI development studio that provides a Kanban-based workflow where AI agents implement features in isolated git worktrees. Whether you're fixing bugs, adding features, improving documentation, or suggesting ideas, your contributions help make this project better for everyone.
+Instabuild is an autonomous AI development studio that provides a Kanban-based workflow where AI agents implement features in isolated git worktrees. Whether you're fixing bugs, adding features, improving documentation, or suggesting ideas, your contributions help make this project better for everyone.
 
-This guide will help you get started with contributing to Automaker. Please take a moment to read through these guidelines to ensure a smooth contribution process.
+This guide will help you get started with contributing to Instabuild. Please take a moment to read through these guidelines to ensure a smooth contribution process.
 
 ## Contribution License Agreement
 
-**Important:** By submitting, pushing, or contributing any code, documentation, pull requests, issues, or other materials to the Automaker project, you agree to assign all right, title, and interest in and to your contributions, including all copyrights, patents, and other intellectual property rights, to the Core Contributors of Automaker. This assignment is irrevocable and includes the right to use, modify, distribute, and monetize your contributions in any manner.
+**Important:** By submitting, pushing, or contributing any code, documentation, pull requests, issues, or other materials to the Instabuild project, you agree to assign all right, title, and interest in and to your contributions, including all copyrights, patents, and other intellectual property rights, to the Core Contributors of Instabuild. This assignment is irrevocable and includes the right to use, modify, distribute, and monetize your contributions in any manner.
 
 **You understand and agree that you will have no right to receive any royalties, compensation, or other financial benefits from any revenue, income, or commercial use generated from your contributed code or any derivative works thereof.** All contributions are made without expectation of payment or financial return.
 
@@ -16,7 +16,7 @@ For complete details on contribution terms and rights assignment, please review 
 
 ## Table of Contents
 
-- [Contributing to Automaker](#contributing-to-automaker)
+- [Contributing to Instabuild](#contributing-to-instabuild)
   - [Table of Contents](#table-of-contents)
   - [Getting Started](#getting-started)
     - [Prerequisites](#prerequisites)
@@ -24,7 +24,7 @@ For complete details on contribution terms and rights assignment, please review 
     - [Development Setup](#development-setup)
     - [Project Structure](#project-structure)
   - [Pull Request Process](#pull-request-process)
-    - [Branching Strategy (RC Branches)](#branching-strategy-rc-branches)
+    - [Branching Strategy](#branching-strategy)
     - [Branch Naming Convention](#branch-naming-convention)
     - [Commit Message Format](#commit-message-format)
     - [Submitting a Pull Request](#submitting-a-pull-request)
@@ -68,7 +68,7 @@ For complete details on contribution terms and rights assignment, please review 
 
 ### Prerequisites
 
-Before contributing to Automaker, ensure you have the following installed on your system:
+Before contributing to Instabuild, ensure you have the following installed on your system:
 
 - **Node.js 18+** (tested with Node.js 22)
   - Download from [nodejs.org](https://nodejs.org/)
@@ -88,31 +88,31 @@ Before contributing to Automaker, ensure you have the following installed on you
 ### Fork and Clone
 
 1. **Fork the repository** on GitHub
-   - Navigate to [https://github.com/AutoMaker-Org/automaker](https://github.com/AutoMaker-Org/automaker)
+   - Navigate to [https://github.com/AhmedAbdulrahman/instabuild](https://github.com/AhmedAbdulrahman/instabuild)
    - Click the "Fork" button in the top-right corner
    - This creates your own copy of the repository
 
 2. **Clone your fork locally**
 
    ```bash
-   git clone https://github.com/YOUR_USERNAME/automaker.git
-   cd automaker
+   git clone https://github.com/YOUR_USERNAME/instabuild.git
+   cd instabuild
    ```
 
 3. **Add the upstream remote** to keep your fork in sync
 
    ```bash
-   git remote add upstream https://github.com/AutoMaker-Org/automaker.git
+   git remote add upstream https://github.com/AhmedAbdulrahman/instabuild.git
    ```
 
 4. **Verify remotes**
    ```bash
    git remote -v
    # Should show:
-   # origin    https://github.com/YOUR_USERNAME/automaker.git (fetch)
-   # origin    https://github.com/YOUR_USERNAME/automaker.git (push)
-   # upstream  https://github.com/AutoMaker-Org/automaker.git (fetch)
-   # upstream  https://github.com/AutoMaker-Org/automaker.git (push)
+   # origin    https://github.com/YOUR_USERNAME/instabuild.git (fetch)
+   # origin    https://github.com/YOUR_USERNAME/instabuild.git (push)
+   # upstream  https://github.com/AhmedAbdulrahman/instabuild.git (fetch)
+   # upstream  https://github.com/AhmedAbdulrahman/instabuild.git (push)
    ```
 
 ### Development Setup
@@ -155,10 +155,10 @@ Before contributing to Automaker, ensure you have the following installed on you
 
 ### Project Structure
 
-Automaker is organized as an npm workspace monorepo:
+Instabuild is organized as an npm workspace monorepo:
 
 ```
-automaker/
+instabuild/
 ├── apps/
 │   ├── ui/              # React + Vite + Electron frontend
 │   └── server/          # Express + WebSocket backend
@@ -187,34 +187,9 @@ automaker/
 
 This section covers everything you need to know about contributing changes through pull requests, from creating your branch to getting your code merged.
 
-### Branching Strategy (RC Branches)
+### Branching Strategy
 
-Automaker uses **Release Candidate (RC) branches** for all development work. Understanding this workflow is essential before contributing.
-
-**How it works:**
-
-1. **All development happens on RC branches** - We maintain version-specific RC branches (e.g., `v0.10.0rc`, `v0.11.0rc`) where all active development occurs
-2. **RC branches are eventually merged to main** - Once an RC branch is stable and ready for release, it gets merged into `main`
-3. **Main branch is for releases only** - The `main` branch contains only released, stable code
-
-**Before creating a PR:**
-
-1. **Check for the latest RC branch** - Before starting work, check the repository for the current RC branch:
-
-   ```bash
-   git fetch upstream
-   git branch -r | grep rc
-   ```
-
-2. **Base your work on the RC branch** - Create your feature branch from the latest RC branch, not from `main`:
-
-   ```bash
-   # Find the latest RC branch (e.g., v0.11.0rc)
-   git checkout upstream/v0.11.0rc
-   git checkout -b feature/your-feature-name
-   ```
-
-3. **Target the RC branch in your PR** - When opening your pull request, set the base branch to the current RC branch, not `main`
+All development happens on short-lived branches off `main`, and every pull request targets `main`.
 
 **Example workflow:**
 
@@ -222,23 +197,17 @@ Automaker uses **Release Candidate (RC) branches** for all development work. Und
 # 1. Fetch latest changes
 git fetch upstream
 
-# 2. Check for RC branches
-git branch -r | grep rc
-# Output: upstream/v0.11.0rc
+# 2. Create your branch from main
+git checkout -b feature/add-dark-mode upstream/main
 
-# 3. Create your branch from the RC
-git checkout -b feature/add-dark-mode upstream/v0.11.0rc
-
-# 4. Make your changes and commit
+# 3. Make your changes and commit
 git commit -m "feat: Add dark mode support"
 
-# 5. Push to your fork
+# 4. Push to your fork
 git push origin feature/add-dark-mode
 
-# 6. Open PR targeting the RC branch (v0.11.0rc), NOT main
+# 5. Open a PR targeting main
 ```
-
-**Important:** PRs opened directly against `main` will be asked to retarget to the current RC branch.
 
 ### Branch Naming Convention
 
@@ -329,14 +298,14 @@ Follow these steps to submit your contribution:
 
 #### 1. Prepare Your Changes
 
-Ensure you've synced with the latest upstream changes from the RC branch:
+Ensure you've synced with the latest upstream changes from `main`:
 
 ```bash
 # Fetch latest changes from upstream
 git fetch upstream
 
-# Rebase your branch on the current RC branch (if needed)
-git rebase upstream/v0.11.0rc  # Use the current RC branch name
+# Rebase your branch on main (if needed)
+git rebase upstream/main
 ```
 
 #### 2. Run Pre-submission Checks
@@ -368,19 +337,19 @@ git push origin feature/your-feature-name
 
 1. Go to your fork on GitHub
 2. Click "Compare & pull request" for your branch
-3. **Important:** Set the base repository to `AutoMaker-Org/automaker` and the base branch to the **current RC branch** (e.g., `v0.11.0rc`), not `main`
+3. **Important:** Set the base repository to `AhmedAbdulrahman/instabuild` and the base branch to `main`
 4. Fill out the PR template completely
 
 #### PR Requirements Checklist
 
 Your PR should include:
 
-- [ ] **Targets the current RC branch** (not `main`) - see [Branching Strategy](#branching-strategy-rc-branches)
+- [ ] **Targets `main`** - see [Branching Strategy](#branching-strategy)
 - [ ] **Clear title** describing the change (use conventional commit format)
 - [ ] **Description** explaining what changed and why
 - [ ] **Link to related issue** (if applicable): `Closes #123` or `Fixes #456`
 - [ ] **All CI checks passing** (format, lint, build, tests)
-- [ ] **No merge conflicts** with the RC branch
+- [ ] **No merge conflicts** with `main`
 - [ ] **Tests included** for new functionality
 - [ ] **Documentation updated** if adding/changing public APIs
 
@@ -389,7 +358,7 @@ Your PR should include:
 ```markdown
 ## Summary
 
-This PR adds dark mode support to the Automaker UI.
+This PR adds dark mode support to the Instabuild UI.
 
 - Implements theme toggle in settings panel
 - Adds CSS custom properties for theme colors
@@ -460,13 +429,13 @@ If your PR seems stuck:
 
 ## Code Style Guidelines
 
-Automaker uses automated tooling to enforce code style. Run `npm run format` to format code and `npm run lint` to check for issues. Pre-commit hooks automatically format staged files before committing.
+Instabuild uses automated tooling to enforce code style. Run `npm run format` to format code and `npm run lint` to check for issues. Pre-commit hooks automatically format staged files before committing.
 
 ---
 
 ## Testing Requirements
 
-Testing helps prevent regressions. Automaker uses **Playwright** for end-to-end testing and **Vitest** for unit tests.
+Testing helps prevent regressions. Instabuild uses **Playwright** for end-to-end testing and **Vitest** for unit tests.
 
 ### Running Tests
 
@@ -559,7 +528,7 @@ npx vitest --watch
 
 ### CI/CD Pipeline
 
-Automaker uses **GitHub Actions** for continuous integration. Every pull request triggers automated checks.
+Instabuild uses **GitHub Actions** for continuous integration. Every pull request triggers automated checks.
 
 #### CI Checks
 
@@ -574,7 +543,7 @@ The following checks must pass before your PR can be merged:
 
 #### CI Testing Environment
 
-For CI environments, Automaker supports a mock agent mode:
+For CI environments, Instabuild supports a mock agent mode:
 
 ```bash
 # Enable mock agent mode for CI testing
@@ -628,7 +597,7 @@ When reporting a bug, please provide as much information as possible to help us 
 #### Before Reporting
 
 1. **Search existing issues** - Check if the bug has already been reported
-2. **Try the latest version** - Make sure you're running the latest version of Automaker
+2. **Try the latest version** - Make sure you're running the latest version of Instabuild
 3. **Reproduce the issue** - Verify you can consistently reproduce the bug
 
 #### Bug Report Template
@@ -639,7 +608,7 @@ When creating a bug report, include:
 - **Environment:**
   - Operating System and version
   - Node.js version (`node --version`)
-  - Automaker version or commit hash
+  - Instabuild version or commit hash
 - **Steps to Reproduce:** Numbered list of steps to reproduce the bug
 - **Expected Behavior:** What you expected to happen
 - **Actual Behavior:** What actually happened
@@ -654,7 +623,7 @@ When creating a bug report, include:
 
 - OS: Windows 11
 - Node.js: 22.11.0
-- Automaker: commit abc1234
+- Instabuild: commit abc1234
 
 ### Steps to Reproduce
 
@@ -678,12 +647,12 @@ The UI shows "Connection lost" and the card doesn't move.
 
 ### Feature Requests
 
-We welcome ideas for improving Automaker! Here's how to submit a feature request:
+We welcome ideas for improving Instabuild! Here's how to submit a feature request:
 
 #### Before Requesting
 
 1. **Check existing issues** - Your idea may already be proposed or in development
-2. **Consider scope** - Think about whether the feature fits Automaker's mission as an autonomous AI development studio
+2. **Consider scope** - Think about whether the feature fits Instabuild's mission as an autonomous AI development studio
 
 #### Feature Request Template
 
@@ -737,4 +706,4 @@ For license and contribution terms, see the [LICENSE](LICENSE) file in the repos
 
 ---
 
-Thank you for contributing to Automaker!
+Thank you for contributing to Instabuild!

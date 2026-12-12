@@ -194,7 +194,7 @@ export class InitScriptService {
     // Build safe environment - only pass necessary variables, not all of process.env
     // This prevents exposure of sensitive credentials like ANTHROPIC_API_KEY
     const safeEnv: Record<string, string> = {
-      // Automaker-specific variables
+      // Instabuild-specific variables
       AUTOMAKER_PROJECT_PATH: projectPath,
       AUTOMAKER_WORKTREE_PATH: worktreePath,
       AUTOMAKER_BRANCH: branch,

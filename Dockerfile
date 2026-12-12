@@ -1,4 +1,4 @@
-# Automaker Multi-Stage Dockerfile
+# Instabuild Multi-Stage Dockerfile
 # Single Dockerfile for both server and UI builds
 # Usage:
 #   docker build --target server -t automaker-server .

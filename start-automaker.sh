@@ -1,5 +1,5 @@
 #!/bin/bash
-# Automaker TUI Launcher - Interactive menu for launching Automaker in different modes
+# Instabuild TUI Launcher - Interactive menu for launching Instabuild in different modes
 # Supports: Web Browser, Desktop (Electron), Docker Dev, Electron + Docker API
 # Platforms: Linux, macOS, Windows (Git Bash, WSL, MSYS2, Cygwin)
 # Features: Terminal responsiveness, history, pre-flight checks, port management
@@ -14,7 +14,7 @@ if [ -f .env ]; then
     . ./.env
     set +a
 fi
-APP_NAME="Automaker"
+APP_NAME="Instabuild"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HISTORY_FILE="${HOME}/.automaker_launcher_history"
 MIN_TERM_WIDTH=70
@@ -126,7 +126,7 @@ PRODUCTION_MODE=false
 
 show_help() {
     cat << 'EOF'
-Automaker TUI Launcher - Interactive development environment starter
+Instabuild TUI Launcher - Interactive development environment starter
 
 USAGE:
   start-automaker.sh [MODE] [OPTIONS]
@@ -182,7 +182,7 @@ EOF
 }
 
 show_version() {
-    echo "Automaker Launcher $VERSION"
+    echo "Instabuild Launcher $VERSION"
     echo "Node.js: $(node -v 2>/dev/null || echo 'not installed')"
     echo "Bash: ${BASH_VERSION%.*}"
 }
@@ -385,8 +385,8 @@ check_running_electron() {
         # Windows: look for electron.exe or Automaker.exe
         electron_pids=$(tasklist 2>/dev/null | grep -iE "electron|automaker" | awk '{print $2}' | tr '\n' ' ' || true)
     else
-        # Unix: look for electron or Automaker processes
-        electron_pids=$(pgrep -f "electron.*automaker|Automaker" 2>/dev/null | tr '\n' ' ' || true)
+        # Unix: look for electron or Instabuild processes
+        electron_pids=$(pgrep -f "electron.*automaker|Instabuild" 2>/dev/null | tr '\n' ' ' || true)
     fi
 
     if [ -n "$electron_pids" ] && [ "$electron_pids" != " " ]; then
@@ -419,7 +419,7 @@ check_running_electron() {
                         taskkill //F //IM "Automaker.exe" 2>/dev/null || true
                     else
                         pkill -f "electron.*automaker" 2>/dev/null || true
-                        pkill -f "Automaker" 2>/dev/null || true
+                        pkill -f "Instabuild" 2>/dev/null || true
                     fi
                     sleep 1
                     center_print "✓ Electron stopped" "$C_GREEN"
@@ -1046,7 +1046,7 @@ launch_sequence() {
     spinner "Starting $mode_name..."
 
     echo ""
-    local msg="Automaker is ready!"
+    local msg="Instabuild is ready!"
     local pad=$(( (TERM_COLS - ${#msg}) / 2 ))
     printf "%${pad}s${C_GREEN}${BOLD}%s${RESET}\n" "" "$msg"
 

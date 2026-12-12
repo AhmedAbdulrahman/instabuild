@@ -1,6 +1,6 @@
 {
-  "name": "Automaker - Autonomous AI Development Studio",
-  "short_name": "Automaker",
+  "name": "Instabuild - Autonomous AI Development Studio",
+  "short_name": "Instabuild",
   "description": "Build software autonomously with AI agents",
   "start_url": "/",
   "display": "standalone",

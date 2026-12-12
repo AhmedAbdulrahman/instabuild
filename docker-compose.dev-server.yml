@@ -1,4 +1,4 @@
-# Automaker Docker Compose - Server Only (Development Mode)
+# Instabuild Docker Compose - Server Only (Development Mode)
 # Runs only the backend API in a container for use with local Electron.
 #
 # Usage:

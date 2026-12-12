@@ -2,12 +2,12 @@
   "name": "@automaker/ui",
   "version": "1.0.0",
   "description": "An autonomous AI development studio that helps you build software faster using AI-powered agents",
-  "homepage": "https://github.com/AutoMaker-Org/automaker",
+  "homepage": "https://github.com/AhmedAbdulrahman/instabuild",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AutoMaker-Org/automaker.git"
+    "url": "https://github.com/AhmedAbdulrahman/instabuild.git"
   },
-  "author": "AutoMaker Team",
+  "author": "Instabuild Team",
   "license": "SEE LICENSE IN LICENSE",
   "desktopName": "automaker.desktop",
   "private": true,
@@ -170,7 +170,7 @@
   },
   "build": {
     "appId": "com.automaker.app",
-    "productName": "Automaker",
+    "productName": "Instabuild",
     "artifactName": "${productName}-${version}-${arch}.${ext}",
     "npmRebuild": false,
     "publish": null,
@@ -289,7 +289,7 @@
         "libuuid"
       ],
       "compression": "xz",
-      "vendor": "AutoMaker Team",
+      "vendor": "Instabuild Team",
       "afterInstall": "scripts/rpm-after-install.sh"
     },
     "nsis": {

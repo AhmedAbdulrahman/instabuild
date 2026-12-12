@@ -293,9 +293,9 @@ export async function ensureUserCustomFile(projectPath: string): Promise<void> {
   } catch {
     // File doesn't exist, create it
     const content = `#!/bin/sh
-# Automaker User Customizations
+# Instabuild User Customizations
 # Add your custom shell configuration here
-# This file will not be overwritten by Automaker
+# This file will not be overwritten by Instabuild
 
 # Example: Add custom aliases
 # alias myalias='command'

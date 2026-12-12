@@ -1,6 +1,6 @@
-# Adding New Cursor Models to AutoMaker
+# Adding New Cursor Models to Instabuild
 
-This guide explains how to add new Cursor CLI models to AutoMaker. The process involves updating a single file with automatic propagation to the UI.
+This guide explains how to add new Cursor CLI models to Instabuild. The process involves updating a single file with automatic propagation to the UI.
 
 ## Overview
 

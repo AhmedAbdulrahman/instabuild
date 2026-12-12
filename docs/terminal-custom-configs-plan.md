@@ -2,7 +2,7 @@
 
 ## Overview
 
-Implement custom shell configuration files (.bashrc, .zshrc) that automatically sync with Automaker's 40 themes, providing a seamless terminal experience where prompt colors match the app theme. This is an **opt-in feature** that creates configs in `.automaker/terminal/` without modifying user's existing RC files.
+Implement custom shell configuration files (.bashrc, .zshrc) that automatically sync with Instabuild's 40 themes, providing a seamless terminal experience where prompt colors match the app theme. This is an **opt-in feature** that creates configs in `.automaker/terminal/` without modifying user's existing RC files.
 
 ## Architecture
 
@@ -83,14 +83,14 @@ export function getThemeANSIColors(terminalTheme: TerminalTheme): ANSIColors;
 
 ```bash
 #!/bin/bash
-# Automaker Terminal Configuration v1.0
+# Instabuild Terminal Configuration v1.0
 
 # Source user's original bashrc first
 if [ -f "$HOME/.bashrc" ]; then
     source "$HOME/.bashrc"
 fi
 
-# Load Automaker theme colors
+# Load Instabuild theme colors
 AUTOMAKER_THEME="${AUTOMAKER_THEME:-dark}"
 if [ -f "${BASH_SOURCE%/*}/themes/$AUTOMAKER_THEME.sh" ]; then
     source "${BASH_SOURCE%/*}/themes/$AUTOMAKER_THEME.sh"
@@ -272,7 +272,7 @@ const DEFAULT_TERMINAL_CONFIG = {
 
 - When `promptTheme` starts with `omp-` and `oh-my-posh` is available, the generated RC files will
   initialize oh-my-posh with the selected theme name.
-- If oh-my-posh is not installed, the prompt falls back to the Automaker-built prompt format.
+- If oh-my-posh is not installed, the prompt falls back to the Instabuild-built prompt format.
 - `POSH_THEMES_PATH` is exported to the standard user themes directory so themes resolve offline.
 
 ### Step 4: Modify Terminal Service

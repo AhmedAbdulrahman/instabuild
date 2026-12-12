@@ -1,5 +1,5 @@
 /**
- * Centralized port configuration for AutoMaker
+ * Centralized port configuration for Instabuild
  *
  * Re-exports from @automaker/types for backward compatibility.
  * The canonical definition is in @automaker/types to allow browser-safe imports.

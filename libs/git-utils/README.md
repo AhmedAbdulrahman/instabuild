@@ -1,6 +1,6 @@
 # @automaker/git-utils
 
-Git operations and utilities for AutoMaker.
+Git operations and utilities for Instabuild.
 
 ## Overview
 

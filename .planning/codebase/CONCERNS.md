@@ -168,7 +168,7 @@
 **@anthropic-ai/claude-agent-sdk 0.1.x:**
 
 - Risk: Pre-1.0 version; SDK API may change in future releases; limited version stability guarantees
-- Impact: Breaking changes could require significant refactoring; feature additions in SDK may not align with Automaker roadmap
+- Impact: Breaking changes could require significant refactoring; feature additions in SDK may not align with Instabuild roadmap
 - Migration plan: Pin to specific 0.1.x version; review SDK changelogs before upgrades; maintain SDK compatibility tests; consider fallback implementation for critical paths
 
 **@openai/codex-sdk 0.77.x:**

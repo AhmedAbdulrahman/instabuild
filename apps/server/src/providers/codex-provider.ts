@@ -223,13 +223,13 @@ async function resolveCodexExecutionPlan(options: ExecuteOptions): Promise<Codex
   // use the CLI regardless of whether an API key is also stored.
   // hasOAuthToken = OAuth session from `codex login`
   // authIndicators.hasApiKey = API key stored in Codex's own auth file (via `codex login --api-key`)
-  // Both are "CLI-native" auth — distinct from an API key stored in Automaker's credentials.
+  // Both are "CLI-native" auth — distinct from an API key stored in Instabuild's credentials.
   const hasCliNativeAuth = authIndicators.hasOAuthToken || authIndicators.hasApiKey;
   const sdkEligible = isSdkEligible(options);
 
   // If CLI is available and the user authenticated via the CLI (`codex login`),
   // prefer CLI mode over SDK. This ensures `codex login` sessions take priority
-  // over API keys stored in Automaker's credentials.
+  // over API keys stored in Instabuild's credentials.
   if (cliAvailable && hasCliNativeAuth) {
     return {
       mode: CODEX_EXECUTION_MODE_CLI,

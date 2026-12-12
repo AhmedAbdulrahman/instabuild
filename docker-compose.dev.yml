@@ -1,5 +1,5 @@
-# Automaker Docker Compose - Development Mode
-# Runs Automaker with live reload for development.
+# Instabuild Docker Compose - Development Mode
+# Runs Instabuild with live reload for development.
 # Source code is volume mounted for instant changes.
 #
 # Usage:

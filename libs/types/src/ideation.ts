@@ -1,5 +1,5 @@
 /**
- * Ideation types for AutoMaker brainstorming and idea management
+ * Ideation types for Instabuild brainstorming and idea management
  */
 
 // ============================================================================

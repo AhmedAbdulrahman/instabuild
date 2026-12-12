@@ -1,7 +1,7 @@
 /**
  * @automaker/spec-parser
  *
- * XML spec parser for AutoMaker - parses and generates app_spec.txt XML.
+ * XML spec parser for Instabuild - parses and generates app_spec.txt XML.
  * This package provides utilities for:
  * - Parsing XML spec content into SpecOutput objects
  * - Converting SpecOutput objects back to XML

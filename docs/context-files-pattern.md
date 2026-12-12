@@ -1,6 +1,6 @@
 # Context Files System
 
-This document describes how context files work in Automaker and how to use them in agent prompts.
+This document describes how context files work in Instabuild and how to use them in agent prompts.
 
 ## Overview
 
