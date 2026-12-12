@@ -1676,6 +1676,13 @@ export interface ProjectSettings {
    */
   alwaysUseWorktreeDropdown?: boolean;
 
+  // Branch Pattern
+  /**
+   * How Feature branches are named in this Project (see GLOSSARY: Branch Pattern).
+   * Detected from the repository and confirmed once by the user. Undefined = default pattern.
+   */
+  branchPattern?: import('./branch-pattern.js').BranchPatternSettings;
+
   // Session Tracking
   /** Last chat session selected in this project */
   lastSelectedSessionId?: string;

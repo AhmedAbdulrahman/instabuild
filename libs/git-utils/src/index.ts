@@ -31,3 +31,29 @@ export { getConflictFiles } from './conflict.js';
 
 // Export branch utilities
 export { getCurrentBranch } from './branch.js';
+
+// Export Branch Pattern utilities
+export {
+  DEFAULT_BRANCH_PATTERN_SETTINGS,
+  slugifyBranchTitle,
+  normalizeIssueKey,
+  resolveBranchType,
+  renderBranchPattern,
+  compileBranchNameRule,
+  checkBranchNameRule,
+  buildBranchName,
+  pickAvailableBranchName,
+  type BuildBranchNameResult,
+} from './branch-pattern.js';
+export {
+  createRepoReader,
+  inferSettingsFromRule,
+  inferPatternFromExample,
+  inferFromInstructionText,
+  inferFromBranchNames,
+  extractRegexCandidates,
+  detectEnforcingRule,
+  detectBranchPattern,
+  BRANCH_INSTRUCTION_FILES,
+  type RepoReader,
+} from './branch-pattern-detect.js';
