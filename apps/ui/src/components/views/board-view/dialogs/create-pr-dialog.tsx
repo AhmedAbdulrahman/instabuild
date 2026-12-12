@@ -35,6 +35,10 @@ import { toast } from 'sonner';
 import { useWorktreeBranches } from '@/hooks/queries';
 import { ModelOverrideTrigger, useModelOverride } from '@/components/shared';
 import { resolveModelString } from '@automaker/model-resolver';
+import type { PRTemplateInfo } from '@/types/electron';
+
+/** Select value for "don't use the repo's PR template" (Select items can't use '') */
+const NO_TEMPLATE = '__none__';
 
 interface RemoteInfo {
   name: string;
@@ -97,6 +101,17 @@ export function CreatePRDialog({
   useEffect(() => {
     selectedTargetRemoteRef.current = selectedTargetRemote;
   }, [selectedTargetRemote]);
+
+  // PR templates found in the repo; the first is the default
+  const [prTemplates, setPrTemplates] = useState<PRTemplateInfo[]>([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(NO_TEMPLATE);
+  // undefined = no templates in the repo (server keeps its default behaviour)
+  const templateIdForApi =
+    prTemplates.length === 0
+      ? undefined
+      : selectedTemplateId === NO_TEMPLATE
+        ? ''
+        : selectedTemplateId;
 
   // Generate description state
   const [isGeneratingDescription, setIsGeneratingDescription] = useState(false);
@@ -279,6 +294,25 @@ export function CreatePRDialog({
     }
   }, [open, worktree, fetchRemotes]);
 
+  // Fetch the repo's PR templates when the dialog opens
+  useEffect(() => {
+    if (!open || !worktree) return;
+    let cancelled = false;
+    getHttpApiClient()
+      .worktree.listPRTemplates(worktree.path)
+      .then((result) => {
+        if (cancelled || !result.success || !result.templates) return;
+        setPrTemplates(result.templates);
+        setSelectedTemplateId(result.templates[0]?.id ?? NO_TEMPLATE);
+      })
+      .catch(() => {
+        // Silently fail - the PR is created without a template, as before
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, worktree]);
+
   // Common state reset function to avoid duplication
   const resetState = useCallback(() => {
     setTitle('');
@@ -295,6 +329,8 @@ export function CreatePRDialog({
     setSelectedTargetRemote('');
     setIsGeneratingDescription(false);
     setIsDescriptionExpanded(false);
+    setPrTemplates([]);
+    setSelectedTemplateId(NO_TEMPLATE);
     operationCompletedRef.current = false;
   }, [defaultBaseBranch]);
 
@@ -325,7 +361,8 @@ export function CreatePRDialog({
         branchNameForApi,
         resolveModelString(prDescriptionModelOverride.effectiveModel),
         prDescriptionModelOverride.effectiveModelEntry.thinkingLevel,
-        prDescriptionModelOverride.effectiveModelEntry.providerId
+        prDescriptionModelOverride.effectiveModelEntry.providerId,
+        { projectPath: projectPath || undefined, templateId: templateIdForApi }
       );
 
       if (result.success) {
@@ -379,8 +416,10 @@ export function CreatePRDialog({
       const result = await api.worktree.createPR(worktree.path, {
         projectPath: projectPath || undefined,
         commitMessage: commitMessage || undefined,
-        prTitle: title || worktree.branch,
-        prBody: body || `Changes from branch ${worktree.branch}`,
+        // Left empty, the server fills the PR template or uses its default
+        prTitle: title || undefined,
+        prBody: body || undefined,
+        templateId: templateIdForApi,
         baseBranch: baseBranchForApi,
         draft: isDraft,
         remote: selectedRemote || undefined,
@@ -649,6 +688,40 @@ export function CreatePRDialog({
                   onChange={(e) => setTitle(e.target.value)}
                 />
               </div>
+
+              {prTemplates.length > 0 && (
+                <div className="grid gap-2">
+                  <Label htmlFor="pr-template-select">PR Template</Label>
+                  <Select value={selectedTemplateId} onValueChange={setSelectedTemplateId}>
+                    <SelectTrigger id="pr-template-select" data-testid="pr-template-select">
+                      <SelectValue placeholder="Select a template" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {prTemplates.map((template) => (
+                        <SelectItem
+                          key={template.id}
+                          value={template.id}
+                          description={
+                            <span className="text-xs text-muted-foreground truncate max-w-[300px]">
+                              {template.id}
+                            </span>
+                          }
+                        >
+                          <span className="font-medium">{template.name}</span>
+                        </SelectItem>
+                      ))}
+                      <SelectItem value={NO_TEMPLATE}>
+                        <span className="font-medium">No template</span>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    {selectedTemplateId === NO_TEMPLATE
+                      ? 'The description uses the default Summary and Changes sections'
+                      : 'The AI fills this template; left empty, it is filled when the PR is created'}
+                  </p>
+                </div>
+              )}
 
               <div className="grid gap-2">
                 <div className="flex items-center justify-between">

@@ -205,6 +205,8 @@ export interface CreatePROptions {
   remote?: string;
   /** Remote to create the PR against (e.g. upstream). If not specified, inferred from repo setup. */
   targetRemote?: string;
+  /** PR template to fill when no body is given; '' for none, omit for the default */
+  templateId?: string;
 }
 
 // Re-export types from electron.d.ts for external use
@@ -2325,6 +2327,11 @@ function createMockWorktreeAPI(): WorktreeAPI {
         title: 'Add new feature implementation',
         body: '## Summary\n- Added new feature\n\n## Changes\n- Implementation details here',
       };
+    },
+
+    listPRTemplates: async (worktreePath: string) => {
+      console.log('[Mock] Listing PR templates for:', worktreePath);
+      return { success: true, templates: [] };
     },
 
     push: async (
