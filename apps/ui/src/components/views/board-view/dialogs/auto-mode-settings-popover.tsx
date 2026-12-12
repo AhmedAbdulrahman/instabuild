@@ -1,20 +1,15 @@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
-import { FastForward, Bot, Settings2 } from 'lucide-react';
+import { Bot, Settings2 } from 'lucide-react';
 
 interface AutoModeSettingsPopoverProps {
-  skipVerificationInAutoMode: boolean;
-  onSkipVerificationChange: (value: boolean) => void;
   maxConcurrency: number;
   runningAgentsCount: number;
   onConcurrencyChange: (value: number) => void;
 }
 
 export function AutoModeSettingsPopover({
-  skipVerificationInAutoMode,
-  onSkipVerificationChange,
   maxConcurrency,
   runningAgentsCount,
   onConcurrencyChange,
@@ -64,30 +59,6 @@ export function AutoModeSettingsPopover({
               Higher values process more features in parallel but use more API resources.
             </p>
           </div>
-
-          {/* Skip Verification Setting */}
-          <div className="flex items-center justify-between gap-3 p-2 rounded-md bg-secondary/50">
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <FastForward className="w-4 h-4 text-brand-500 shrink-0" />
-              <Label
-                htmlFor="skip-verification-toggle"
-                className="text-xs font-medium cursor-pointer"
-              >
-                Skip verification requirement
-              </Label>
-            </div>
-            <Switch
-              id="skip-verification-toggle"
-              checked={skipVerificationInAutoMode}
-              onCheckedChange={onSkipVerificationChange}
-              data-testid="skip-verification-toggle"
-            />
-          </div>
-
-          <p className="text-[10px] text-muted-foreground leading-relaxed">
-            When enabled, auto mode will grab features even if their dependencies are not verified,
-            as long as they are not currently running.
-          </p>
         </div>
       </PopoverContent>
     </Popover>

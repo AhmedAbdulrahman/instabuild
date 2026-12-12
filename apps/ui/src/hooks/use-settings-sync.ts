@@ -62,7 +62,6 @@ const SETTINGS_FIELDS_TO_SYNC = [
   'autoModeByWorktree', // Per-worktree auto mode settings (only maxConcurrency is persisted)
   'defaultSkipTests',
   'enableDependencyBlocking',
-  'skipVerificationInAutoMode',
   'mergePostAction',
   'useWorktrees',
   'defaultPlanningMode',
@@ -795,7 +794,6 @@ export async function refreshSettingsFromServer(): Promise<boolean> {
       autoModeByWorktree: restoredAutoModeByWorktree,
       defaultSkipTests: serverSettings.defaultSkipTests,
       enableDependencyBlocking: serverSettings.enableDependencyBlocking,
-      skipVerificationInAutoMode: serverSettings.skipVerificationInAutoMode,
       mergePostAction: serverSettings.mergePostAction ?? null,
       useWorktrees: serverSettings.useWorktrees,
       defaultPlanningMode: serverSettings.defaultPlanningMode,

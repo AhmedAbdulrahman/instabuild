@@ -5,7 +5,7 @@ import {
   HeaderActionsPanel,
   HeaderActionsPanelTrigger,
 } from '@/components/ui/header-actions-panel';
-import { Bot, Wand2, GitBranch, Zap, FastForward } from 'lucide-react';
+import { Bot, Wand2, GitBranch, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { MobileUsageBar } from './mobile-usage-bar';
 
@@ -23,8 +23,6 @@ interface HeaderMobileMenuProps {
   // Auto mode
   isAutoModeRunning: boolean;
   onAutoModeToggle: (enabled: boolean) => void;
-  skipVerificationInAutoMode: boolean;
-  onSkipVerificationChange: (value: boolean) => void;
   // Plan button
   onOpenPlanDialog: () => void;
   // Usage bar visibility
@@ -44,8 +42,6 @@ export function HeaderMobileMenu({
   onConcurrencyChange,
   isAutoModeRunning,
   onAutoModeToggle,
-  skipVerificationInAutoMode,
-  onSkipVerificationChange,
   onOpenPlanDialog,
   showClaudeUsage,
   showCodexUsage,
@@ -100,25 +96,6 @@ export function HeaderMobileMenu({
                 onCheckedChange={onAutoModeToggle}
                 onClick={(e) => e.stopPropagation()}
                 data-testid="mobile-auto-mode-toggle"
-              />
-            </div>
-
-            {/* Skip Verification Toggle */}
-            <div
-              className="flex items-center justify-between p-3 pl-9 cursor-pointer hover:bg-accent/50 border-t border-border/30 transition-colors"
-              onClick={() => onSkipVerificationChange(!skipVerificationInAutoMode)}
-              data-testid="mobile-skip-verification-toggle-container"
-            >
-              <div className="flex items-center gap-2">
-                <FastForward className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm text-muted-foreground">Skip Verification</span>
-              </div>
-              <Switch
-                id="mobile-skip-verification-toggle"
-                checked={skipVerificationInAutoMode}
-                onCheckedChange={onSkipVerificationChange}
-                onClick={(e) => e.stopPropagation()}
-                data-testid="mobile-skip-verification-toggle"
               />
             </div>
 
