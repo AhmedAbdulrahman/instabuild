@@ -39,6 +39,8 @@ import type {
   IdeationStreamEvent,
   IdeationAnalysisEvent,
   Notification,
+  BranchNameInput,
+  BranchPatternSettings,
 } from '@automaker/types';
 import type { Message, SessionListItem } from '@/types/electron';
 import type {
@@ -2267,6 +2269,12 @@ export class HttpApiClient implements ElectronAPI {
     list: (projectPath: string) => this.post('/api/worktree/list', { projectPath }),
     listAll: (projectPath: string, includeDetails?: boolean, forceRefreshGitHub?: boolean) =>
       this.post('/api/worktree/list', { projectPath, includeDetails, forceRefreshGitHub }),
+    generateBranchName: (projectPath: string, input: BranchNameInput) =>
+      this.post('/api/worktree/branch-name', { projectPath, ...input }),
+    detectBranchPattern: (projectPath: string) =>
+      this.post('/api/worktree/branch-pattern/detect', { projectPath }),
+    previewBranchPattern: (settings: BranchPatternSettings) =>
+      this.post('/api/worktree/branch-pattern/preview', { settings }),
     create: (projectPath: string, branchName: string, baseBranch?: string) =>
       this.post('/api/worktree/create', {
         projectPath,
@@ -2851,6 +2859,7 @@ export class HttpApiClient implements ElectronAPI {
         alwaysUseWorktreeDropdown?: boolean;
         lastSelectedSessionId?: string;
         testCommand?: string;
+        branchPattern?: BranchPatternSettings;
       };
       error?: string;
     }> => this.post('/api/settings/project', { projectPath }),

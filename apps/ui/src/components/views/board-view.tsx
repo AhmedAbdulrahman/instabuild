@@ -29,6 +29,7 @@ class DialogAwarePointerSensor extends PointerSensor {
 }
 import { useAppStore, Feature, type ModelAlias, type ThinkingLevel } from '@/store/app-store';
 import { getElectronAPI } from '@/lib/electron';
+import { getFeatureIssueRef, requestBranchName } from '@/lib/branch-name';
 import { getHttpApiClient } from '@/lib/http-api-client';
 import type {
   BacklogPlanResult,
@@ -138,7 +139,6 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
     planUseSelectedWorktreeBranch,
     addFeatureUseSelectedWorktreeBranch,
     isPrimaryWorktreeBranch,
-    getPrimaryWorktreeBranch,
     setPipelineConfig,
     featureTemplates,
     defaultSortNewestCardOnTop,
@@ -159,7 +159,6 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
       planUseSelectedWorktreeBranch: state.planUseSelectedWorktreeBranch,
       addFeatureUseSelectedWorktreeBranch: state.addFeatureUseSelectedWorktreeBranch,
       isPrimaryWorktreeBranch: state.isPrimaryWorktreeBranch,
-      getPrimaryWorktreeBranch: state.getPrimaryWorktreeBranch,
       setPipelineConfig: state.setPipelineConfig,
       featureTemplates: state.featureTemplates,
       defaultSortNewestCardOnTop: state.defaultSortNewestCardOnTop,
@@ -963,12 +962,19 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
           // If a worktree is selected, use its branch; otherwise work on main (undefined = no branch assignment)
           finalBranchName = currentWorktreeBranch || undefined;
         } else if (workMode === 'auto') {
-          // Auto-generate a branch name based on primary branch (main/master) and timestamp
-          // Always use primary branch to avoid nested feature/feature/... paths
-          const baseBranch = getPrimaryWorktreeBranch(currentProject.path) || 'main';
-          const timestamp = Date.now();
-          const randomSuffix = Math.random().toString(36).substring(2, 6);
-          finalBranchName = `feature/${baseBranch}-${timestamp}-${randomSuffix}`;
+          // The server builds the name from the Project's Branch Pattern. A single selected
+          // Feature names the branch after itself (and its Issue); several share one batch branch.
+          const selected = hookFeatures.filter((f) => selectedFeatureIds.has(f.id));
+          const single = selected.length === 1 ? selected[0] : undefined;
+          const named = await requestBranchName(currentProject.path, {
+            title: single?.title || single?.description?.slice(0, 60) || 'batch',
+            ...getFeatureIssueRef(single),
+          });
+          if (!named.ok) {
+            toast.error('Could not name the branch', { description: named.error });
+            return; // Don't proceed with update if the branch cannot be named
+          }
+          finalBranchName = named.branchName;
         } else {
           // Custom mode - use provided branch name
           finalBranchName = updates.branchName || undefined;
@@ -1043,7 +1049,7 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
       selectedFeatureIds,
       loadFeatures,
       exitSelectionMode,
-      getPrimaryWorktreeBranch,
+      hookFeatures,
       addAndSelectWorktree,
       currentWorktreeBranch,
       setWorktreeRefreshKey,

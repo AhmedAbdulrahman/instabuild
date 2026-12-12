@@ -11,6 +11,7 @@ import {
 import type { ReasoningEffort } from '@automaker/types';
 import { FeatureImagePath as DescriptionImagePath } from '@/components/ui/description-image-dropzone';
 import { getElectronAPI } from '@/lib/electron';
+import { getFeatureIssueRef, requestBranchName } from '@/lib/branch-name';
 import { isConnectionError, handleServerOffline, getHttpApiClient } from '@/lib/http-api-client';
 import { toast } from 'sonner';
 import { useVerifyFeature, useResumeFeature } from '@/hooks/mutations';
@@ -190,22 +191,25 @@ export function useBoardActions({
       // - 'auto': Auto-generate branch name based on feature title
       // - 'custom': Use the provided branch name
       let finalBranchName: string | undefined;
+      // Set when the Project's Branch Pattern cannot name the branch (shown on the Feature)
+      let branchNameError: string | undefined;
 
       if (workMode === 'current') {
         // Work directly on current branch - use the current worktree's branch if not on main
         // This ensures features created on a non-main worktree are associated with that worktree
         finalBranchName = normalizeFeatureBranchName(currentWorktreeBranch);
       } else if (workMode === 'auto') {
-        // Auto-generate a branch name based on feature title and timestamp
-        // Create a slug from the title: lowercase, replace non-alphanumeric with hyphens
-        const titleSlug =
-          titleForBranch
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-') // Replace non-alphanumeric sequences with hyphens
-            .substring(0, 50) // Limit length first
-            .replace(/^-|-$/g, '') || 'untitled'; // Then remove leading/trailing hyphens, with fallback
-        const randomSuffix = Math.random().toString(36).substring(2, 6);
-        finalBranchName = `feature/${titleSlug}-${randomSuffix}`;
+        // The server builds the name from the Project's Branch Pattern.
+        // New board Features are not linked to an Issue, so the key segment is left out.
+        if (currentProject) {
+          const named = await requestBranchName(currentProject.path, { title: titleForBranch });
+          if (named.ok) {
+            finalBranchName = named.branchName;
+          } else {
+            branchNameError = named.error;
+            toast.error('Could not name the branch', { description: named.error });
+          }
+        }
       } else {
         // Custom mode - use provided branch name
         finalBranchName = normalizeFeatureBranchName(featureData.branchName);
@@ -265,6 +269,7 @@ export function useBoardActions({
         titleGenerating: needsTitleGeneration,
         status: initialStatus,
         branchName: finalBranchName,
+        ...(branchNameError ? { error: branchNameError } : {}),
         dependencies: featureData.dependencies || [],
         createdAt: new Date().toISOString(),
         ...(initialStatus === 'in_progress' ? { startedAt: new Date().toISOString() } : {}),
@@ -397,6 +402,8 @@ export function useBoardActions({
 
       // Determine final branch name based on work mode
       let finalBranchName: string | undefined;
+      // Set when the Project's Branch Pattern cannot name the branch (shown on the Feature)
+      let branchNameError: string | undefined;
 
       if (workMode === 'current') {
         // Work directly on current branch - use the current worktree's branch if not on main
@@ -406,17 +413,20 @@ export function useBoardActions({
         // Preserve existing branch name if one exists (avoid orphaning worktrees on edit)
         if (updates.branchName?.trim()) {
           finalBranchName = normalizeFeatureBranchName(updates.branchName);
-        } else {
-          // Auto-generate a branch name based on feature title
-          // Create a slug from the title: lowercase, replace non-alphanumeric with hyphens
-          const titleSlug =
-            titleForBranch
-              .toLowerCase()
-              .replace(/[^a-z0-9]+/g, '-') // Replace non-alphanumeric sequences with hyphens
-              .substring(0, 50) // Limit length first
-              .replace(/^-|-$/g, '') || 'untitled'; // Then remove leading/trailing hyphens, with fallback
-          const randomSuffix = Math.random().toString(36).substring(2, 6);
-          finalBranchName = `feature/${titleSlug}-${randomSuffix}`;
+        } else if (currentProject) {
+          // The server builds the name from the Project's Branch Pattern,
+          // using the Issue this Feature is linked to (if any)
+          const existingFeature = features.find((f) => f.id === featureId);
+          const named = await requestBranchName(currentProject.path, {
+            title: titleForBranch,
+            ...getFeatureIssueRef(existingFeature),
+          });
+          if (named.ok) {
+            finalBranchName = named.branchName;
+          } else {
+            branchNameError = named.error;
+            toast.error('Could not name the branch', { description: named.error });
+          }
         }
       } else {
         finalBranchName = normalizeFeatureBranchName(updates.branchName);
@@ -461,6 +471,7 @@ export function useBoardActions({
         ...restUpdates,
         title: titleWasGenerated ? titleForBranch : updates.title,
         branchName: finalBranchName,
+        ...(branchNameError ? { error: branchNameError } : {}),
       };
 
       updateFeature(featureId, finalUpdates);

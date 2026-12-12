@@ -2167,6 +2167,32 @@ function createMockSetupAPI(): SetupAPI {
 // Mock Worktree API implementation
 function createMockWorktreeAPI(): WorktreeAPI {
   return {
+    generateBranchName: async (projectPath: string, input: { title: string }) => {
+      console.log('[Mock] Generating branch name:', { projectPath, input });
+      const slug =
+        input.title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'untitled';
+      return { success: true, branchName: `feature/${slug}` };
+    },
+
+    detectBranchPattern: async (projectPath: string) => {
+      console.log('[Mock] Detecting branch pattern:', { projectPath });
+      return {
+        success: true,
+        detection: {
+          source: 'default' as const,
+          settings: { pattern: 'feature/{key}-{slug}', confirmed: false },
+        },
+      };
+    },
+
+    previewBranchPattern: async (settings: { pattern: string }) => {
+      console.log('[Mock] Previewing branch pattern:', settings);
+      return { success: true, samples: [] };
+    },
+
     mergeFeature: async (
       projectPath: string,
       branchName: string,

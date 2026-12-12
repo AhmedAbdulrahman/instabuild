@@ -8,7 +8,14 @@ import type {
   ZaiUsageResponse,
   GeminiUsageResponse,
 } from '@/store/app-store';
-import type { ParsedTask, FeatureStatusWithPipeline, MergeStateInfo } from '@automaker/types';
+import type {
+  ParsedTask,
+  FeatureStatusWithPipeline,
+  MergeStateInfo,
+  BranchNameInput,
+  BranchPatternDetection,
+  BranchPatternSettings,
+} from '@automaker/types';
 export type { MergeStateInfo } from '@automaker/types';
 
 export interface ImageAttachment {
@@ -819,6 +826,38 @@ export interface FileDiffResult {
 }
 
 export interface WorktreeAPI {
+  // Build a Feature branch name from the Project's Branch Pattern (server-side only)
+  generateBranchName: (
+    projectPath: string,
+    input: BranchNameInput
+  ) => Promise<{
+    success: boolean;
+    branchName?: string;
+    error?: string;
+    /** True when linking an Issue would make the name pass the Project's rule */
+    missingIssueKey?: boolean;
+  }>;
+
+  // Detect a Branch Pattern suggestion from the repository
+  detectBranchPattern: (projectPath: string) => Promise<{
+    success: boolean;
+    detection?: BranchPatternDetection;
+    error?: string;
+  }>;
+
+  // Render sample branch names for a Branch Pattern (Jira key, GitHub number, no Issue)
+  previewBranchPattern: (settings: BranchPatternSettings) => Promise<{
+    success: boolean;
+    samples?: Array<{
+      label: string;
+      input: BranchNameInput;
+      ok: boolean;
+      branchName: string;
+      error?: string;
+    }>;
+    error?: string;
+  }>;
+
   // Merge worktree branch into a target branch (defaults to 'main') and optionally clean up
   mergeFeature: (
     projectPath: string,
