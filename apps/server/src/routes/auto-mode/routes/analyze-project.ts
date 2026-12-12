@@ -4,10 +4,7 @@
 
 import type { Request, Response } from 'express';
 import type { AutoModeServiceCompat } from '../../../services/auto-mode/index.js';
-import { createLogger } from '@automaker/utils';
 import { getErrorMessage, logError } from '../common.js';
-
-const logger = createLogger('AutoMode');
 
 export function createAnalyzeProjectHandler(autoModeService: AutoModeServiceCompat) {
   return async (req: Request, res: Response): Promise<void> => {

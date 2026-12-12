@@ -269,7 +269,7 @@ AUTOMAKER_SHOW_USER_HOST="${config.showUserHost === false ? 'false' : 'true'}"
 AUTOMAKER_SHOW_PATH="${config.showPath === false ? 'false' : 'true'}"
 AUTOMAKER_PATH_STYLE="${normalizePathStyle(config.pathStyle)}"
 AUTOMAKER_PATH_DEPTH=${normalizePathDepth(config.pathDepth)}
-automaker_default_themes_dir="\${XDG_DATA_HOME:-\$HOME/.local/share}/oh-my-posh/themes"
+automaker_default_themes_dir="\${XDG_DATA_HOME:-$HOME/.local/share}/oh-my-posh/themes"
 if [ -z "$POSH_THEMES_PATH" ] || [ ! -d "$POSH_THEMES_PATH" ]; then
   POSH_THEMES_PATH="$automaker_default_themes_dir"
 fi
@@ -688,31 +688,31 @@ function generateZshPrompt(
   // Remove bash-style escaping \[ \] (not needed in zsh)
   const zshColors = {
     user: colors.user
-      .replace(/\\[\[\]\\e]/g, '')
+      .replace(/\\[[\]\\e]/g, '')
       .replace(/\\e/g, '%{')
       .replace(/m\\]/g, 'm%}'),
     host: colors.host
-      .replace(/\\[\[\]\\e]/g, '')
+      .replace(/\\[[\]\\e]/g, '')
       .replace(/\\e/g, '%{')
       .replace(/m\\]/g, 'm%}'),
     path: colors.path
-      .replace(/\\[\[\]\\e]/g, '')
+      .replace(/\\[[\]\\e]/g, '')
       .replace(/\\e/g, '%{')
       .replace(/m\\]/g, 'm%}'),
     gitBranch: colors.gitBranch
-      .replace(/\\[\[\]\\e]/g, '')
+      .replace(/\\[[\]\\e]/g, '')
       .replace(/\\e/g, '%{')
       .replace(/m\\]/g, 'm%}'),
     gitDirty: colors.gitDirty
-      .replace(/\\[\[\]\\e]/g, '')
+      .replace(/\\[[\]\\e]/g, '')
       .replace(/\\e/g, '%{')
       .replace(/m\\]/g, 'm%}'),
     prompt: colors.prompt
-      .replace(/\\[\[\]\\e]/g, '')
+      .replace(/\\[[\]\\e]/g, '')
       .replace(/\\e/g, '%{')
       .replace(/m\\]/g, 'm%}'),
     reset: colors.reset
-      .replace(/\\[\[\]\\e]/g, '')
+      .replace(/\\[[\]\\e]/g, '')
       .replace(/\\e/g, '%{')
       .replace(/m\\]/g, 'm%}'),
   };

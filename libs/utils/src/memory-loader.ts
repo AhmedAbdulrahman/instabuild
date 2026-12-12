@@ -216,7 +216,7 @@ export function parseFrontmatter(content: string): {
  */
 function escapeYamlString(str: string): string {
   // If string contains special YAML characters, wrap in quotes
-  if (/[:\[\]{}#&*!|>'"%@`\n\r]/.test(str) || str.trim() !== str) {
+  if (/[:[\]{}#&*!|>'"%@`\n\r]/.test(str) || str.trim() !== str) {
     // Escape any existing quotes and wrap in double quotes
     return `"${str.replace(/"/g, '\\"')}"`;
   }

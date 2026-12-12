@@ -370,7 +370,6 @@ class DevServerService {
    */
   private stripAnsi(str: string): string {
     // Matches ANSI escape sequences: CSI sequences, OSC sequences, and simple escapes
-    // eslint-disable-next-line no-control-regex
     return str.replace(/\x1B(?:\[[0-9;]*[a-zA-Z]|\].*?(?:\x07|\x1B\\)|\[[?]?[0-9;]*[hl])/g, '');
   }
 
