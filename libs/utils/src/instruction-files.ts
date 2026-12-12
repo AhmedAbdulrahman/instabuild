@@ -113,7 +113,7 @@ export function parseInstructionFrontmatter(raw: string): {
   data: Record<string, string | string[] | boolean>;
   body: string;
 } {
-  const match = raw.match(/^﻿?---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  const match = raw.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!match) return { data: {}, body: raw };
 
   const data: Record<string, string | string[] | boolean> = {};

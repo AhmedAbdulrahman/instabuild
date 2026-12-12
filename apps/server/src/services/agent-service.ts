@@ -789,7 +789,6 @@ export class AgentService {
       // messages so the UI receives clean text without double-prefixing.
       let rawThrownMsg = ((error as Error).message || '').replace(/\x1b\[[0-9;]*m/g, '').trim();
       rawThrownMsg = rawThrownMsg.replace(/^Error:\s*/i, '').trim() || rawThrownMsg;
-      const thrownErrorMsg = rawThrownMsg.toLowerCase();
 
       // Check if the thrown error is a provider-side session error.
       // Clear the stale sdkSessionId so the next retry starts fresh.

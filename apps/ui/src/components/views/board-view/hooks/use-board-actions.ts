@@ -150,7 +150,7 @@ export function useBoardActions({
       thinkingLevel: ThinkingLevel;
       reasoningEffort?: ReasoningEffort;
       providerId?: string;
-      branchName: string;
+      branchName?: string; // Only read in 'custom' work mode
       priority: number;
       planningMode: PlanningMode;
       requirePlanApproval: boolean;
