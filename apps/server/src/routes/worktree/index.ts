@@ -67,6 +67,7 @@ import { createStashDropHandler } from './routes/stash-drop.js';
 import { createCherryPickHandler } from './routes/cherry-pick.js';
 import { createBranchCommitLogHandler } from './routes/branch-commit-log.js';
 import { createGeneratePRDescriptionHandler } from './routes/generate-pr-description.js';
+import { createPRTemplatesHandler } from './routes/pr-templates.js';
 import { createRebaseHandler } from './routes/rebase.js';
 import { createAbortOperationHandler } from './routes/abort-operation.js';
 import { createContinueOperationHandler } from './routes/continue-operation.js';
@@ -127,7 +128,13 @@ export function createWorktreeRoutes(
     validatePathParams('projectPath', 'worktreePath'),
     createDeleteHandler(events, featureLoader)
   );
-  router.post('/create-pr', createCreatePRHandler());
+  router.post('/create-pr', createCreatePRHandler(settingsService, featureLoader));
+  router.post(
+    '/pr-templates',
+    validatePathParams('worktreePath'),
+    requireGitRepoOnly,
+    createPRTemplatesHandler()
+  );
   router.post('/pr-info', createPRInfoHandler());
   router.post(
     '/update-pr-number',
@@ -318,9 +325,9 @@ export function createWorktreeRoutes(
   // Generate PR description route
   router.post(
     '/generate-pr-description',
-    validatePathParams('worktreePath'),
+    validatePathParams('worktreePath', 'projectPath?'),
     requireGitRepoOnly,
-    createGeneratePRDescriptionHandler(settingsService)
+    createGeneratePRDescriptionHandler(settingsService, featureLoader)
   );
 
   // Branch commit log route (get commits from a specific branch)
