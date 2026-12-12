@@ -50,7 +50,7 @@ function isRunningAsRoot(): boolean {
   if (typeof process.getuid === 'function' && process.getuid() === 0) {
     return true;
   }
-  // Check common environment indicators for Docker/container environments
+  // Check common environment indicators for a root user
   if (process.env.USER === 'root' || process.env.EUID === '0') {
     return true;
   }
@@ -262,7 +262,7 @@ export class ClaudeProvider extends BaseProvider {
     const maxThinkingTokens =
       thinkingLevel === 'adaptive' ? undefined : getThinkingTokenBudget(thinkingLevel);
 
-    // Detect if running as root (e.g., in Docker containers)
+    // Detect if running as root (e.g., sudo or a root shell)
     // Claude Code refuses --dangerously-skip-permissions with root privileges
     const runningAsRoot = isRunningAsRoot();
     if (runningAsRoot) {
@@ -282,7 +282,7 @@ export class ClaudeProvider extends BaseProvider {
       // Pass through allowedTools if provided by caller (decided by sdk-options.ts)
       ...(allowedTools && { allowedTools }),
       // AUTONOMOUS MODE: Bypass permissions for fully autonomous operation
-      // BUT: If running as root (Docker), use 'default' mode since Claude Code
+      // BUT: If running as root, use 'default' mode since Claude Code
       // refuses --dangerously-skip-permissions with root privileges
       permissionMode: runningAsRoot ? 'default' : 'bypassPermissions',
       allowDangerouslySkipPermissions: !runningAsRoot,

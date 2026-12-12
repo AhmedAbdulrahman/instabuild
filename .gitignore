@@ -93,8 +93,6 @@ test/open-project-test-*/
 # Misc
 *.pem
 
-docker-compose.override.yml
-.claude/docker-compose.override.yml
 .claude/hans/
 
 pnpm-lock.yaml

@@ -12,7 +12,6 @@ import {
   Plug,
   MessageSquareText,
   User,
-  Shield,
   GitBranch,
   Code2,
   Webhook,
@@ -80,11 +79,8 @@ export const GLOBAL_NAV_GROUPS: NavigationGroup[] = [
     ],
   },
   {
-    label: 'Account & Security',
-    items: [
-      { id: 'account', label: 'Account', icon: User },
-      { id: 'security', label: 'Security', icon: Shield },
-    ],
+    label: 'Account',
+    items: [{ id: 'account', label: 'Account', icon: User }],
   },
   {
     label: 'Advanced',

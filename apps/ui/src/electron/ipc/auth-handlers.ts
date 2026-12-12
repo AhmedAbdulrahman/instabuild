@@ -26,7 +26,7 @@ export function registerAuthHandlers(): void {
     return state.apiKey;
   });
 
-  // Check if running in external server mode (Docker API)
+  // Check if running in external server mode
   // Used by renderer to determine auth flow
   ipcMain.handle(IPC_CHANNELS.AUTH.IS_EXTERNAL_SERVER_MODE, () => {
     return state.isExternalServerMode;

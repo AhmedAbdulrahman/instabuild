@@ -108,7 +108,6 @@ const E2E_SETTINGS = {
   worktreePanelCollapsed: false,
   lastSelectedSessionByProject: {},
   autoLoadClaudeMd: false,
-  skipSandboxWarning: true,
   codexAutoLoadAgents: false,
   codexSandboxMode: 'workspace-write',
   codexApprovalPolicy: 'on-request',

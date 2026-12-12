@@ -630,8 +630,7 @@ export class CopilotProvider extends CliProvider {
         streaming: true,
         // AUTONOMOUS MODE: Auto-approve permission requests, except shell
         // commands that would kill Instabuild's own processes (issue #15).
-        // Security boundary is provided by Docker containerization (see CLAUDE.md).
-        // User is warned about this at app startup.
+        // Worktrees keep Features apart but do not sandbox the machine (see DISCLAIMER.md).
         onPermissionRequest: copilotPermissionHandler,
         // The Copilot SDK and CLI have no setting for commit attribution (ADR 0004), so the
         // agent is told not to write it; the server also strips it from commits and PR bodies.

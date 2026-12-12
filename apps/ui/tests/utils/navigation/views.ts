@@ -73,7 +73,7 @@ export async function navigateToContext(page: Page): Promise<void> {
     await backdrop.evaluate((el) => (el as HTMLElement).click());
   }
 
-  // Dismiss any open dialog that may block interactions (e.g. sandbox warning, onboarding)
+  // Dismiss any open dialog that may block interactions (e.g. onboarding)
   await closeDialogWithEscape(page, { timeout: 2000 });
 }
 

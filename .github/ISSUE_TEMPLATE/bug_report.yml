@@ -30,7 +30,6 @@ body:
       options:
         - Electron (Desktop App)
         - Web (Browser)
-        - Docker
       default: 0
     validations:
       required: true

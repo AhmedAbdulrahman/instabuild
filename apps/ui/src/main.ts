@@ -146,24 +146,24 @@ async function handleAppReady(): Promise<void> {
   }
 
   try {
-    // Check if we should skip the embedded server (for Docker API mode)
+    // Check if we should skip the embedded server (external server mode)
     const skipEmbeddedServer = process.env.SKIP_EMBEDDED_SERVER === 'true';
     state.isExternalServerMode = skipEmbeddedServer;
 
     if (skipEmbeddedServer) {
-      // Use the default server port (Docker container runs on 3008)
+      // Use the default server port (external server on 3008)
       state.serverPort = DEFAULT_SERVER_PORT;
       logger.info('SKIP_EMBEDDED_SERVER=true, using external server at port', state.serverPort);
 
       // Wait for external server to be ready
       logger.info('Waiting for external server...');
-      await waitForServer(60); // Give Docker container more time to start
+      await waitForServer(60); // Give the external server more time to start
       logger.info('External server is ready');
 
       // In external server mode, we don't set an API key here.
       // The renderer will detect external server mode and use session-based
       // auth like web mode, redirecting to /login where the user enters
-      // the API key from the Docker container logs.
+      // the API key from the server logs.
       logger.info('External server mode: using session-based authentication');
     } else {
       // Generate or load API key for CSRF protection (before starting server)

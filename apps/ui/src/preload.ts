@@ -26,7 +26,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Get API key for authentication
   getApiKey: (): Promise<string | null> => ipcRenderer.invoke(IPC_CHANNELS.AUTH.GET_API_KEY),
 
-  // Check if running in external server mode (Docker API)
+  // Check if running in external server mode
   isExternalServerMode: (): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.AUTH.IS_EXTERNAL_SERVER_MODE),
 

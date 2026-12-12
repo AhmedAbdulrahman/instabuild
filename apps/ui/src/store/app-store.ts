@@ -346,7 +346,6 @@ const initialState: AppState = {
   disabledProviders: [],
   autoLoadClaudeMd: false,
   useClaudeCodeSystemPrompt: true,
-  skipSandboxWarning: false,
   mcpServers: [],
   defaultEditorCommand: null,
   editorFontSize: 13,
@@ -1455,15 +1454,6 @@ export const useAppStore = create<AppState & AppActions>()((set, get) => ({
       await httpApi.settings.updateGlobal({ useClaudeCodeSystemPrompt: enabled });
     } catch (error) {
       logger.error('Failed to sync useClaudeCodeSystemPrompt:', error);
-    }
-  },
-  setSkipSandboxWarning: async (skip) => {
-    set({ skipSandboxWarning: skip });
-    try {
-      const httpApi = getHttpApiClient();
-      await httpApi.settings.updateGlobal({ skipSandboxWarning: skip });
-    } catch (error) {
-      logger.error('Failed to sync skipSandboxWarning:', error);
     }
   },
 

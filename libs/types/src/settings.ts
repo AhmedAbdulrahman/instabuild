@@ -1410,8 +1410,6 @@ export interface GlobalSettings {
   autoLoadClaudeMd?: boolean;
   /** Use Claude Code's built-in system prompt (claude_code preset) as the base prompt */
   useClaudeCodeSystemPrompt?: boolean;
-  /** Skip the sandbox environment warning dialog on startup */
-  skipSandboxWarning?: boolean;
 
   // Codex CLI Settings
   /** Auto-load .codex/AGENTS.md instructions into Codex prompts */
@@ -1923,7 +1921,6 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSettings = {
   currentWorktreeByProject: {},
   autoLoadClaudeMd: true,
   useClaudeCodeSystemPrompt: true,
-  skipSandboxWarning: false,
   codexAutoLoadAgents: DEFAULT_CODEX_AUTO_LOAD_AGENTS,
   codexSandboxMode: DEFAULT_CODEX_SANDBOX_MODE,
   codexApprovalPolicy: DEFAULT_CODEX_APPROVAL_POLICY,

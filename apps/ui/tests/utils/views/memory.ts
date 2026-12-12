@@ -260,23 +260,8 @@ export async function navigateToMemory(page: Page): Promise<void> {
     await backdrop.evaluate((el) => (el as HTMLElement).click());
   }
 
-  // Dismiss any open dialog that may block interactions (e.g. sandbox warning, onboarding).
-  // The sandbox dialog blocks Escape, so click "I Accept the Risks" if it becomes visible within 1s.
-  const sandboxAcceptBtn = page.locator('button:has-text("I Accept the Risks")');
-  const sandboxVisible = await sandboxAcceptBtn
-    .waitFor({ state: 'visible', timeout: 1000 })
-    .then(() => true)
-    .catch(() => false);
-  if (sandboxVisible) {
-    await sandboxAcceptBtn.click();
-    await page
-      .locator('[role="dialog"][data-state="open"]')
-      .first()
-      .waitFor({ state: 'hidden', timeout: 3000 })
-      .catch(() => {});
-  } else {
-    await closeDialogWithEscape(page, { timeout: 2000 });
-  }
+  // Dismiss any open dialog that may block interactions (e.g. onboarding).
+  await closeDialogWithEscape(page, { timeout: 2000 });
 
   // Ensure the header (and actions panel trigger on mobile) is interactive
   await page

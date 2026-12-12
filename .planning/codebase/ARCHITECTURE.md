@@ -138,7 +138,7 @@
 **Server:**
 
 - Location: `apps/server/src/index.ts`
-- Triggers: `npm run dev:server` or Docker startup
+- Triggers: `npm run dev:server`
 - Responsibilities:
   - Initialize Express app with middleware
   - Create shared EventEmitter for WebSocket streaming

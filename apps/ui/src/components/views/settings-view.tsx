@@ -17,7 +17,6 @@ import { KeyboardShortcutsSection } from './settings-view/keyboard-shortcuts/key
 import { FeatureDefaultsSection } from './settings-view/feature-defaults/feature-defaults-section';
 import { WorktreesSection } from './settings-view/worktrees';
 import { AccountSection } from './settings-view/account';
-import { SecuritySection } from './settings-view/security';
 import { DeveloperSection } from './settings-view/developer/developer-section';
 import {
   ClaudeSettingsTab,
@@ -60,8 +59,6 @@ export function SettingsView() {
     setDefaultFeatureModel,
     promptCustomization,
     setPromptCustomization,
-    skipSandboxWarning,
-    setSkipSandboxWarning,
     defaultMaxTurns,
     setDefaultMaxTurns,
     featureTemplates,
@@ -204,13 +201,6 @@ export function SettingsView() {
         );
       case 'account':
         return <AccountSection />;
-      case 'security':
-        return (
-          <SecuritySection
-            skipSandboxWarning={skipSandboxWarning}
-            onSkipSandboxWarningChange={setSkipSandboxWarning}
-          />
-        );
       case 'developer':
         return <DeveloperSection />;
       default:

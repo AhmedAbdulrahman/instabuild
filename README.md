@@ -202,7 +202,7 @@ For a user-friendly interactive menu, use the built-in TUI launcher script:
 **Features:**
 
 - 🎨 Beautiful terminal UI with gradient colors and ASCII art
-- ⌨️ Interactive menu (press 1-3 to select, Q to exit)
+- ⌨️ Interactive menu (press 1-2 to select, Q to exit)
 - 💾 Remembers your last choice
 - ✅ Pre-flight checks (validates Node.js, npm, dependencies)
 - 📏 Responsive layout (adapts to terminal size)
@@ -252,167 +252,6 @@ sudo dnf install ./Instabuild-<version>-x86_64.rpm
 
 # Or with yum (RHEL/CentOS)
 sudo yum localinstall ./Instabuild-<version>-x86_64.rpm
-```
-
-#### Docker Deployment
-
-Docker provides the most secure way to run Instabuild by isolating it from your host filesystem.
-
-```bash
-# Build and run with Docker Compose
-docker-compose up -d
-
-# Access UI at http://localhost:3007
-# API at http://localhost:3008
-
-# View logs
-docker-compose logs -f
-
-# Stop containers
-docker-compose down
-```
-
-##### Authentication
-
-Instabuild integrates with your authenticated Claude Code CLI. To use CLI authentication in Docker, mount your Claude CLI config directory (see [Claude CLI Authentication](#claude-cli-authentication) below).
-
-##### Working with Projects (Host Directory Access)
-
-By default, the container is isolated from your host filesystem. To work on projects from your host machine, create a `docker-compose.override.yml` file (gitignored):
-
-```yaml
-services:
-  server:
-    volumes:
-      # Mount your project directories
-      - /path/to/your/project:/projects/your-project
-```
-
-##### Claude CLI Authentication
-
-Mount your Claude CLI config directory to use your authenticated CLI credentials:
-
-```yaml
-services:
-  server:
-    volumes:
-      # Linux/macOS
-      - ~/.claude:/home/automaker/.claude
-      # Windows
-      - C:/Users/YourName/.claude:/home/automaker/.claude
-```
-
-**Note:** The Claude CLI config must be writable (do not use `:ro` flag) as the CLI writes debug files.
-
-> **⚠️ Important: Linux/WSL Users**
->
-> The container runs as UID 1001 by default. If your host user has a different UID (common on Linux/WSL where the first user is UID 1000), you must create a `.env` file to match your host user:
->
-> ```bash
-> # Check your UID/GID
-> id -u  # outputs your UID (e.g., 1000)
-> id -g  # outputs your GID (e.g., 1000)
-> ```
->
-> Create a `.env` file in the instabuild directory:
->
-> ```
-> UID=1000
-> GID=1000
-> ```
->
-> Then rebuild the images:
->
-> ```bash
-> docker compose build
-> ```
->
-> Without this, files written by the container will be inaccessible to your host user.
-
-##### GitHub CLI Authentication (For Git Push/PR Operations)
-
-To enable git push and GitHub CLI operations inside the container:
-
-```yaml
-services:
-  server:
-    volumes:
-      # Mount GitHub CLI config
-      # Linux/macOS
-      - ~/.config/gh:/home/automaker/.config/gh
-      # Windows
-      - 'C:/Users/YourName/AppData/Roaming/GitHub CLI:/home/automaker/.config/gh'
-
-      # Mount git config for user identity (name, email)
-      - ~/.gitconfig:/home/automaker/.gitconfig:ro
-    environment:
-      # GitHub token (required on Windows where tokens are in Credential Manager)
-      # Get your token with: gh auth token
-      - GH_TOKEN=${GH_TOKEN}
-```
-
-Then add `GH_TOKEN` to your `.env` file:
-
-```bash
-GH_TOKEN=gho_your_github_token_here
-```
-
-##### Complete docker-compose.override.yml Example
-
-```yaml
-services:
-  server:
-    volumes:
-      # Your projects
-      - /path/to/project1:/projects/project1
-      - /path/to/project2:/projects/project2
-
-      # Authentication configs
-      - ~/.claude:/home/automaker/.claude
-      - ~/.config/gh:/home/automaker/.config/gh
-      - ~/.gitconfig:/home/automaker/.gitconfig:ro
-    environment:
-      - GH_TOKEN=${GH_TOKEN}
-```
-
-##### Architecture Support
-
-The Docker image supports both AMD64 and ARM64 architectures. The GitHub CLI and Claude CLI are automatically downloaded for the correct architecture during build.
-
-##### Playwright for Automated Testing
-
-The Docker image includes **Playwright Chromium pre-installed** for AI agent verification tests. When agents implement features in automated testing mode, they use Playwright to verify the implementation works correctly.
-
-**No additional setup required** - Playwright verification works out of the box.
-
-#### Optional: Persist browsers for manual updates
-
-By default, Playwright Chromium is pre-installed in the Docker image. If you need to manually update browsers or want to persist browser installations across container restarts (not image rebuilds), you can mount a volume.
-
-**Important:** When you first add this volume mount to an existing setup, the empty volume will override the pre-installed browsers. You must re-install them:
-
-```bash
-# After adding the volume mount for the first time
-docker exec --user automaker -w /app automaker-server npx playwright install chromium
-```
-
-Add this to your `docker-compose.override.yml`:
-
-```yaml
-services:
-  server:
-    volumes:
-      - playwright-cache:/home/automaker/.cache/ms-playwright
-
-volumes:
-  playwright-cache:
-    name: automaker-playwright-cache
-```
-
-**Updating browsers manually:**
-
-```bash
-docker exec --user automaker -w /app automaker-server npx playwright install chromium
 ```
 
 ### Testing
@@ -465,7 +304,6 @@ npm run lint
 
 - `VITE_SKIP_ELECTRON` - Skip Electron in dev mode
 - `OPEN_DEVTOOLS` - Auto-open DevTools in Electron
-- `AUTOMAKER_SKIP_SANDBOX_WARNING` - Skip sandbox warning dialog (useful for dev/CI)
 - `AUTOMAKER_AUTO_LOGIN=true` - Skip login prompt in development (ignored when NODE_ENV=production)
 
 ### Authentication Setup
@@ -525,7 +363,6 @@ Once authenticated, Instabuild will automatically detect and use your CLI creden
 
 ### Advanced Features
 
-- 🔐 **Docker Isolation** - Security-focused Docker deployment with no host filesystem access
 - 🎯 **Worktree Management** - Create, switch, commit, and create PRs from worktrees
 - 📊 **Usage Tracking** - Monitor Claude API usage with detailed metrics
 - 🔊 **Audio Notifications** - Optional completion sounds (mutable in settings)
@@ -647,9 +484,8 @@ instabuild/
 
 ### Security & Isolation
 
-- **Git Worktrees** - Each feature executes in an isolated git worktree, protecting your main branch
+- **Git Worktrees** - Each feature executes in its own git worktree, which keeps Features apart and protects your main branch (it does not sandbox your machine)
 - **Path Sandboxing** - Optional `ALLOWED_ROOT_DIRECTORY` restricts file access
-- **Docker Isolation** - Recommended deployment uses Docker with no host filesystem access
 - **Plan Approval** - Optional plan review before implementation prevents unwanted changes
 
 ### Data Storage
@@ -703,7 +539,7 @@ data/
 >
 > We have reviewed this codebase for security vulnerabilities, but you assume all risk when running this software. You should review the code yourself before running it.
 >
-> **We do not recommend running Instabuild directly on your local computer** due to the risk of AI agents having access to your entire file system. Please sandbox this application using Docker or a virtual machine.
+> Instabuild runs natively on your machine. Each Agent works in its own git Worktree, which keeps Features apart but does not sandbox your machine: agents can read and change files outside it. Review what you run, and consider a separate user account or machine for sensitive environments.
 >
 > **[Read the full disclaimer](./DISCLAIMER.md)**
 

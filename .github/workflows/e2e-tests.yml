@@ -62,8 +62,6 @@ jobs:
           AUTOMAKER_HIDE_API_KEY: 'true'
           # Avoid real API calls during CI
           AUTOMAKER_MOCK_AGENT: 'true'
-          # Simulate containerized environment to skip sandbox confirmation dialogs
-          IS_CONTAINERIZED: 'true'
 
       - name: Wait for backend server
         run: |

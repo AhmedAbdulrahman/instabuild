@@ -202,7 +202,7 @@ export function sanitizeForTestId(name: string): string {
  * Generate a UUID v4 string.
  *
  * Uses crypto.getRandomValues() which works in all modern browsers,
- * including non-secure contexts (e.g., Docker via HTTP).
+ * including non-secure contexts (e.g., a remote host via HTTP).
  *
  * @returns A RFC 4122 compliant UUID v4 string (e.g., "550e8400-e29b-41d4-a716-446655440000")
  */

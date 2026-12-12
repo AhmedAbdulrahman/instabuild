@@ -244,7 +244,6 @@ export interface AppState {
   // Claude Agent SDK Settings
   autoLoadClaudeMd: boolean; // Auto-load CLAUDE.md files using SDK's settingSources option
   useClaudeCodeSystemPrompt: boolean; // Use Claude Code's built-in system prompt as the base
-  skipSandboxWarning: boolean; // Skip the sandbox environment warning dialog on startup
 
   // MCP Servers
   mcpServers: MCPServerConfig[]; // List of configured MCP servers for agent use
@@ -657,7 +656,6 @@ export interface AppActions {
   // Claude Agent SDK Settings actions
   setAutoLoadClaudeMd: (enabled: boolean) => Promise<void>;
   setUseClaudeCodeSystemPrompt: (enabled: boolean) => Promise<void>;
-  setSkipSandboxWarning: (skip: boolean) => Promise<void>;
 
   // Editor Configuration actions
   setDefaultEditorCommand: (command: string | null) => void;

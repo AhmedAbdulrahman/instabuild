@@ -223,7 +223,7 @@
 
 - Local desktop (Electron)
 - Local web server (Express + Vite)
-- Remote server deployment (Docker, systemd, or other orchestration)
+- Remote server deployment (systemd or other orchestration)
 
 ---
 

@@ -26,7 +26,7 @@
 - camelCase for constants and variables: `featureId`, `projectPath`, `modelId`, `tempDir`
 - UPPER_SNAKE_CASE for global constants/enums: `DEFAULT_MAX_CONCURRENCY`, `DEFAULT_PHASE_MODELS`
 - Meaningful naming over abbreviations: `featureDirectory` not `fd`, `featureImages` not `img`
-- Prefixes for computed values: `is*` for booleans: `isClaudeModel`, `isContainerized`, `isAutoLoginEnabled`
+- Prefixes for computed values: `is*` for booleans: `isClaudeModel`, `isAutoLoginEnabled`
 
 **Types:**
 

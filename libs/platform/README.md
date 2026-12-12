@@ -168,7 +168,7 @@ Path security is enforced through two environment variables:
 ### Example Configuration
 
 ```bash
-# Docker/containerized environment
+# Restricted environment
 ALLOWED_ROOT_DIRECTORY=/workspace
 DATA_DIR=/app/data
 

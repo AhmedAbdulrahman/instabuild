@@ -23,7 +23,6 @@ export type SettingsViewId =
   | 'defaults'
   | 'worktrees'
   | 'account'
-  | 'security'
   | 'developer'
   | 'danger';
 

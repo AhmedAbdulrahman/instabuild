@@ -22,37 +22,13 @@ While we have made efforts to review this codebase for security vulnerabilities 
 
 Before running Instabuild, we strongly recommend reviewing the source code yourself to understand what operations it performs and ensure you are comfortable with its behavior.
 
-### 2. Use Sandboxing (Highly Recommended)
+### 2. Understand What Isolation You Get
 
-**We do not recommend running Instabuild directly on your local computer** due to the risk of AI agents having access to your entire file system. Instead, consider:
+Instabuild runs AI agents natively on your machine, as the desktop app or as a server you open in a browser. Each Agent works in its own git Worktree. Worktrees keep Features apart from each other and from your main branch, but they **do not sandbox your machine**: agents can read and change files outside their Worktree, run commands, and reach anything your user account can reach.
 
-- **Docker**: Run Instabuild in a Docker container to isolate it from your host system
-- **Virtual Machine**: Use a VM (such as VirtualBox, VMware, or Parallels) to create an isolated environment
-- **Cloud Development Environment**: Use a cloud-based development environment that provides isolation
-
-#### Running in Isolated Docker Container
-
-For maximum security, run Instabuild in an isolated Docker container that **cannot access your laptop's files**:
-
-```bash
-# 1. Set your API key (bash/Linux/Mac - creates UTF-8 file)
-echo "ANTHROPIC_API_KEY=your-api-key-here" > .env
-
-# On Windows PowerShell, use instead:
-Set-Content -Path .env -Value "ANTHROPIC_API_KEY=your-api-key-here" -Encoding UTF8
-
-# 2. Build and run isolated container
-docker-compose up -d
-
-# 3. Access the UI at http://localhost:3007
-#    API at http://localhost:3008/api/health
-```
-
-The container uses only Docker-managed volumes and has no access to your host filesystem. See [docker-isolation.md](docs/docker-isolation.md) for full documentation.
+For sensitive environments, consider running Instabuild under a separate user account or on a separate machine.
 
 ### 3. Limit Access
-
-If you must run locally:
 
 - Create a dedicated user account with limited permissions
 - Only grant access to specific project directories

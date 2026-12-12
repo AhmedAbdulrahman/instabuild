@@ -211,7 +211,6 @@ export async function setupProjectWithFixture(
         currentView: 'board',
         theme: 'dark',
         sidebarOpen: true,
-        skipSandboxWarning: true,
         apiKeys: { anthropic: '', google: '' },
         chatSessions: [],
         chatHistoryOpen: false,
@@ -252,7 +251,6 @@ export async function setupProjectWithFixture(
       theme: 'dark',
       sidebarOpen: true,
       maxConcurrency: 3,
-      skipSandboxWarning: true,
     };
     localStorage.setItem('automaker-settings-cache', JSON.stringify(settingsCache));
 

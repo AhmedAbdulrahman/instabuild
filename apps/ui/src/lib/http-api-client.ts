@@ -310,7 +310,7 @@ export const isElectronMode = (): boolean => {
 let cachedExternalServerMode: boolean | null = null;
 
 /**
- * Check if running in external server mode (Docker API)
+ * Check if running in external server mode
  * In this mode, Electron uses session-based auth like web mode
  */
 export const checkExternalServerMode = async (): Promise<boolean> => {
@@ -564,38 +564,6 @@ export const verifySession = async (): Promise<boolean> => {
 
   logger.info('Session verified successfully');
   return true;
-};
-
-/**
- * Check if the server is running in a containerized (sandbox) environment.
- * This endpoint is unauthenticated so it can be checked before login.
- */
-export const checkSandboxEnvironment = async (): Promise<{
-  isContainerized: boolean;
-  skipSandboxWarning?: boolean;
-  error?: string;
-}> => {
-  try {
-    const response = await fetch(`${getServerUrl()}/api/health/environment`, {
-      method: 'GET',
-      cache: NO_STORE_CACHE_MODE,
-      signal: AbortSignal.timeout(5000),
-    });
-
-    if (!response.ok) {
-      logger.warn('Failed to check sandbox environment');
-      return { isContainerized: false, error: 'Failed to check environment' };
-    }
-
-    const data = await response.json();
-    return {
-      isContainerized: data.isContainerized ?? false,
-      skipSandboxWarning: data.skipSandboxWarning ?? false,
-    };
-  } catch (error) {
-    logger.error('Sandbox environment check failed:', error);
-    return { isContainerized: false, error: 'Network error' };
-  }
 };
 
 type EventType =
