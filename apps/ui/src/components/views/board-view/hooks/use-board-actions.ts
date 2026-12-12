@@ -738,14 +738,16 @@ export function useBoardActions({
     [currentProject, resumeFeatureMutation, worktreesEnabled]
   );
 
+  // A human accepting a Needs Review feature sends it to Done, never Verified:
+  // Verified always means automated checks passed (ADR 0001).
   const handleManualVerify = useCallback(
     (feature: Feature) => {
       persistFeatureUpdate(feature.id, {
-        status: 'verified',
+        status: 'done',
         justFinishedAt: undefined,
       });
-      toast.success('Feature verified', {
-        description: `Marked as verified: ${truncateDescription(feature.description)}`,
+      toast.success('Feature accepted', {
+        description: `Moved to Done: ${truncateDescription(feature.description)}`,
       });
     },
     [persistFeatureUpdate]
@@ -828,7 +830,7 @@ export function useBoardActions({
       // Rollback to previous status if follow-up fails
       logger.error('Error sending follow-up, rolling back:', error);
       const rollbackUpdates = {
-        status: previousStatus as 'backlog' | 'in_progress' | 'waiting_approval' | 'verified',
+        status: previousStatus as Feature['status'],
         startedAt: undefined,
       };
       updateFeature(featureId, rollbackUpdates);
@@ -881,9 +883,10 @@ export function useBoardActions({
         );
 
         if (result.success) {
-          persistFeatureUpdate(feature.id, { status: 'verified' });
+          // Committing is a human accepting the work, not automated verification
+          persistFeatureUpdate(feature.id, { status: 'done' });
           toast.success('Feature committed', {
-            description: `Committed and verified: ${truncateDescription(feature.description)}`,
+            description: `Committed and moved to Done: ${truncateDescription(feature.description)}`,
           });
           // Refresh worktree selector to update commit counts
           onWorktreeCreated?.();
@@ -946,8 +949,8 @@ export function useBoardActions({
 
   const handleCompleteFeature = useCallback(
     (feature: Feature) => {
-      persistFeatureUpdate(feature.id, { status: 'completed' as const });
-      toast.success('Feature completed', {
+      persistFeatureUpdate(feature.id, { status: 'done' as const });
+      toast.success('Feature done', {
         description: `Archived: ${truncateDescription(feature.description)}`,
       });
     },
@@ -1021,10 +1024,9 @@ export function useBoardActions({
       try {
         await stopFeature(feature.id);
 
+        // Stopped by a person: Interrupted, never silently back to Backlog (ADR 0001)
         const targetStatus =
-          feature.skipTests && feature.status === 'waiting_approval'
-            ? 'waiting_approval'
-            : 'backlog';
+          feature.skipTests && feature.status === 'needs_review' ? 'needs_review' : 'interrupted';
 
         // Remove the running task from ALL worktrees for this project.
         // stopFeature only removes from its scoped worktree (branchName),
@@ -1045,8 +1047,8 @@ export function useBoardActions({
 
         toast.success('Agent stopped', {
           description:
-            targetStatus === 'waiting_approval'
-              ? `Stopped commit - returned to waiting approval: ${truncateDescription(
+            targetStatus === 'needs_review'
+              ? `Stopped commit - returned to Needs Review: ${truncateDescription(
                   feature.description
                 )}`
               : `Stopped working on: ${truncateDescription(feature.description)}`,
@@ -1168,7 +1170,7 @@ export function useBoardActions({
 
     // Optimistically update all features in the UI immediately
     for (const feature of verifiedFeatures) {
-      updateFeature(feature.id, { status: 'completed' as const });
+      updateFeature(feature.id, { status: 'done' as const });
     }
 
     // Stop any running features in parallel (non-blocking for the UI)
@@ -1195,7 +1197,7 @@ export function useBoardActions({
         const api = getHttpApiClient();
         const featureIds = verifiedFeatures.map((f) => f.id);
         const result = await api.features.bulkUpdate(currentProject.path, featureIds, {
-          status: 'completed' as const,
+          status: 'done' as const,
         });
 
         if (result.success) {

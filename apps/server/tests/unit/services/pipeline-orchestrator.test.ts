@@ -697,7 +697,7 @@ describe('PipelineOrchestrator', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
       expect(mockUpdateFeatureStatusFn).not.toHaveBeenCalledWith(
         '/test/project',
@@ -804,7 +804,7 @@ describe('PipelineOrchestrator', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'waiting_approval'
+        'needs_review'
       );
       expect(mockUpdateFeatureStatusFn).not.toHaveBeenCalledWith(
         '/test/project',
@@ -833,6 +833,16 @@ describe('PipelineOrchestrator', () => {
       await orchestrator.resumeFromStep('/test/project', testFeature, true, 0, testConfig);
 
       expect(mockConcurrencyManager.release).toHaveBeenCalledWith('feature-1');
+    });
+
+    it('should mark the feature failed, never backlog, when the resumed run errors', async () => {
+      mockRunAgentFn.mockRejectedValue(new Error('Test error'));
+
+      await orchestrator.resumeFromStep('/test/project', testFeature, true, 0, testConfig);
+
+      const statuses = vi.mocked(mockUpdateFeatureStatusFn).mock.calls.map((call) => call[2]);
+      expect(statuses).toContain('failed');
+      expect(statuses).not.toContain('backlog');
     });
   });
 

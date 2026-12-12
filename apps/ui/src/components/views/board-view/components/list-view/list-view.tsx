@@ -182,7 +182,7 @@ const EmptyState = memo(function EmptyState({
  * ListView displays features in a table format grouped by status.
  *
  * Features:
- * - Groups features by status (backlog, in_progress, waiting_approval, verified, pipeline steps)
+ * - Groups features by status (backlog, in_progress, needs_review, verified, pipeline steps)
  * - Collapsible status groups
  * - Sortable columns (title, status, category, priority, dates)
  * - Inline row actions with hover state

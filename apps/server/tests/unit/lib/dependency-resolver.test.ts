@@ -121,7 +121,7 @@ describe('dependency-resolver.ts', () => {
       const features = [
         createFeature('f1', { status: 'in_progress' }),
         createFeature('f2', { status: 'backlog', dependencies: ['f1'] }),
-        createFeature('f3', { status: 'completed' }),
+        createFeature('f3', { status: 'done' }),
         createFeature('f4', { status: 'backlog', dependencies: ['f3'] }),
       ];
 
@@ -259,8 +259,8 @@ describe('dependency-resolver.ts', () => {
 
     it('should return true when all dependencies are completed', () => {
       const allFeatures = [
-        createFeature('f1', { status: 'completed' }),
-        createFeature('f2', { status: 'completed' }),
+        createFeature('f1', { status: 'done' }),
+        createFeature('f2', { status: 'done' }),
         createFeature('f3', { status: 'backlog', dependencies: ['f1', 'f2'] }),
       ];
 
@@ -279,7 +279,7 @@ describe('dependency-resolver.ts', () => {
 
     it('should return true when dependencies are mix of completed and verified', () => {
       const allFeatures = [
-        createFeature('f1', { status: 'completed' }),
+        createFeature('f1', { status: 'done' }),
         createFeature('f2', { status: 'verified' }),
         createFeature('f3', { status: 'backlog', dependencies: ['f1', 'f2'] }),
       ];
@@ -289,7 +289,7 @@ describe('dependency-resolver.ts', () => {
 
     it('should return false when any dependency is in_progress', () => {
       const allFeatures = [
-        createFeature('f1', { status: 'completed' }),
+        createFeature('f1', { status: 'done' }),
         createFeature('f2', { status: 'in_progress' }),
         createFeature('f3', { status: 'backlog', dependencies: ['f1', 'f2'] }),
       ];
@@ -299,7 +299,7 @@ describe('dependency-resolver.ts', () => {
 
     it('should return false when any dependency is in backlog', () => {
       const allFeatures = [
-        createFeature('f1', { status: 'completed' }),
+        createFeature('f1', { status: 'done' }),
         createFeature('f2', { status: 'backlog' }),
         createFeature('f3', { status: 'backlog', dependencies: ['f1', 'f2'] }),
       ];
@@ -317,7 +317,7 @@ describe('dependency-resolver.ts', () => {
       const allFeatures = [
         createFeature('f1', { status: 'backlog' }),
         createFeature('f2', { status: 'in_progress' }),
-        createFeature('f3', { status: 'waiting_approval' }),
+        createFeature('f3', { status: 'needs_review' }),
         createFeature('f4', { status: 'backlog', dependencies: ['f1', 'f2', 'f3'] }),
       ];
 
@@ -342,8 +342,8 @@ describe('dependency-resolver.ts', () => {
 
     it('should return empty array when all dependencies are completed', () => {
       const allFeatures = [
-        createFeature('f1', { status: 'completed' }),
-        createFeature('f2', { status: 'completed' }),
+        createFeature('f1', { status: 'done' }),
+        createFeature('f2', { status: 'done' }),
         createFeature('f3', { status: 'backlog', dependencies: ['f1', 'f2'] }),
       ];
 
@@ -363,7 +363,7 @@ describe('dependency-resolver.ts', () => {
     it('should return blocking dependencies in backlog status', () => {
       const allFeatures = [
         createFeature('f1', { status: 'backlog' }),
-        createFeature('f2', { status: 'completed' }),
+        createFeature('f2', { status: 'done' }),
         createFeature('f3', { status: 'backlog', dependencies: ['f1', 'f2'] }),
       ];
 
@@ -380,10 +380,10 @@ describe('dependency-resolver.ts', () => {
       expect(getBlockingDependencies(allFeatures[2], allFeatures)).toEqual(['f1']);
     });
 
-    it('should return blocking dependencies in waiting_approval status', () => {
+    it('should return blocking dependencies in needs_review status', () => {
       const allFeatures = [
-        createFeature('f1', { status: 'waiting_approval' }),
-        createFeature('f2', { status: 'completed' }),
+        createFeature('f1', { status: 'needs_review' }),
+        createFeature('f2', { status: 'done' }),
         createFeature('f3', { status: 'backlog', dependencies: ['f1', 'f2'] }),
       ];
 
@@ -394,8 +394,8 @@ describe('dependency-resolver.ts', () => {
       const allFeatures = [
         createFeature('f1', { status: 'backlog' }),
         createFeature('f2', { status: 'in_progress' }),
-        createFeature('f3', { status: 'waiting_approval' }),
-        createFeature('f4', { status: 'completed' }),
+        createFeature('f3', { status: 'needs_review' }),
+        createFeature('f4', { status: 'done' }),
         createFeature('f5', { status: 'backlog', dependencies: ['f1', 'f2', 'f3', 'f4'] }),
       ];
 
@@ -416,7 +416,7 @@ describe('dependency-resolver.ts', () => {
 
     it('should handle mix of completed, verified, and incomplete dependencies', () => {
       const allFeatures = [
-        createFeature('f1', { status: 'completed' }),
+        createFeature('f1', { status: 'done' }),
         createFeature('f2', { status: 'verified' }),
         createFeature('f3', { status: 'in_progress' }),
         createFeature('f4', { status: 'backlog' }),

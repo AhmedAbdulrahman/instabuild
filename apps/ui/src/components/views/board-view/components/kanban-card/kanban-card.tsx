@@ -70,7 +70,7 @@ interface KanbanCardProps {
   isSelectionMode?: boolean;
   isSelected?: boolean;
   onToggleSelect?: () => void;
-  selectionTarget?: 'backlog' | 'waiting_approval' | null;
+  selectionTarget?: 'backlog' | 'needs_review' | null;
 }
 
 export const KanbanCard = memo(function KanbanCard({
@@ -133,7 +133,8 @@ export const KanbanCard = memo(function KanbanCard({
     (feature.status === 'backlog' ||
       feature.status === 'merge_conflict' ||
       feature.status === 'ready' ||
-      feature.status === 'interrupted');
+      feature.status === 'interrupted' ||
+      feature.status === 'failed');
   // Show running visual treatment for both fully confirmed and stale-status running tasks
   const showRunningVisuals = isActivelyRunning || isRunningWithStaleStatus;
   const [isLifted, setIsLifted] = useState(false);
@@ -152,8 +153,9 @@ export const KanbanCard = memo(function KanbanCard({
     (feature.status === 'backlog' ||
       feature.status === 'merge_conflict' ||
       feature.status === 'interrupted' ||
+      feature.status === 'failed' ||
       feature.status === 'ready' ||
-      feature.status === 'waiting_approval' ||
+      feature.status === 'needs_review' ||
       feature.status === 'verified' ||
       feature.status.startsWith('pipeline_') ||
       (feature.status === 'in_progress' && !isCurrentAutoTask));
@@ -170,7 +172,7 @@ export const KanbanCard = memo(function KanbanCard({
   // Make the card a drop target for creating dependency links
   // All non-completed cards can be link targets to allow flexible dependency creation
   // (completed features are excluded as they're already done)
-  const isDroppable = !isOverlay && feature.status !== 'completed' && !isSelectionMode;
+  const isDroppable = !isOverlay && feature.status !== 'done' && !isSelectionMode;
   const { setNodeRef: setDroppableRef, isOver } = useDroppable({
     id: `card-drop-${feature.id}`,
     disabled: !isDroppable,

@@ -127,7 +127,7 @@ export async function syncSpec(
   const featureLoader = new FeatureLoader();
   const allFeatures = await featureLoader.getAll(projectPath);
   const completedFeatures = allFeatures.filter(
-    (f) => f.status === 'completed' || f.status === 'verified'
+    (f) => f.status === 'done' || f.status === 'verified'
   );
 
   logger.info(`Found ${completedFeatures.length} completed/verified features in Automaker`);

@@ -89,9 +89,9 @@ export class GlobalAutoModeService {
       (pPath) => this.featureStateManager.resetStuckFeatures(pPath),
       // isFeatureDoneFn
       (feature) =>
-        feature.status === 'completed' ||
+        feature.status === 'done' ||
         feature.status === 'verified' ||
-        feature.status === 'waiting_approval',
+        feature.status === 'needs_review',
       // isFeatureRunningFn
       (featureId) => this.concurrencyManager.isRunning(featureId)
     );
