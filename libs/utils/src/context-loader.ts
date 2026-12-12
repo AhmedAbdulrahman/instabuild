@@ -26,6 +26,13 @@ import {
   type MemoryFsModule,
   type MemoryMetadata,
 } from './memory-loader.js';
+import {
+  discoverInstructionFiles,
+  buildInstructionFilesPrompt,
+  instructionContentKey,
+  INSTRUCTION_PRECEDENCE_PROMPT,
+  type InstructionFileInfo,
+} from './instruction-files.js';
 
 /**
  * Metadata structure for context files
@@ -61,6 +68,10 @@ export interface MemoryFileInfo {
 export interface ContextFilesResult {
   files: ContextFileInfo[];
   memoryFiles: MemoryFileInfo[];
+  /** Instruction Files injected into the prompt */
+  instructionFiles?: InstructionFileInfo[];
+  /** Instruction Files left for the provider to load itself */
+  nativeInstructionFiles?: InstructionFileInfo[];
   formattedPrompt: string;
 }
 
@@ -71,6 +82,8 @@ export interface ContextFilesResult {
  */
 export interface ContextFsModule {
   access: (path: string) => Promise<void>;
+  /** Used to find nested Instruction Files; resolves to an object with `isDirectory()` */
+  stat?: (path: string) => Promise<unknown>;
   readdir: (path: string) => Promise<string[]>;
   readFile: (path: string, encoding?: BufferEncoding) => Promise<string | Buffer>;
   // Write methods needed for memory operations
@@ -107,6 +120,27 @@ export interface LoadContextFilesOptions {
   taskContext?: TaskContext;
   /** Maximum number of memory files to load (default: 5) */
   maxMemoryFiles?: number;
+  /**
+   * Load the repository's Instruction Files for a Run. When given, the prompt
+   * also states the precedence: Instabuild's rules, then Instruction Files,
+   * then Context Files.
+   */
+  instructionFiles?: InstructionFilesOptions;
+}
+
+/**
+ * Options for loading a repository's Instruction Files
+ */
+export interface InstructionFilesOptions {
+  /** Repository checkout the Run works in */
+  rootDir: string;
+  /** Inject the Instruction Files the provider does not load itself (default: true) */
+  enabled?: boolean;
+  /**
+   * Whether the Run's provider loads this file itself. Such files are not
+   * injected, so nothing reaches the Run twice.
+   */
+  isNativelyLoaded?: (file: InstructionFileInfo, allFiles: InstructionFileInfo[]) => boolean;
 }
 
 /**
@@ -217,6 +251,7 @@ export async function loadContextFiles(
     initializeMemory = true,
     taskContext,
     maxMemoryFiles = 5,
+    instructionFiles: instructionOptions,
   } = options;
   const contextDir = path.resolve(getContextDir(projectPath));
 
@@ -407,12 +442,43 @@ export async function loadContextFiles(
     }
   }
 
+  // Instruction Files: inject those the provider does not load itself
+  let injectedInstructionFiles: InstructionFileInfo[] | undefined;
+  let nativeInstructionFiles: InstructionFileInfo[] | undefined;
+  if (instructionOptions) {
+    const discovered = await discoverInstructionFiles(instructionOptions.rootDir, fsModule);
+    const isNative = instructionOptions.isNativelyLoaded ?? (() => false);
+    nativeInstructionFiles = discovered.filter((f) => isNative(f, discovered));
+    injectedInstructionFiles =
+      instructionOptions.enabled === false
+        ? []
+        : discovered.filter((f) => !nativeInstructionFiles!.includes(f));
+
+    // A Context File that repeats an Instruction File would reach the Run twice
+    const instructionContents = new Set(
+      [...nativeInstructionFiles, ...injectedInstructionFiles].map((f) =>
+        instructionContentKey(f.content)
+      )
+    );
+    const duplicates = files.filter((f) =>
+      instructionContents.has(instructionContentKey(f.content))
+    );
+    for (const duplicate of duplicates) files.splice(files.indexOf(duplicate), 1);
+  }
+
   // Build combined prompt
+  const precedencePrompt = instructionOptions ? INSTRUCTION_PRECEDENCE_PROMPT : '';
+  const instructionPrompt = buildInstructionFilesPrompt(injectedInstructionFiles ?? []);
   const contextPrompt = buildContextPrompt(files);
   const memoryPrompt = buildMemoryPrompt(memoryFiles);
-  const formattedPrompt = [contextPrompt, memoryPrompt].filter(Boolean).join('\n\n');
+  const formattedPrompt = [precedencePrompt, instructionPrompt, contextPrompt, memoryPrompt]
+    .filter(Boolean)
+    .join('\n\n');
 
   const loadedItems = [];
+  if (injectedInstructionFiles && injectedInstructionFiles.length > 0) {
+    loadedItems.push(`${injectedInstructionFiles.length} instruction file(s)`);
+  }
   if (files.length > 0) {
     loadedItems.push(`${files.length} context file(s)`);
   }
@@ -423,7 +489,15 @@ export async function loadContextFiles(
     console.log(`[ContextLoader] Loaded ${loadedItems.join(' and ')}`);
   }
 
-  return { files, memoryFiles, formattedPrompt };
+  return {
+    files,
+    memoryFiles,
+    ...(instructionOptions && {
+      instructionFiles: injectedInstructionFiles,
+      nativeInstructionFiles,
+    }),
+    formattedPrompt,
+  };
 }
 
 /**

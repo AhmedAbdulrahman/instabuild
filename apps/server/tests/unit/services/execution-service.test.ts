@@ -39,6 +39,8 @@ import {
 } from '../../../src/lib/settings-helpers.js';
 import { extractSummary } from '../../../src/services/spec-parser.js';
 import { resolveModelString } from '@automaker/model-resolver';
+import { ProviderFactory } from '../../../src/providers/provider-factory.js';
+import type { InstructionFileInfo } from '@automaker/utils';
 
 // The report an agent must emit for a Feature to become Verified
 const VERIFICATION_PASSED = '\n<verification>passed</verification>';
@@ -1361,6 +1363,68 @@ describe('execution-service.ts', () => {
       expect(result).toBe(true);
       expect(abortSpy).toHaveBeenCalled();
       expect(mockConcurrencyManager.release).toHaveBeenCalledWith('feature-1', { force: true });
+    });
+  });
+
+  describe('Instruction Files', () => {
+    const file = (
+      kind: InstructionFileInfo['kind'],
+      relativePath: string
+    ): InstructionFileInfo => ({
+      kind,
+      relativePath,
+      path: `/test/worktree/${relativePath}`,
+      content: relativePath,
+      scope: kind === 'agents-md' ? '' : undefined,
+    });
+
+    it("loads the worktree's Instruction Files, leaving the provider's own to the provider", async () => {
+      vi.mocked(ProviderFactory.getProviderNameForModel).mockReturnValue('codex');
+
+      await service.executeFeature('/test/project', 'feature-1', true);
+
+      const options = mockLoadContextFilesFn.mock.calls[0][0];
+      expect(options.projectPath).toBe('/test/project');
+      expect(options.instructionFiles.rootDir).toBe(path.resolve('/test/worktree'));
+      expect(options.instructionFiles.enabled).toBe(true);
+      const all = [file('agents-md', 'AGENTS.md'), file('claude-md', 'CLAUDE.md')];
+      expect(options.instructionFiles.isNativelyLoaded(all[0], all)).toBe(true);
+      expect(options.instructionFiles.isNativelyLoaded(all[1], all)).toBe(false);
+
+      // The assembled prompt is the system prompt of every Run of the Feature
+      expect(mockRunAgentFn.mock.calls[0][7]).toEqual(
+        expect.objectContaining({ systemPrompt: 'test context' })
+      );
+    });
+
+    it('injects no Instruction Files when the Project opts out', async () => {
+      const settingsService = {
+        getProjectSettings: vi.fn().mockResolvedValue({ loadInstructionFiles: false }),
+      } as unknown as SettingsService;
+      const svc = new ExecutionService(
+        mockEventBus,
+        mockConcurrencyManager,
+        mockWorktreeResolver,
+        settingsService,
+        mockRunAgentFn,
+        mockExecutePipelineFn,
+        mockUpdateFeatureStatusFn,
+        mockLoadFeatureFn,
+        mockGetPlanningPromptPrefixFn,
+        mockSaveFeatureSummaryFn,
+        mockRecordLearningsFn,
+        mockContextExistsFn,
+        mockResumeFeatureFn,
+        mockTrackFailureFn,
+        mockSignalPauseFn,
+        mockRecordSuccessFn,
+        mockSaveExecutionStateFn,
+        mockLoadContextFilesFn
+      );
+
+      await svc.executeFeature('/test/project', 'feature-1', true);
+
+      expect(mockLoadContextFilesFn.mock.calls[0][0].instructionFiles.enabled).toBe(false);
     });
   });
 

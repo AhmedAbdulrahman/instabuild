@@ -2900,6 +2900,7 @@ export class HttpApiClient implements ElectronAPI {
         lastSelectedSessionId?: string;
         testCommand?: string;
         branchPattern?: BranchPatternSettings;
+        loadInstructionFiles?: boolean;
       };
       error?: string;
     }> => this.post('/api/settings/project', { projectPath }),
