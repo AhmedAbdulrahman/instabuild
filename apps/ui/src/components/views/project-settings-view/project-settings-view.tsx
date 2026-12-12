@@ -7,6 +7,7 @@ import { ProjectThemeSection } from './project-theme-section';
 import { WorktreePreferencesSection } from './worktree-preferences-section';
 import { CommandsAndScriptsSection } from './commands-and-scripts-section';
 import { ProjectModelsSection } from './project-models-section';
+import { InstructionFilesSection } from './instruction-files-section';
 import { DataManagementSection } from './data-management-section';
 import { OrphanedFeaturesSection } from './orphaned-features-section';
 import { DangerZoneSection } from '../settings-view/danger-zone/danger-zone-section';
@@ -107,7 +108,12 @@ export function ProjectSettingsView() {
       case 'commands-scripts':
         return <CommandsAndScriptsSection project={currentProject} />;
       case 'claude':
-        return <ProjectModelsSection project={currentProject} />;
+        return (
+          <div className="space-y-6">
+            <ProjectModelsSection project={currentProject} />
+            <InstructionFilesSection project={currentProject} />
+          </div>
+        );
       case 'data':
         return <DataManagementSection project={currentProject} />;
       case 'orphaned':

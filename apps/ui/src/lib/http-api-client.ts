@@ -2851,6 +2851,7 @@ export class HttpApiClient implements ElectronAPI {
         alwaysUseWorktreeDropdown?: boolean;
         lastSelectedSessionId?: string;
         testCommand?: string;
+        loadInstructionFiles?: boolean;
       };
       error?: string;
     }> => this.post('/api/settings/project', { projectPath }),

@@ -549,7 +549,9 @@ export class CopilotProvider extends CliProvider {
       );
     }
 
-    const promptText = this.extractPromptText(options);
+    // The Copilot SDK only takes a prompt, so Context Files and injected
+    // Instruction Files travel in front of it (as for the other CLI providers)
+    const promptText = this.extractPromptText(this.embedSystemPromptIntoPrompt(options));
     // resolveModelString may return dash-separated canonical names (e.g. "claude-sonnet-4-6"),
     // but the Copilot SDK expects dot-separated version suffixes (e.g. "claude-sonnet-4.6").
     // Normalize by converting the last dash-separated numeric pair to dot notation.

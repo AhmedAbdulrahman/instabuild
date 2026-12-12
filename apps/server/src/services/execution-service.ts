@@ -13,8 +13,8 @@ import {
   getPromptCustomization,
   getAutoLoadClaudeMdSetting,
   getUseClaudeCodeSystemPromptSetting,
-  filterClaudeMdFromContext,
 } from '../lib/settings-helpers.js';
+import { loadRunContext } from '../lib/instruction-files.js';
 import { validateWorkingDirectory } from '../lib/sdk-options.js';
 import {
   buildVerificationInstructions,
@@ -297,15 +297,22 @@ ${feature.spec}
       );
       const prompts = await getPromptCustomization(this.settingsService, '[ExecutionService]');
       let prompt: string;
-      const contextResult = await this.loadContextFilesFn({
+      const model = resolveModelString(feature.model, DEFAULT_MODELS.claude);
+      const provider = ProviderFactory.getProviderNameForModel(model);
+      const contextResult = await loadRunContext({
         projectPath,
+        workDir,
+        provider,
+        autoLoadClaudeMd,
+        settingsService: this.settingsService,
         fsModule: secureFs as Parameters<typeof loadContextFiles>[0]['fsModule'],
         taskContext: {
           title: feature.title ?? '',
           description: feature.description ?? '',
         },
+        loadContextFiles: this.loadContextFilesFn,
       });
-      const combinedSystemPrompt = filterClaudeMdFromContext(contextResult, autoLoadClaudeMd);
+      const combinedSystemPrompt = contextResult.formattedPrompt;
 
       if (options?.continuationPrompt) {
         prompt = options.continuationPrompt;
@@ -331,9 +338,8 @@ ${feature.spec}
       const imagePaths = feature.imagePaths?.map((img) =>
         typeof img === 'string' ? img : img.path
       );
-      const model = resolveModelString(feature.model, DEFAULT_MODELS.claude);
       tempRunningFeature.model = model;
-      tempRunningFeature.provider = ProviderFactory.getProviderNameForModel(model);
+      tempRunningFeature.provider = provider;
 
       await this.runAgentFn(
         workDir,

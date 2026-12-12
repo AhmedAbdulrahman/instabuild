@@ -82,9 +82,21 @@ export {
   type ContextFilesResult,
   type ContextFsModule,
   type LoadContextFilesOptions,
+  type InstructionFilesOptions,
   type MemoryFileInfo,
   type TaskContext,
 } from './context-loader.js';
+
+// Instruction Files (the repository's own instructions for AI tools)
+export {
+  discoverInstructionFiles,
+  buildInstructionFilesPrompt,
+  parseInstructionFrontmatter,
+  INSTRUCTION_PRECEDENCE_PROMPT,
+  type InstructionFileInfo,
+  type InstructionFileKind,
+  type InstructionFsModule,
+} from './instruction-files.js';
 
 // Memory loading
 export {
