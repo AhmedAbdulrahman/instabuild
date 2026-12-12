@@ -16,6 +16,30 @@ export interface DescriptionHistoryEntry {
   enhancementMode?: 'improve' | 'technical' | 'simplify' | 'acceptance' | 'ux-reviewer'; // Only for 'enhance' source
 }
 
+/**
+ * The server's own test run for a Feature (ADR 0001, #14). It decides Verified;
+ * the Agent's `<verification>` report is kept only as extra information.
+ */
+export interface ServerVerification {
+  /** passed: Verified. Anything else sends the Feature to Needs Review. */
+  outcome: 'passed' | 'failed' | 'timed_out' | 'error' | 'no_command';
+  /** The command that ran (absent when there was none) */
+  command?: string;
+  /** 'configured' = the Project's testCommand setting; 'detected' = guessed from the repo */
+  commandSource?: 'configured' | 'detected';
+  /** False for a detected command nobody has confirmed in Project Settings */
+  commandConfirmed?: boolean;
+  exitCode?: number | null;
+  durationMs?: number;
+  /** Last part of the combined stdout/stderr, so a person can see why it failed */
+  outputTail?: string;
+  /** Why the Feature is not Verified (absent when it passed) */
+  reason?: string;
+  /** What the Agent reported, for information only */
+  agentReport?: 'passed' | 'failed' | 'missing';
+  ranAt: string; // ISO timestamp
+}
+
 export interface FeatureImagePath {
   id: string;
   path: string;
@@ -96,6 +120,7 @@ export interface Feature {
   // Branch info - worktree path is derived at runtime from branchName
   branchName?: string | null; // Name of the feature branch (undefined/null = use current worktree)
   skipTests?: boolean;
+  serverVerification?: ServerVerification; // Result of the server's own test run (#14)
   excludedPipelineSteps?: string[]; // Array of pipeline step IDs to skip for this feature
   thinkingLevel?: ThinkingLevel;
   reasoningEffort?: ReasoningEffort;
