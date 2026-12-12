@@ -54,7 +54,8 @@ export const CardBadges = memo(function CardBadges({ feature }: CardBadgesProps)
   const showMergeConflict = feature.status === 'merge_conflict';
   const mergeConflictOffsetClass = feature.priority ? 'left-9' : 'left-2';
   const runOutcome = RUN_OUTCOME_BADGES[feature.status as keyof typeof RUN_OUTCOME_BADGES];
-  if (!feature.error && !showMergeConflict && !runOutcome) {
+  const syncError = feature.issueSync?.error;
+  if (!feature.error && !showMergeConflict && !runOutcome && !syncError) {
     return null;
   }
 
@@ -82,7 +83,7 @@ export const CardBadges = memo(function CardBadges({ feature }: CardBadgesProps)
         </div>
       )}
 
-      {(runOutcome || feature.error) && (
+      {(runOutcome || feature.error || syncError) && (
         <div className="flex flex-wrap items-center gap-1.5 px-3 pt-1.5 min-h-[24px]">
           {/* Run outcome badge (Failed / Interrupted) */}
           {runOutcome && (
@@ -101,6 +102,27 @@ export const CardBadges = memo(function CardBadges({ feature }: CardBadgesProps)
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs max-w-[250px]">
                 <p>{runOutcome.tooltip}</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          {/* Jira sync failed: the Run and PR are fine, only the Issue's status was not updated */}
+          {syncError && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div
+                  className={cn(
+                    'inline-flex items-center gap-1 h-6 px-2 rounded-md border-[1.5px] text-[11px] font-medium',
+                    'bg-[var(--status-warning-bg)] border-[var(--status-warning)]/40 text-[var(--status-warning)]'
+                  )}
+                  data-testid={`jira-sync-error-badge-${feature.id}`}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  Jira sync
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs max-w-[280px]">
+                <p>{syncError.message}</p>
               </TooltipContent>
             </Tooltip>
           )}

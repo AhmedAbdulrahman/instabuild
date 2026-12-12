@@ -10,6 +10,8 @@ export { IssueSourceError, isIssueSourceError } from './issue-source-error.js';
 export { IssueImportService } from './issue-import-service.js';
 export { GitHubIssueSource } from './github/github-issue-source.js';
 export { JiraIssueSource } from './jira/jira-issue-source.js';
+export { JiraStatusSyncService } from './jira/jira-status-sync-service.js';
+export { createJiraStatusSync, featureChangedNotifier } from './jira/create-jira-status-sync.js';
 
 /**
  * Sources whose Issues are imported onto the board automatically (on Project

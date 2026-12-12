@@ -28,6 +28,7 @@ import {
 } from '../../../lib/worktree-metadata.js';
 import { createLogger } from '@automaker/utils';
 import { validatePRState } from '@automaker/types';
+import type { JiraStatusSyncService } from '../../../services/issue-sources/jira/jira-status-sync-service.js';
 import {
   checkGitHubRemote,
   type GitHubRemoteStatus,
@@ -517,7 +518,7 @@ async function fetchGitHubPRs(
   return prMap;
 }
 
-export function createListHandler() {
+export function createListHandler(jiraStatusSync?: JiraStatusSyncService) {
   return async (req: Request, res: Response): Promise<void> => {
     try {
       const { projectPath, includeDetails, forceRefreshGitHub } = req.body as {
@@ -684,6 +685,12 @@ export function createListHandler() {
       const githubPRs = includeDetails
         ? await fetchGitHubPRs(projectPath, forceRefreshGitHub)
         : new Map<string, WorktreePRInfo>();
+
+      // A merged PR is the Merge that finishes the linked Jira Issue (Done). This is where the
+      // server learns of merges (PR state is read from GitHub here), so report them now.
+      if (jiraStatusSync && githubPRs.size > 0) {
+        void jiraStatusSync.syncMergedPullRequests(projectPath, githubPRs);
+      }
 
       for (const worktree of worktrees) {
         // Skip PR assignment for the main worktree - it's not meaningful to show

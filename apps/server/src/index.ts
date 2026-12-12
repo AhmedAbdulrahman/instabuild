@@ -65,7 +65,11 @@ import { getDevServerService } from './services/dev-server-service.js';
 import { getEventHistoryService } from './services/event-history-service.js';
 import { eventHookService } from './services/event-hook-service.js';
 import { FeatureLoader } from './services/feature-loader.js';
-import { IssueImportService, createIssueSources } from './services/issue-sources/index.js';
+import {
+  IssueImportService,
+  createIssueSources,
+  createJiraStatusSync,
+} from './services/issue-sources/index.js';
 import { createIssueSourceRoutes } from './routes/issue-sources/index.js';
 import { IdeationService } from './services/ideation-service.js';
 import { MCPTestService } from './services/mcp-test-service.js';
@@ -345,6 +349,8 @@ const issueImportService = new IssueImportService(
   createIssueSources(settingsService)
 );
 
+const jiraStatusSync = createJiraStatusSync(settingsService, featureLoader, events);
+
 // Auto-mode services: compatibility layer provides old interface while using new architecture
 const autoModeService = new AutoModeServiceCompat(events, settingsService, featureLoader);
 const claudeUsageService = new ClaudeUsageService();
@@ -502,7 +508,10 @@ app.use(
 );
 app.use('/api/auto-mode', createAutoModeRoutes(autoModeService));
 app.use('/api/enhance-prompt', createEnhancePromptRoutes(settingsService));
-app.use('/api/worktree', createWorktreeRoutes(events, settingsService, featureLoader));
+app.use(
+  '/api/worktree',
+  createWorktreeRoutes(events, settingsService, featureLoader, jiraStatusSync)
+);
 app.use('/api/git', createGitRoutes());
 app.use('/api/models', createModelsRoutes());
 app.use('/api/spec-regeneration', createSpecRegenerationRoutes(events, settingsService));

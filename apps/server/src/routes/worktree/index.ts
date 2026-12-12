@@ -84,17 +84,19 @@ import {
 import { BranchNameService } from '../../services/branch-name-service.js';
 import type { SettingsService } from '../../services/settings-service.js';
 import type { FeatureLoader } from '../../services/feature-loader.js';
+import type { JiraStatusSyncService } from '../../services/issue-sources/jira/jira-status-sync-service.js';
 
 export function createWorktreeRoutes(
   events: EventEmitter,
   settingsService?: SettingsService,
-  featureLoader?: FeatureLoader
+  featureLoader?: FeatureLoader,
+  jiraStatusSync?: JiraStatusSyncService
 ): Router {
   const router = Router();
 
   router.post('/info', validatePathParams('projectPath'), createInfoHandler());
   router.post('/status', validatePathParams('projectPath'), createStatusHandler());
-  router.post('/list', createListHandler());
+  router.post('/list', createListHandler(jiraStatusSync));
   router.post('/diffs', validatePathParams('projectPath'), createDiffsHandler());
   router.post('/file-diff', validatePathParams('projectPath', 'filePath'), createFileDiffHandler());
   router.post(
@@ -128,7 +130,7 @@ export function createWorktreeRoutes(
     validatePathParams('projectPath', 'worktreePath'),
     createDeleteHandler(events, featureLoader)
   );
-  router.post('/create-pr', createCreatePRHandler(settingsService, featureLoader));
+  router.post('/create-pr', createCreatePRHandler(settingsService, featureLoader, jiraStatusSync));
   router.post(
     '/pr-templates',
     validatePathParams('worktreePath'),
