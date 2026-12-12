@@ -120,7 +120,7 @@ export function GraphViewPage() {
   const branchCardCounts = useMemo(() => {
     return hookFeatures.reduce(
       (counts, feature) => {
-        if (feature.status !== 'completed') {
+        if (feature.status !== 'done') {
           const branch = (feature.branchName as string | undefined) ?? repoDefaultBranch ?? 'main';
           counts[branch] = (counts[branch] || 0) + 1;
         }

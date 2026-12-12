@@ -854,7 +854,7 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
     const primaryBranch = worktrees.find((w) => w.isMain)?.branch || 'main';
     return hookFeatures.reduce(
       (counts, feature) => {
-        if (feature.status !== 'completed') {
+        if (feature.status !== 'done') {
           const branch = feature.branchName ?? primaryBranch;
           counts[branch] = (counts[branch] || 0) + 1;
         }
@@ -1130,12 +1130,12 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
     isPrimaryWorktreeBranch,
   ]);
 
-  // Get waiting_approval feature IDs in current branch for "Select All"
-  const allSelectableWaitingApprovalFeatureIds = useMemo(() => {
+  // Get needs_review feature IDs in current branch for "Select All"
+  const allSelectableNeedsReviewFeatureIds = useMemo(() => {
     return hookFeatures
       .filter((f) => {
-        // Only waiting_approval features
-        if (f.status !== 'waiting_approval') return false;
+        // Only needs_review features
+        if (f.status !== 'needs_review') return false;
 
         // Filter by current worktree branch
         const featureBranch = f.branchName;
@@ -1168,7 +1168,8 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
     try {
       const api = getHttpApiClient();
       const featureIds = Array.from(selectedFeatureIds);
-      const updates = { status: 'verified' as const };
+      // A human accepting Needs Review features sends them to Done, never Verified (ADR 0001)
+      const updates = { status: 'done' as const };
 
       // Use bulk update API for efficient batch processing
       const result = await api.features.bulkUpdate(currentProject.path, featureIds, updates);
@@ -1176,7 +1177,7 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
       if (result.success) {
         // Invalidate React Query cache to refetch features with server-updated values
         loadFeatures();
-        toast.success(`Verified ${result.updatedCount} features`);
+        toast.success(`Accepted ${result.updatedCount} features and moved them to Done`);
         exitSelectionMode();
       } else {
         toast.error('Failed to verify some features', {
@@ -2080,22 +2081,22 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
         <SelectionActionBar
           selectedCount={selectedCount}
           totalCount={
-            selectionTarget === 'waiting_approval'
-              ? allSelectableWaitingApprovalFeatureIds.length
+            selectionTarget === 'needs_review'
+              ? allSelectableNeedsReviewFeatureIds.length
               : allSelectableFeatureIds.length
           }
           onEdit={selectionTarget === 'backlog' ? () => setShowMassEditDialog(true) : undefined}
           onDelete={selectionTarget === 'backlog' ? handleBulkDelete : undefined}
-          onVerify={selectionTarget === 'waiting_approval' ? handleBulkVerify : undefined}
+          onVerify={selectionTarget === 'needs_review' ? handleBulkVerify : undefined}
           onClear={clearSelection}
           onSelectAll={() =>
             selectAll(
-              selectionTarget === 'waiting_approval'
-                ? allSelectableWaitingApprovalFeatureIds
+              selectionTarget === 'needs_review'
+                ? allSelectableNeedsReviewFeatureIds
                 : allSelectableFeatureIds
             )
           }
-          mode={selectionTarget === 'waiting_approval' ? 'waiting_approval' : 'backlog'}
+          mode={selectionTarget === 'needs_review' ? 'needs_review' : 'backlog'}
         />
       )}
 

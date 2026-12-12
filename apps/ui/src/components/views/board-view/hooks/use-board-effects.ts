@@ -94,8 +94,9 @@ export function useBoardEffects({
           f.status === 'merge_conflict' ||
           f.status === 'ready' ||
           f.status === 'interrupted' ||
+          f.status === 'failed' ||
           f.status === 'in_progress' ||
-          f.status === 'waiting_approval' ||
+          f.status === 'needs_review' ||
           f.status === 'verified' ||
           (typeof f.status === 'string' && f.status.startsWith('pipeline_'))
       );

@@ -103,8 +103,8 @@ describe('useBoardColumnFeatures', () => {
       expect(result.current.columnFeaturesMap.verified[0].id).toBe('feat-1');
     });
 
-    it('should map completed features to completed column', () => {
-      const features = [createMockFeature('feat-1', 'completed')];
+    it('should map done features to done column', () => {
+      const features = [createMockFeature('feat-1', 'done')];
 
       const { result } = renderHook(() =>
         useBoardColumnFeatures({
@@ -113,9 +113,26 @@ describe('useBoardColumnFeatures', () => {
         })
       );
 
-      expect(result.current.columnFeaturesMap.completed).toHaveLength(1);
-      expect(result.current.columnFeaturesMap.completed[0].id).toBe('feat-1');
+      expect(result.current.columnFeaturesMap.done).toHaveLength(1);
+      expect(result.current.columnFeaturesMap.done[0].id).toBe('feat-1');
     });
+
+    it.each(['failed', 'interrupted'])(
+      'should keep %s features visible in the backlog lane',
+      (status) => {
+        const features = [createMockFeature('feat-1', status)];
+
+        const { result } = renderHook(() =>
+          useBoardColumnFeatures({
+            ...defaultProps,
+            features,
+          })
+        );
+
+        expect(result.current.columnFeaturesMap.backlog).toHaveLength(1);
+        expect(result.current.columnFeaturesMap.backlog[0].status).toBe(status);
+      }
+    );
   });
 
   describe('race condition protection for running tasks', () => {
@@ -336,14 +353,14 @@ describe('useBoardColumnFeatures', () => {
       });
     });
 
-    it('should clear recently completed when completed status is detected', async () => {
+    it('should clear recently completed when done status is detected', async () => {
       const { addRecentlyCompletedFeature } = useAppStore.getState();
 
       act(() => {
         addRecentlyCompletedFeature('feat-1');
       });
 
-      const features = [createMockFeature('feat-1', 'completed')];
+      const features = [createMockFeature('feat-1', 'done')];
 
       renderHook(() =>
         useBoardColumnFeatures({

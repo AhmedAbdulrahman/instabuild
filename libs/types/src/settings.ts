@@ -1270,7 +1270,7 @@ export interface GlobalSettings {
   defaultSkipTests: boolean;
   /** Default: enable dependency blocking */
   enableDependencyBlocking: boolean;
-  /** Skip verification requirement in auto-mode (treat 'completed' same as 'verified') */
+  /** Skip verification requirement in auto-mode (treat 'done' same as 'verified') */
   skipVerificationInAutoMode: boolean;
   /** User's preferred action after a clean merge (null = ask every time) */
   mergePostAction: 'commit' | 'manual' | null;

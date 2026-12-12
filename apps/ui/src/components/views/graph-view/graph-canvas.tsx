@@ -462,12 +462,12 @@ function GraphCanvasInner({
     const data = node.data as TaskNodeData | undefined;
     const status = data?.status;
     switch (status) {
-      case 'completed':
+      case 'done':
       case 'verified':
         return 'var(--status-success)';
       case 'in_progress':
         return 'var(--status-in-progress)';
-      case 'waiting_approval':
+      case 'needs_review':
         return 'var(--status-waiting)';
       default:
         if (data?.isBlocked) return 'rgb(249, 115, 22)'; // orange-500

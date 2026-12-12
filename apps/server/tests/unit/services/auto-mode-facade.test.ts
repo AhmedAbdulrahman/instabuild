@@ -46,11 +46,11 @@ describe('AutoModeServiceFacade', () => {
       expect(filtered.map((f) => f.id)).not.toContain('3'); // mismatching branch
     });
 
-    it('should exclude completed, verified, and waiting_approval statuses', () => {
+    it('should exclude completed, verified, and needs_review statuses', () => {
       const features: Partial<Feature>[] = [
-        { id: '1', status: 'completed', branchName: 'main' },
+        { id: '1', status: 'done', branchName: 'main' },
         { id: '2', status: 'verified', branchName: 'main' },
-        { id: '3', status: 'waiting_approval', branchName: 'main' },
+        { id: '3', status: 'needs_review', branchName: 'main' },
       ];
 
       const filtered = features.filter((f) =>

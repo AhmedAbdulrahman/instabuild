@@ -1094,7 +1094,7 @@ export async function setupMockProjectWithAgentOutput(
 }
 
 /**
- * Set up a mock project with features that include waiting_approval status
+ * Set up a mock project with features that include needs_review status
  */
 export async function setupMockProjectWithWaitingApprovalFeatures(
   page: Page,
@@ -1105,7 +1105,7 @@ export async function setupMockProjectWithWaitingApprovalFeatures(
       id: string;
       category: string;
       description: string;
-      status: 'backlog' | 'in_progress' | 'waiting_approval' | 'verified';
+      status: 'backlog' | 'in_progress' | 'needs_review' | 'verified';
       steps?: string[];
       startedAt?: string;
       skipTests?: boolean;

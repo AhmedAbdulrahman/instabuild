@@ -62,7 +62,6 @@ export type {
   Feature,
   FeatureImagePath,
   FeatureTextFilePath,
-  FeatureStatus,
   DescriptionHistoryEntry,
   FeatureExport,
   FeatureImport,
@@ -313,7 +312,7 @@ export type {
   PipelineStatus,
   FeatureStatusWithPipeline,
 } from './pipeline.js';
-export { isPipelineStatus } from './pipeline.js';
+export { isPipelineStatus, migrateFeatureStatus, migrateLegacyFeatureStatus } from './pipeline.js';
 
 // Port configuration
 export { STATIC_PORT, SERVER_PORT, RESERVED_PORTS } from './ports.js';

@@ -87,7 +87,8 @@ export function NotificationBell({ projectPath }: NotificationBellProps) {
 
   const getNotificationIcon = (type: string) => {
     switch (type) {
-      case 'feature_waiting_approval':
+      case 'feature_needs_review':
+      case 'feature_waiting_approval': // legacy name, still in old notifications
         return <Bell className="h-4 w-4 text-yellow-500" />;
       case 'feature_verified':
         return <Check className="h-4 w-4 text-green-500" />;
