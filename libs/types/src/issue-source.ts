@@ -8,8 +8,8 @@
  *
  * Each tracker is one server-side IssueSource behind the shared interface
  * below. Reporting progress back to a tracker (moving a Jira Issue through
- * its workflow) is a later, separate capability that will be added to the
- * interface as an optional method; nothing here assumes it is absent.
+ * its workflow as the Feature progresses) is a separate server service that
+ * uses the same credentials (see JiraTransitionMapping and FeatureIssueSync).
  */
 
 /** Trackers Instabuild can read Issues from */
@@ -129,6 +129,63 @@ export interface JiraProjectSettings {
    * When unset (or empty on an Issue) the description is used.
    */
   acceptanceCriteriaField?: string;
+  /**
+   * Names of the board's own Jira transitions for each lifecycle step.
+   * Unset steps use DEFAULT_JIRA_TRANSITIONS.
+   */
+  transitions?: JiraTransitionMapping;
+}
+
+/** Steps of the Feature lifecycle that are reported to the linked Jira Issue */
+export type IssueSyncStep = 'inProgress' | 'inReview' | 'done';
+
+/** All sync steps, in lifecycle order */
+export const ISSUE_SYNC_STEPS: readonly IssueSyncStep[] = [
+  'inProgress',
+  'inReview',
+  'done',
+] as const;
+
+/**
+ * Per-Project mapping from Instabuild's steps to the board's Jira transition names
+ * (workflows differ between boards).
+ * - inProgress: a Run starts
+ * - inReview: the Feature's pull request is opened
+ * - done: the pull request is merged (an opened PR is not a Merge)
+ */
+export type JiraTransitionMapping = Partial<Record<IssueSyncStep, string>>;
+
+/** Used for any step the Project has not mapped */
+export const DEFAULT_JIRA_TRANSITIONS: Readonly<Record<IssueSyncStep, string>> = {
+  inProgress: 'In Progress',
+  inReview: 'In Review',
+  done: 'Done',
+};
+
+/** The transition name to use for a step: the Project's mapping, else the default */
+export function resolveJiraTransitionName(
+  mapping: JiraTransitionMapping | undefined,
+  step: IssueSyncStep
+): string {
+  return mapping?.[step]?.trim() || DEFAULT_JIRA_TRANSITIONS[step];
+}
+
+/**
+ * Progress reported to a Feature's Jira Issue. Kept on the Feature so each step
+ * is reported once and a failure is visible on the Feature instead of lost.
+ */
+export interface FeatureIssueSync {
+  /** ISO time each step was reported to Jira */
+  inProgress?: string;
+  inReview?: string;
+  done?: string;
+  /** The latest step that could not be reported; cleared when a later sync succeeds */
+  error?: {
+    step: IssueSyncStep;
+    message: string;
+    /** ISO time of the failed attempt */
+    at: string;
+  };
 }
 
 /** Per-Project Issue source settings */

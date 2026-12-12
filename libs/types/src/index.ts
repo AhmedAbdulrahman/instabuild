@@ -423,8 +423,18 @@ export type {
   IssueSourceConnection,
   IssueSource,
   JiraProjectSettings,
+  JiraTransitionMapping,
+  IssueSyncStep,
+  FeatureIssueSync,
   ProjectIssueSourceSettings,
   JiraCredentials,
   IssueImportResult,
 } from './issue-source.js';
-export { ISSUE_SOURCE_IDS, getIssueFeatureId, getFeatureIssueLink } from './issue-source.js';
+export {
+  ISSUE_SOURCE_IDS,
+  ISSUE_SYNC_STEPS,
+  DEFAULT_JIRA_TRANSITIONS,
+  getIssueFeatureId,
+  getFeatureIssueLink,
+  resolveJiraTransitionName,
+} from './issue-source.js';

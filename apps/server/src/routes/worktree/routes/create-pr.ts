@@ -23,6 +23,7 @@ import { validatePRState } from '@automaker/types';
 import { resolvePrTarget } from '../../../services/pr-service.js';
 import type { SettingsService } from '../../../services/settings-service.js';
 import type { FeatureLoader } from '../../../services/feature-loader.js';
+import type { JiraStatusSyncService } from '../../../services/issue-sources/jira/jira-status-sync-service.js';
 import {
   generatePRDescription,
   loadPRDescriptionContext,
@@ -91,9 +92,29 @@ async function resolvePRContent(options: {
   };
 }
 
+/** Move the Jira Issue of each Feature on this branch to In Review */
+async function reportPullRequestToJira(
+  jiraStatusSync: JiraStatusSyncService,
+  featureLoader: FeatureLoader,
+  projectPath: string,
+  pr: { branchName: string; prUrl: string }
+): Promise<void> {
+  try {
+    const features = await featureLoader.getAll(projectPath);
+    for (const feature of features) {
+      if (feature.branchName === pr.branchName) {
+        await jiraStatusSync.syncStep(projectPath, feature.id, 'inReview', { prUrl: pr.prUrl });
+      }
+    }
+  } catch (error) {
+    logger.warn('Could not report the PR to Jira:', error);
+  }
+}
+
 export function createCreatePRHandler(
   settingsService?: SettingsService,
-  featureLoader?: FeatureLoader
+  featureLoader?: FeatureLoader,
+  jiraStatusSync?: JiraStatusSyncService
 ) {
   return async (req: Request, res: Response): Promise<void> => {
     try {
@@ -504,6 +525,15 @@ export function createCreatePRHandler(
         }
       } else {
         prError = 'gh_cli_not_available';
+      }
+
+      // The PR is open: move the linked Jira Issue to In Review and comment the PR link.
+      // Fire and forget; a sync failure is recorded on the Feature, never on the PR creation.
+      if (prUrl && jiraStatusSync && featureLoader) {
+        void reportPullRequestToJira(jiraStatusSync, featureLoader, effectiveProjectPath, {
+          branchName,
+          prUrl,
+        });
       }
 
       // Return result with browser fallback URL

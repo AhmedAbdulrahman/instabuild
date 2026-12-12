@@ -1,7 +1,24 @@
 import { describe, it, expect } from 'vitest';
-import { getIssueFeatureId, getFeatureIssueLink, ISSUE_SOURCE_IDS } from '@automaker/types';
+import {
+  getIssueFeatureId,
+  getFeatureIssueLink,
+  ISSUE_SOURCE_IDS,
+  resolveJiraTransitionName,
+} from '@automaker/types';
 
 describe('issue-source.ts', () => {
+  describe('resolveJiraTransitionName', () => {
+    it('falls back to the defaults', () => {
+      expect(resolveJiraTransitionName(undefined, 'inProgress')).toBe('In Progress');
+      expect(resolveJiraTransitionName({}, 'inReview')).toBe('In Review');
+      expect(resolveJiraTransitionName({ done: '  ' }, 'done')).toBe('Done');
+    });
+
+    it("uses the Project's own transition name", () => {
+      expect(resolveJiraTransitionName({ done: ' Released ' }, 'done')).toBe('Released');
+    });
+  });
+
   describe('getIssueFeatureId', () => {
     it('is deterministic for the same Issue', () => {
       expect(getIssueFeatureId('jira', '10001')).toBe(getIssueFeatureId('jira', '10001'));

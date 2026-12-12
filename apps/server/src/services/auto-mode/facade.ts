@@ -46,6 +46,7 @@ import { AgentExecutor } from '../agent-executor.js';
 import { TestRunnerService } from '../test-runner-service.js';
 import { ProviderFactory } from '../../providers/provider-factory.js';
 import { FeatureLoader } from '../feature-loader.js';
+import { createJiraStatusSync } from '../issue-sources/jira/create-jira-status-sync.js';
 import type { SettingsService } from '../settings-service.js';
 import type { EventEmitter } from '../../lib/events.js';
 import type {
@@ -452,6 +453,10 @@ export class AutoModeServiceFacade {
       }
     };
 
+    const jiraStatusSync = settingsService
+      ? createJiraStatusSync(settingsService, featureLoader, events)
+      : null;
+
     // ExecutionService - runAgentFn delegates to AgentExecutor via shared helper
     const executionService = new ExecutionService(
       eventBus,
@@ -460,8 +465,14 @@ export class AutoModeServiceFacade {
       settingsService,
       createRunAgentFn(),
       (context) => pipelineOrchestrator.executePipeline(context),
-      (pPath, featureId, status) =>
-        featureStateManager.updateFeatureStatus(pPath, featureId, status),
+      async (pPath, featureId, status) => {
+        await featureStateManager.updateFeatureStatus(pPath, featureId, status);
+        // A Run starting moves the linked Jira Issue to In Progress. Fire and forget: the sync
+        // records its own failures on the Feature and must never fail or slow the Run.
+        if (status === 'in_progress' && jiraStatusSync) {
+          void jiraStatusSync.syncStep(pPath, featureId, 'inProgress');
+        }
+      },
       (pPath, featureId) => featureStateManager.loadFeature(pPath, featureId),
       async (feature) => {
         // getPlanningPromptPrefixFn - select appropriate planning prompt based on feature's planningMode

@@ -4,7 +4,7 @@
 
 import type { PlanningMode, ThinkingLevel } from './settings.js';
 import type { ReasoningEffort } from './provider.js';
-import type { IssueSourceId } from './issue-source.js';
+import type { FeatureIssueSync, IssueSourceId } from './issue-source.js';
 
 /**
  * A single entry in the description history
@@ -121,6 +121,8 @@ export interface Feature {
   issueType?: string;
   /** Tracker's last-updated timestamp when the Issue was last imported; used to detect changes */
   issueUpdatedAt?: string;
+  /** Progress reported to the linked Jira Issue (In Progress, In Review, Done) and the last failure */
+  issueSync?: FeatureIssueSync;
   [key: string]: unknown; // Keep catch-all for extensibility
 }
 
