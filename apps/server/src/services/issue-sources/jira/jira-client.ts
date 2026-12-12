@@ -1,8 +1,8 @@
 /**
  * Minimal Jira Cloud REST client (email + API token, Basic auth).
  *
- * Only what the Issue source needs today. Moving Issues through their
- * workflow (transitions) will be added here for status sync.
+ * Reads Issues for the Issue source and moves them through their workflow
+ * (transitions and comments) for status sync.
  */
 
 import { IssueSourceError } from '../issue-source-error.js';
@@ -107,6 +107,44 @@ function describeFailure(status: number, body: unknown): string {
   return messages.length > 0 ? messages.join('; ') : `HTTP ${status}`;
 }
 
+export interface JiraTransition {
+  id: string;
+  name: string;
+  /** Status the Issue ends up in */
+  to?: { name?: string };
+}
+
+export interface JiraIssueStatus {
+  /** Current status name, e.g. `In Progress` */
+  status: string;
+}
+
+/** Atlassian document (ADF) holding one paragraph per line, with bare URLs turned into links */
+export function buildCommentBody(text: string): unknown {
+  const paragraphs = text.split('\n').map((line) => {
+    const content: unknown[] = [];
+    let last = 0;
+    for (const match of line.matchAll(/https?:\/\/[^\s<>"')]+/g)) {
+      if (match.index > last) content.push({ type: 'text', text: line.slice(last, match.index) });
+      content.push({
+        type: 'text',
+        text: match[0],
+        marks: [{ type: 'link', attrs: { href: match[0] } }],
+      });
+      last = match.index + match[0].length;
+    }
+    if (last < line.length) content.push({ type: 'text', text: line.slice(last) });
+    return content.length > 0 ? { type: 'paragraph', content } : { type: 'paragraph' };
+  });
+  return { type: 'doc', version: 1, content: paragraphs };
+}
+
+function assertValidIssueKey(issueKey: string): void {
+  if (!/^[A-Z][A-Z0-9_]*-\d+$/i.test(issueKey)) {
+    throw new IssueSourceError('invalid_config', `Not a valid Jira issue key: ${issueKey}`);
+  }
+}
+
 export class JiraClient {
   readonly siteUrl: string;
   private readonly authorization: string;
@@ -153,6 +191,39 @@ export class JiraClient {
       startAt += values.length;
     }
     return ids;
+  }
+
+  async getIssueStatus(issueKey: string): Promise<JiraIssueStatus> {
+    assertValidIssueKey(issueKey);
+    const result = await this.request<{ fields?: { status?: { name?: string } } }>(
+      'GET',
+      `/rest/api/3/issue/${encodeURIComponent(issueKey)}?fields=status`
+    );
+    return { status: result?.fields?.status?.name ?? '' };
+  }
+
+  /** The transitions the Issue can take from its current status */
+  async getTransitions(issueKey: string): Promise<JiraTransition[]> {
+    assertValidIssueKey(issueKey);
+    const result = await this.request<{ transitions?: JiraTransition[] }>(
+      'GET',
+      `/rest/api/3/issue/${encodeURIComponent(issueKey)}/transitions`
+    );
+    return result?.transitions ?? [];
+  }
+
+  async transitionIssue(issueKey: string, transitionId: string): Promise<void> {
+    assertValidIssueKey(issueKey);
+    await this.request('POST', `/rest/api/3/issue/${encodeURIComponent(issueKey)}/transitions`, {
+      transition: { id: transitionId },
+    });
+  }
+
+  async addComment(issueKey: string, text: string): Promise<void> {
+    assertValidIssueKey(issueKey);
+    await this.request('POST', `/rest/api/3/issue/${encodeURIComponent(issueKey)}/comment`, {
+      body: buildCommentBody(text),
+    });
   }
 
   /** Run a JQL search (REST v3 /search/jql), following nextPageToken */

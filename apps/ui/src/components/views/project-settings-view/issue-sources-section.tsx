@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { CheckCircle2, Download, ListChecks, PlugZap, Save, XCircle } from 'lucide-react';
-import type { IssueSourceConnection, JiraProjectSettings } from '@automaker/types';
+import type {
+  IssueSourceConnection,
+  IssueSyncStep,
+  JiraProjectSettings,
+  JiraTransitionMapping,
+} from '@automaker/types';
+import { DEFAULT_JIRA_TRANSITIONS } from '@automaker/types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -25,7 +31,25 @@ interface JiraForm {
   acceptanceCriteriaField: string;
   email: string;
   apiToken: string;
+  transitions: Record<IssueSyncStep, string>;
 }
+
+/** Lifecycle steps reported to Jira, with what triggers each */
+const SYNC_STEPS: Array<{ step: IssueSyncStep; label: string; help: string }> = [
+  { step: 'inProgress', label: 'Run starts', help: 'When a Run starts on the Feature' },
+  {
+    step: 'inReview',
+    label: 'Pull request opened',
+    help: 'Also comments the PR link on the Issue',
+  },
+  { step: 'done', label: 'Pull request merged', help: 'Never before the PR is merged' },
+];
+
+const EMPTY_TRANSITIONS: Record<IssueSyncStep, string> = {
+  inProgress: '',
+  inReview: '',
+  done: '',
+};
 
 const EMPTY_FORM: JiraForm = {
   siteUrl: '',
@@ -34,9 +58,21 @@ const EMPTY_FORM: JiraForm = {
   acceptanceCriteriaField: '',
   email: '',
   apiToken: '',
+  transitions: EMPTY_TRANSITIONS,
 };
 
+function toTransitions(values: Record<IssueSyncStep, string>): JiraTransitionMapping | undefined {
+  const mapping: JiraTransitionMapping = {};
+  for (const { step } of SYNC_STEPS) {
+    const name = values[step].trim();
+    // Only names that differ from the default are stored
+    if (name && name !== DEFAULT_JIRA_TRANSITIONS[step]) mapping[step] = name;
+  }
+  return Object.keys(mapping).length > 0 ? mapping : undefined;
+}
+
 function toSettings(form: JiraForm): JiraProjectSettings {
+  const transitions = toTransitions(form.transitions);
   const boardId = Number.parseInt(form.boardId.trim(), 10);
   return {
     siteUrl: form.siteUrl.trim(),
@@ -45,6 +81,7 @@ function toSettings(form: JiraForm): JiraProjectSettings {
     ...(form.acceptanceCriteriaField.trim()
       ? { acceptanceCriteriaField: form.acceptanceCriteriaField.trim() }
       : {}),
+    ...(transitions ? { transitions } : {}),
   };
 }
 
@@ -77,6 +114,11 @@ export function IssueSourcesSection({ project }: IssueSourcesSectionProps) {
       projectKey: jira?.projectKey ?? '',
       boardId: jira?.boardId ? String(jira.boardId) : '',
       acceptanceCriteriaField: jira?.acceptanceCriteriaField ?? '',
+      transitions: {
+        inProgress: jira?.transitions?.inProgress ?? '',
+        inReview: jira?.transitions?.inReview ?? '',
+        done: jira?.transitions?.done ?? '',
+      },
     }));
   }, [projectSettings]);
 
@@ -87,6 +129,11 @@ export function IssueSourcesSection({ project }: IssueSourcesSectionProps) {
   const update = (field: keyof JiraForm) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
     setConnection(null);
+  };
+
+  const updateTransition = (step: IssueSyncStep) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setForm((prev) => ({ ...prev, transitions: { ...prev.transitions, [step]: value } }));
   };
 
   const hasScope = !!form.projectKey.trim() || !!form.boardId.trim();
@@ -263,6 +310,31 @@ export function IssueSourcesSection({ project }: IssueSourcesSectionProps) {
                 value={form.apiToken}
                 onChange={update('apiToken')}
               />
+            </div>
+          </div>
+          <div className="space-y-3 pt-2 border-t border-border/50" data-testid="jira-transitions">
+            <div>
+              <h3 className="text-sm font-medium text-foreground">Status sync</h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                Instabuild moves a linked Issue through your board&apos;s workflow as its Feature
+                progresses. Enter the exact name of the board&apos;s transition for each step; leave
+                a field empty to use the default. A name Jira does not offer shows as an error on
+                the Feature.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {SYNC_STEPS.map(({ step, label, help }) => (
+                <div key={step} className="space-y-2">
+                  <Label htmlFor={`jira-transition-${step}`}>{label}</Label>
+                  <Input
+                    id={`jira-transition-${step}`}
+                    placeholder={DEFAULT_JIRA_TRANSITIONS[step]}
+                    value={form.transitions[step]}
+                    onChange={updateTransition(step)}
+                  />
+                  <p className="text-xs text-muted-foreground">{help}</p>
+                </div>
+              ))}
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
