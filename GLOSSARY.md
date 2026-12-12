@@ -69,7 +69,7 @@ A Feature whose run was stopped by something outside the agent (a person, or the
 _Avoid_: Stopped, paused, cancelled
 
 **Conflicted**:
-A finished Feature whose Merge failed because the Project's main copy changed the same work in the meantime. It leaves this state only through a new Run that resolves the conflict and is checked again before merging.
+A finished Feature whose pull request cannot be merged because the Project's main branch changed the same work in the meantime. It leaves this state only through a new Run that resolves the conflict and is checked again.
 _Avoid_: Merge conflict (as a state name), broken, Failed
 
 **Done**:
@@ -77,7 +77,7 @@ A Feature confirmed finished (Verified, or accepted by a human from Needs Review
 _Avoid_: Completed, archived, closed, "done but not merged"
 
 **Merge**:
-Bringing a Feature's work from its Worktree into the Project's main copy, either directly or by its pull request being merged. A Feature cannot be Done without it, so an opened pull request is not yet a Merge.
+A person merging a Feature's pull request into the Project's main branch. Instabuild never merges: it only opens the pull request. A Feature cannot be Done without a Merge, so an opened pull request is not yet one.
 _Avoid_: Ship, land, integrate
 
 **Archive**:
