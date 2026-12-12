@@ -46,7 +46,6 @@ const E2E_SETTINGS = {
   maxConcurrency: 3,
   defaultSkipTests: true,
   enableDependencyBlocking: true,
-  skipVerificationInAutoMode: false,
   useWorktrees: true,
   defaultPlanningMode: 'skip',
   defaultRequirePlanApproval: false,

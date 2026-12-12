@@ -56,7 +56,7 @@ export function resolveDependencies(features: Feature[]): DependencyResolutionRe
 
         // Check if dependency is incomplete (blocking)
         const depFeature = featureMap.get(depId)!;
-        if (depFeature.status !== 'done' && depFeature.status !== 'verified') {
+        if (!isDone(depFeature)) {
           if (!blockedFeatures.has(feature.id)) {
             blockedFeatures.set(feature.id, []);
           }
@@ -174,45 +174,44 @@ function detectCycles(features: Feature[], featureMap: Map<string, Feature>): st
   return cycles;
 }
 
-export interface DependencySatisfactionOptions {
-  /** If true, only require dependencies to not be 'running' (ignore verification requirement) */
-  skipVerification?: boolean;
+/**
+ * The Feature statuses that count as Done: confirmed finished and Merged.
+ *
+ * This is the single source of truth for "is this dependency satisfied?".
+ * Only Done counts; Verified, Needs Review and running Features are not Done,
+ * because a dependent's Worktree would not yet contain their code (ADR 0002).
+ */
+export const DONE_STATUSES: readonly string[] = ['done'];
+
+/**
+ * Whether a Feature is Done (confirmed finished and Merged).
+ */
+export function isDone(feature: Pick<Feature, 'status'>): boolean {
+  return feature.status !== undefined && DONE_STATUSES.includes(feature.status);
 }
 
 /**
- * Checks if a feature's dependencies are satisfied (all complete or verified)
+ * Checks if a feature's dependencies are satisfied, i.e. every dependency is Done.
+ * A Feature whose dependencies are not satisfied is Blocked, and there is no
+ * option to start it early.
  *
  * @param feature - Feature to check
  * @param allFeatures - All features in the project
- * @param options - Optional configuration for dependency checking
- * @returns true if all dependencies are satisfied, false otherwise
+ * @returns true if all dependencies are Done, false otherwise
  */
-export function areDependenciesSatisfied(
-  feature: Feature,
-  allFeatures: Feature[],
-  options?: DependencySatisfactionOptions
-): boolean {
+export function areDependenciesSatisfied(feature: Feature, allFeatures: Feature[]): boolean {
   if (!feature.dependencies || feature.dependencies.length === 0) {
     return true; // No dependencies = always ready
   }
 
-  const skipVerification = options?.skipVerification ?? false;
-
   return feature.dependencies.every((depId: string) => {
     const dep = allFeatures.find((f) => f.id === depId);
-    if (!dep) return false;
-
-    if (skipVerification) {
-      // When skipping verification, only block if dependency is currently running
-      return dep.status !== 'running';
-    }
-    // Default: require 'done' or 'verified'
-    return dep.status === 'done' || dep.status === 'verified';
+    return dep !== undefined && isDone(dep);
   });
 }
 
 /**
- * Gets the blocking dependencies for a feature (dependencies that are incomplete)
+ * Gets the blocking dependencies for a feature (dependencies that are not Done)
  *
  * @param feature - Feature to check
  * @param allFeatures - All features in the project
@@ -225,7 +224,7 @@ export function getBlockingDependencies(feature: Feature, allFeatures: Feature[]
 
   return feature.dependencies.filter((depId: string) => {
     const dep = allFeatures.find((f) => f.id === depId);
-    return dep && dep.status !== 'done' && dep.status !== 'verified';
+    return dep !== undefined && !isDone(dep);
   });
 }
 
@@ -264,7 +263,7 @@ export function getBlockingDependenciesFromMap(
   const blockingDependencies: string[] = [];
   for (const depId of dependencies) {
     const dep = featureMap.get(depId);
-    if (dep && dep.status !== 'done' && dep.status !== 'verified') {
+    if (dep && !isDone(dep)) {
       blockingDependencies.push(depId);
     }
   }

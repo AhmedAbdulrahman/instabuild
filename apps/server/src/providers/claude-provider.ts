@@ -5,8 +5,14 @@
  * with the provider architecture.
  */
 
-import { query, type Options, type SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
+import {
+  query,
+  type HookCallback,
+  type Options,
+  type SDKUserMessage,
+} from '@anthropic-ai/claude-agent-sdk';
 import { BaseProvider } from './base-provider.js';
+import { checkShellCommand } from '../lib/process-guard.js';
 import { classifyError, getUserFriendlyErrorMessage, createLogger } from '@automaker/utils';
 import { getClaudeAuthIndicators } from '@automaker/platform';
 import {
@@ -194,6 +200,27 @@ function buildEnv(
   return env;
 }
 
+/**
+ * PreToolUse hook that denies Bash commands which would kill Instabuild's own
+ * processes (server, UI, launcher, Electron). Hooks run even in
+ * bypassPermissions mode, and the deny reason is shown to the agent so it can
+ * retry with a narrower command (issue #15).
+ */
+export const processGuardHook: HookCallback = async (input) => {
+  if (input.hook_event_name !== 'PreToolUse') return {};
+  const command = (input.tool_input as { command?: unknown } | undefined)?.command;
+  if (typeof command !== 'string') return {};
+  const verdict = await checkShellCommand(command);
+  if (verdict.allowed) return {};
+  return {
+    hookSpecificOutput: {
+      hookEventName: 'PreToolUse',
+      permissionDecision: 'deny',
+      permissionDecisionReason: verdict.reason,
+    },
+  };
+};
+
 export class ClaudeProvider extends BaseProvider {
   getName(): string {
     return 'claude';
@@ -258,6 +285,10 @@ export class ClaudeProvider extends BaseProvider {
       // refuses --dangerously-skip-permissions with root privileges
       permissionMode: runningAsRoot ? 'default' : 'bypassPermissions',
       allowDangerouslySkipPermissions: !runningAsRoot,
+      // Never let an agent's shell command kill Instabuild itself (issue #15)
+      hooks: {
+        PreToolUse: [{ matcher: 'Bash', hooks: [processGuardHook] }],
+      },
       // Restrict available built-in tools if specified (tools: [] disables all tools)
       ...(options.tools && { tools: options.tools }),
       abortController,

@@ -39,6 +39,8 @@ import type {
   IdeationStreamEvent,
   IdeationAnalysisEvent,
   Notification,
+  BranchNameInput,
+  BranchPatternSettings,
 } from '@automaker/types';
 import type { Message, SessionListItem } from '@/types/electron';
 import type {
@@ -47,7 +49,13 @@ import type {
   GeminiUsage,
   ZaiUsageResponse,
 } from '@/store/app-store';
-import type { WorktreeAPI, GitAPI, ModelDefinition, ProviderStatus } from '@/types/electron';
+import type {
+  WorktreeAPI,
+  GitAPI,
+  ModelDefinition,
+  ProviderStatus,
+  PRDescriptionOptions,
+} from '@/types/electron';
 import type { ModelId, ThinkingLevel, ReasoningEffort, Feature } from '@automaker/types';
 import type {
   IssueImportResult,
@@ -2274,6 +2282,12 @@ export class HttpApiClient implements ElectronAPI {
     list: (projectPath: string) => this.post('/api/worktree/list', { projectPath }),
     listAll: (projectPath: string, includeDetails?: boolean, forceRefreshGitHub?: boolean) =>
       this.post('/api/worktree/list', { projectPath, includeDetails, forceRefreshGitHub }),
+    generateBranchName: (projectPath: string, input: BranchNameInput) =>
+      this.post('/api/worktree/branch-name', { projectPath, ...input }),
+    detectBranchPattern: (projectPath: string) =>
+      this.post('/api/worktree/branch-pattern/detect', { projectPath }),
+    previewBranchPattern: (settings: BranchPatternSettings) =>
+      this.post('/api/worktree/branch-pattern/preview', { settings }),
     create: (projectPath: string, branchName: string, baseBranch?: string) =>
       this.post('/api/worktree/create', {
         projectPath,
@@ -2305,7 +2319,8 @@ export class HttpApiClient implements ElectronAPI {
       baseBranch?: string,
       model?: string,
       thinkingLevel?: string,
-      providerId?: string
+      providerId?: string,
+      options?: PRDescriptionOptions
     ) =>
       this.post('/api/worktree/generate-pr-description', {
         worktreePath,
@@ -2313,7 +2328,10 @@ export class HttpApiClient implements ElectronAPI {
         model,
         thinkingLevel,
         providerId,
+        ...options,
       }),
+    listPRTemplates: (worktreePath: string) =>
+      this.post('/api/worktree/pr-templates', { worktreePath }),
     push: (worktreePath: string, force?: boolean, remote?: string, autoResolve?: boolean) =>
       this.post('/api/worktree/push', { worktreePath, force, remote, autoResolve }),
     sync: (worktreePath: string, remote?: string) =>
@@ -2881,6 +2899,7 @@ export class HttpApiClient implements ElectronAPI {
         alwaysUseWorktreeDropdown?: boolean;
         lastSelectedSessionId?: string;
         testCommand?: string;
+        branchPattern?: BranchPatternSettings;
       };
       error?: string;
     }> => this.post('/api/settings/project', { projectPath }),

@@ -1270,8 +1270,6 @@ export interface GlobalSettings {
   defaultSkipTests: boolean;
   /** Default: enable dependency blocking */
   enableDependencyBlocking: boolean;
-  /** Skip verification requirement in auto-mode (treat 'done' same as 'verified') */
-  skipVerificationInAutoMode: boolean;
   /** User's preferred action after a clean merge (null = ask every time) */
   mergePostAction: 'commit' | 'manual' | null;
   /** Default: use git worktrees for feature branches */
@@ -1679,6 +1677,13 @@ export interface ProjectSettings {
    */
   alwaysUseWorktreeDropdown?: boolean;
 
+  // Branch Pattern
+  /**
+   * How Feature branches are named in this Project (see GLOSSARY: Branch Pattern).
+   * Detected from the repository and confirmed once by the user. Undefined = default pattern.
+   */
+  branchPattern?: import('./branch-pattern.js').BranchPatternSettings;
+
   // Session Tracking
   /** Last chat session selected in this project */
   lastSelectedSessionId?: string;
@@ -1870,7 +1875,6 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSettings = {
   maxConcurrency: DEFAULT_MAX_CONCURRENCY,
   defaultSkipTests: true,
   enableDependencyBlocking: true,
-  skipVerificationInAutoMode: false,
   mergePostAction: null,
   useWorktrees: true,
   defaultPlanningMode: 'skip',

@@ -5,7 +5,12 @@
 import { Router } from 'express';
 import type { EventEmitter } from '../../lib/events.js';
 import { validatePathParams } from '../../middleware/validate-paths.js';
-import { requireValidWorktree, requireValidProject, requireGitRepoOnly } from './middleware.js';
+import {
+  requireValidWorktree,
+  requireValidProject,
+  requireGitRepoOnly,
+  requireValidGitRepo,
+} from './middleware.js';
 import { createInfoHandler } from './routes/info.js';
 import { createStatusHandler } from './routes/status.js';
 import { createListHandler } from './routes/list.js';
@@ -62,6 +67,7 @@ import { createStashDropHandler } from './routes/stash-drop.js';
 import { createCherryPickHandler } from './routes/cherry-pick.js';
 import { createBranchCommitLogHandler } from './routes/branch-commit-log.js';
 import { createGeneratePRDescriptionHandler } from './routes/generate-pr-description.js';
+import { createPRTemplatesHandler } from './routes/pr-templates.js';
 import { createRebaseHandler } from './routes/rebase.js';
 import { createAbortOperationHandler } from './routes/abort-operation.js';
 import { createContinueOperationHandler } from './routes/continue-operation.js';
@@ -70,6 +76,12 @@ import { createCheckChangesHandler } from './routes/check-changes.js';
 import { createSetTrackingHandler } from './routes/set-tracking.js';
 import { createSyncHandler } from './routes/sync.js';
 import { createUpdatePRNumberHandler } from './routes/update-pr-number.js';
+import {
+  createBranchNameHandler,
+  createDetectBranchPatternHandler,
+  createPreviewBranchPatternHandler,
+} from './routes/branch-name.js';
+import { BranchNameService } from '../../services/branch-name-service.js';
 import type { SettingsService } from '../../services/settings-service.js';
 import type { FeatureLoader } from '../../services/feature-loader.js';
 
@@ -96,12 +108,33 @@ export function createWorktreeRoutes(
     validatePathParams('projectPath'),
     createCreateHandler(events, settingsService)
   );
+  if (settingsService) {
+    const branchNameService = new BranchNameService(settingsService);
+    router.post(
+      '/branch-name',
+      validatePathParams('projectPath'),
+      requireValidGitRepo({ pathField: 'projectPath', requireCommits: false }),
+      createBranchNameHandler(branchNameService)
+    );
+    router.post(
+      '/branch-pattern/detect',
+      validatePathParams('projectPath'),
+      createDetectBranchPatternHandler(branchNameService)
+    );
+  }
+  router.post('/branch-pattern/preview', createPreviewBranchPatternHandler());
   router.post(
     '/delete',
     validatePathParams('projectPath', 'worktreePath'),
     createDeleteHandler(events, featureLoader)
   );
-  router.post('/create-pr', createCreatePRHandler());
+  router.post('/create-pr', createCreatePRHandler(settingsService, featureLoader));
+  router.post(
+    '/pr-templates',
+    validatePathParams('worktreePath'),
+    requireGitRepoOnly,
+    createPRTemplatesHandler()
+  );
   router.post('/pr-info', createPRInfoHandler());
   router.post(
     '/update-pr-number',
@@ -292,9 +325,9 @@ export function createWorktreeRoutes(
   // Generate PR description route
   router.post(
     '/generate-pr-description',
-    validatePathParams('worktreePath'),
+    validatePathParams('worktreePath', 'projectPath?'),
     requireGitRepoOnly,
-    createGeneratePRDescriptionHandler(settingsService)
+    createGeneratePRDescriptionHandler(settingsService, featureLoader)
   );
 
   // Branch commit log route (get commits from a specific branch)

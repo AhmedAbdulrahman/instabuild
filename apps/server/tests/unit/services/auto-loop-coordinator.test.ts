@@ -570,36 +570,41 @@ describe('auto-loop-coordinator.ts', () => {
       );
     });
 
-    it('picks features whose dependencies are verified', async () => {
-      const verifiedDep: Feature = {
-        ...testFeature,
-        id: 'feature-dep',
-        status: 'verified',
-        title: 'Verified Dependency',
-      };
-      const unblockedFeature: Feature = {
-        ...testFeature,
-        id: 'feature-unblocked',
-        dependencies: ['feature-dep'],
-        priority: 1,
-        title: 'Unblocked Feature',
-      };
+    // A dependency counts only once it is Done (merged). Verified or still
+    // running dependencies keep the dependent Blocked (ADR 0002, issue #2).
+    it.each(['verified', 'in_progress', 'needs_review'])(
+      'does not pick features whose dependency is %s (not Done)',
+      async (depStatus) => {
+        const notDoneDep: Feature = {
+          ...testFeature,
+          id: 'feature-dep',
+          status: depStatus,
+          title: 'Not Done Dependency',
+        };
+        const blockedFeature: Feature = {
+          ...testFeature,
+          id: 'feature-blocked',
+          dependencies: ['feature-dep'],
+          priority: 1,
+          title: 'Blocked Feature',
+        };
 
-      vi.mocked(mockLoadPendingFeatures).mockResolvedValue([unblockedFeature]);
-      vi.mocked(mockLoadAllFeatures).mockResolvedValue([verifiedDep, unblockedFeature]);
-      vi.mocked(mockConcurrencyManager.getRunningCountForWorktree).mockResolvedValue(0);
+        vi.mocked(mockLoadPendingFeatures).mockResolvedValue([blockedFeature]);
+        vi.mocked(mockLoadAllFeatures).mockResolvedValue([notDoneDep, blockedFeature]);
+        vi.mocked(mockConcurrencyManager.getRunningCountForWorktree).mockResolvedValue(0);
 
-      await coordinator.startAutoLoopForProject('/test/project', null, 1);
-      await vi.advanceTimersByTimeAsync(3000);
-      await coordinator.stopAutoLoopForProject('/test/project', null);
+        await coordinator.startAutoLoopForProject('/test/project', null, 1);
+        await vi.advanceTimersByTimeAsync(3000);
+        await coordinator.stopAutoLoopForProject('/test/project', null);
 
-      expect(mockExecuteFeature).toHaveBeenCalledWith(
-        '/test/project',
-        'feature-unblocked',
-        true,
-        true
-      );
-    });
+        expect(mockExecuteFeature).not.toHaveBeenCalledWith(
+          '/test/project',
+          'feature-blocked',
+          expect.anything(),
+          expect.anything()
+        );
+      }
+    );
 
     it('respects both priority and dependencies together', async () => {
       const completedDep: Feature = {
