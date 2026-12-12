@@ -9,6 +9,7 @@ import { BranchPatternSection } from './branch-pattern-section';
 import { CommandsAndScriptsSection } from './commands-and-scripts-section';
 import { ProjectModelsSection } from './project-models-section';
 import { DataManagementSection } from './data-management-section';
+import { IssueSourcesSection } from './issue-sources-section';
 import { OrphanedFeaturesSection } from './orphaned-features-section';
 import { DangerZoneSection } from '../settings-view/danger-zone/danger-zone-section';
 import { DeleteProjectDialog } from '../settings-view/components/delete-project-dialog';
@@ -111,6 +112,8 @@ export function ProjectSettingsView() {
         return <CommandsAndScriptsSection project={currentProject} />;
       case 'claude':
         return <ProjectModelsSection project={currentProject} />;
+      case 'issue-sources':
+        return <IssueSourcesSection project={currentProject} />;
       case 'data':
         return <DataManagementSection project={currentProject} />;
       case 'orphaned':

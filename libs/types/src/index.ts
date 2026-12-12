@@ -412,3 +412,19 @@ export {
   DEFAULT_BRANCH_TYPE_MAPPING,
   BRANCH_SLUG_MAX_LENGTH,
 } from './branch-pattern.js';
+
+// Issue source types (GitHub Issues, Jira)
+export type {
+  IssueSourceId,
+  FeatureIssueLink,
+  Issue,
+  IssueSourceContext,
+  IssueSourceErrorCode,
+  IssueSourceConnection,
+  IssueSource,
+  JiraProjectSettings,
+  ProjectIssueSourceSettings,
+  JiraCredentials,
+  IssueImportResult,
+} from './issue-source.js';
+export { ISSUE_SOURCE_IDS, getIssueFeatureId, getFeatureIssueLink } from './issue-source.js';

@@ -4,6 +4,7 @@
 
 import type { PlanningMode, ThinkingLevel } from './settings.js';
 import type { ReasoningEffort } from './provider.js';
+import type { IssueSourceId } from './issue-source.js';
 
 /**
  * A single entry in the description history
@@ -107,6 +108,19 @@ export interface Feature {
   createdAt?: string; // ISO timestamp when feature was created
   startedAt?: string;
   descriptionHistory?: DescriptionHistoryEntry[]; // History of description changes
+  /** Conditions the Feature must meet to count as finished (markdown); what verification checks against */
+  acceptanceCriteria?: string;
+  // Link to the Issue this Feature was created from (see FeatureIssueLink in issue-source.ts).
+  // The tracker owns the Issue's content; these fields are never written back to it.
+  issueSource?: IssueSourceId;
+  issueId?: string;
+  /** Issue key as the tracker writes it (e.g. `PBSDE-1234`); `{key}` in the Branch Pattern */
+  issueKey?: string;
+  issueUrl?: string;
+  /** Tracker issue type (e.g. `Story`, `Bug`) */
+  issueType?: string;
+  /** Tracker's last-updated timestamp when the Issue was last imported; used to detect changes */
+  issueUpdatedAt?: string;
   [key: string]: unknown; // Keep catch-all for extensibility
 }
 
