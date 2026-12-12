@@ -15,7 +15,7 @@ A Feature's private working copy of the Project, on its own branch. Every Run ha
 _Avoid_: Workspace, sandbox, lane, workstream
 
 **Branch Pattern**:
-A Project's rule for naming a Feature's branch, such as `feat/{key}-{slug}`. When the Feature is linked to an Issue, `{key}` is that Issue's own key, exactly as its tracker writes it (e.g. `PBSDE-1234`). It is set once per Project and never chosen by an agent.
+A Project's rule for naming a Feature's branch, such as `feat/{key}-{slug}`. When the Feature is linked to an Issue, `{key}` is that Issue's own key, exactly as its tracker writes it (e.g. `PBSDE-1234`). A Feature with no Issue has no key in its branch name, whatever the rule says. It is set once per Project and never chosen by an agent.
 _Avoid_: Branch convention, naming scheme
 
 **Idea**:

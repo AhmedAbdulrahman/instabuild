@@ -1558,6 +1558,69 @@ describe('execution-service.ts', () => {
     });
   });
 
+  describe('every Run has its own Worktree (ADR 0002)', () => {
+    const buildWith = (ensure: ConstructorParameters<typeof ExecutionService>[19]) =>
+      new ExecutionService(
+        mockEventBus,
+        mockConcurrencyManager,
+        mockWorktreeResolver,
+        mockSettingsService,
+        mockRunAgentFn,
+        mockExecutePipelineFn,
+        mockUpdateFeatureStatusFn,
+        mockLoadFeatureFn,
+        mockGetPlanningPromptPrefixFn,
+        mockSaveFeatureSummaryFn,
+        mockRecordLearningsFn,
+        mockContextExistsFn,
+        mockResumeFeatureFn,
+        mockTrackFailureFn,
+        mockSignalPauseFn,
+        mockRecordSuccessFn,
+        mockSaveExecutionStateFn,
+        mockLoadContextFilesFn,
+        undefined,
+        ensure
+      );
+
+    it('runs a Feature with no branch in the Worktree the server made, not the main copy', async () => {
+      mockLoadFeatureFn = vi.fn().mockResolvedValue({ ...testFeature, branchName: undefined });
+      const ensure = vi
+        .fn()
+        .mockResolvedValue({ branchName: 'feat/PBSDE-1-x', worktreePath: '/test/wt/feat' });
+      const svc = buildWith(ensure);
+
+      await svc.executeFeature('/test/project', 'feature-1', false);
+
+      expect(ensure).toHaveBeenCalledWith(
+        '/test/project',
+        expect.objectContaining({ id: 'feature-1' })
+      );
+      expect(mockRunAgentFn).toHaveBeenCalled();
+      expect(mockRunAgentFn.mock.calls[0][0]).toBe(normalizePath('/test/wt/feat'));
+      expect(mockRunAgentFn.mock.calls[0][0]).not.toBe(normalizePath('/test/project'));
+    });
+
+    it('fails the Feature with the reason, and never runs, when no branch can be named', async () => {
+      mockLoadFeatureFn = vi.fn().mockResolvedValue({ ...testFeature, branchName: undefined });
+      const ensure = vi.fn().mockRejectedValue(new Error('Could not name a branch: nope'));
+      const svc = buildWith(ensure);
+
+      await svc.executeFeature('/test/project', 'feature-1', false);
+
+      expect(mockRunAgentFn).not.toHaveBeenCalled();
+      expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
+        '/test/project',
+        'feature-1',
+        'failed'
+      );
+      expect(mockEventBus.emitAutoModeEvent).toHaveBeenCalledWith(
+        'auto_mode_error',
+        expect.objectContaining({ error: 'Could not name a branch: nope' })
+      );
+    });
+  });
+
   describe('auto-mode integration', () => {
     it('saves execution state when isAutoMode is true', async () => {
       await service.executeFeature('/test/project', 'feature-1', false, true);

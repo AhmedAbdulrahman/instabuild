@@ -142,28 +142,29 @@ describe('buildBranchName', () => {
     expect(result).toEqual({ ok: true, branchName: 'fix/PBSDE-1234-fix-login' });
   });
 
-  it('fails with "link a Jira Issue first" when the rule requires a key and none is linked', () => {
-    const result = buildBranchName({ title: 'Fix login' }, enforcing);
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.error).toMatch(/link a Jira Issue first/i);
-      expect(result.missingIssueKey).toBe(true);
-    }
+  it('waives the missing-key check for a Feature with no Issue', () => {
+    expect(buildBranchName({ title: 'Fix login' }, enforcing)).toEqual({
+      ok: true,
+      branchName: 'feat/fix-login',
+    });
   });
 
-  it('never makes up a key', () => {
-    const result = buildBranchName({ title: 'Fix login' }, enforcing);
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.branchName).toBe('feat/fix-login');
+  it('waives the key for a numeric-key rule too', () => {
+    expect(
+      buildBranchName(
+        { title: 'Fix login' },
+        { pattern: '{key}-{slug}', enforcingRule: { regex: '^[0-9]+-.+$', source: 'ci' } }
+      )
+    ).toEqual({ ok: true, branchName: 'fix-login' });
   });
 
-  it('asks for an Issue (not specifically Jira) when the rule wants a numeric key', () => {
+  it('still rejects a keyless name when something other than the key breaks the rule', () => {
     const result = buildBranchName(
       { title: 'Fix login' },
-      { pattern: '{key}-{slug}', enforcingRule: { regex: '^[0-9]+-.+$', source: 'ci' } }
+      { pattern: '{key}-{slug}', enforcingRule: { regex: '^release/[0-9]+-.+$', source: 'ci' } }
     );
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toMatch(/link an Issue first/i);
+    if (!result.ok) expect(result.missingIssueKey).toBe(false);
   });
 
   it('reports a rule mismatch that a key would not fix', () => {

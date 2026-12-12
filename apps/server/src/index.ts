@@ -54,6 +54,7 @@ import {
   validateTerminalToken,
 } from './routes/terminal/index.js';
 import { createWorkspaceRoutes } from './routes/workspace/index.js';
+import { BranchNameService } from './services/branch-name-service.js';
 import { createWorktreeRoutes } from './routes/worktree/index.js';
 import { AgentService } from './services/agent-service.js';
 import { AutoModeServiceCompat } from './services/auto-mode/index.js';
@@ -344,9 +345,11 @@ const events: EventEmitter = createEventEmitter();
 const settingsService = new SettingsService(DATA_DIR);
 const agentService = new AgentService(DATA_DIR, events, settingsService);
 const featureLoader = new FeatureLoader();
+const branchNameService = new BranchNameService(settingsService);
 const issueImportService = new IssueImportService(
   featureLoader,
-  createIssueSources(settingsService)
+  createIssueSources(settingsService),
+  (projectPath, input) => branchNameService.generate(projectPath, input)
 );
 
 const jiraStatusSync = createJiraStatusSync(settingsService, featureLoader, events);

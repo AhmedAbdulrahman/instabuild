@@ -438,5 +438,6 @@ export {
   DEFAULT_JIRA_TRANSITIONS,
   getIssueFeatureId,
   getFeatureIssueLink,
+  getFeatureBranchIssueRef,
   resolveJiraTransitionName,
 } from './issue-source.js';

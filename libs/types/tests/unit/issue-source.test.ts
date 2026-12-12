@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   getIssueFeatureId,
   getFeatureIssueLink,
+  getFeatureBranchIssueRef,
   ISSUE_SOURCE_IDS,
   resolveJiraTransitionName,
 } from '@automaker/types';
@@ -65,5 +66,29 @@ describe('issue-source.ts', () => {
     it('lists both Issue sources', () => {
       expect(ISSUE_SOURCE_IDS).toEqual(['github', 'jira']);
     });
+  });
+});
+
+describe('getFeatureBranchIssueRef', () => {
+  it('uses the Issue link first', () => {
+    expect(
+      getFeatureBranchIssueRef({
+        id: 'issue-7-abc',
+        issueSource: 'jira',
+        issueId: '10001',
+        issueKey: 'PBSDE-1234',
+        issueUrl: 'https://x/browse/PBSDE-1234',
+        issueType: 'Bug',
+      })
+    ).toEqual({ issueKey: 'PBSDE-1234', issueType: 'Bug' });
+  });
+
+  it('falls back to the GitHub id prefix', () => {
+    expect(getFeatureBranchIssueRef({ id: 'issue-42-abc' })).toEqual({ issueKey: '42' });
+  });
+
+  it('has no key for a Feature with no Issue', () => {
+    expect(getFeatureBranchIssueRef({ id: 'feature-1' })).toEqual({});
+    expect(getFeatureBranchIssueRef(null)).toEqual({});
   });
 });

@@ -41,6 +41,11 @@ import { FeatureStateManager } from '../feature-state-manager.js';
 import { PlanApprovalService } from '../plan-approval-service.js';
 import { AutoLoopCoordinator, type AutoModeConfig } from '../auto-loop-coordinator.js';
 import { ExecutionService } from '../execution-service.js';
+import { BranchNameService } from '../branch-name-service.js';
+import {
+  FeatureWorktreeService,
+  type EnsureFeatureWorktreeFn,
+} from '../feature-worktree-service.js';
 import { RecoveryService } from '../recovery-service.js';
 import { PipelineOrchestrator } from '../pipeline-orchestrator.js';
 import { AgentExecutor } from '../agent-executor.js';
@@ -413,6 +418,19 @@ export class AutoModeServiceFacade {
     const openPullRequest: OpenPullRequestFn = (options) =>
       runPullRequestService.openForFinishedRun(options);
 
+    // Every Run happens in the Feature's own Worktree (ADR 0002): a Feature with no branch gets
+    // one named from the Branch Pattern before it runs
+    const ensureFeatureWorktree: EnsureFeatureWorktreeFn | undefined = settingsService
+      ? (() => {
+          const service = new FeatureWorktreeService(
+            new BranchNameService(settingsService),
+            worktreeResolver,
+            featureLoader
+          );
+          return (pPath, feature) => service.ensure(pPath, feature);
+        })()
+      : undefined;
+
     // PipelineOrchestrator - runAgentFn delegates to AgentExecutor via shared helper
     const pipelineOrchestrator = new PipelineOrchestrator(
       eventBus,
@@ -430,7 +448,8 @@ export class AutoModeServiceFacade {
       (pPath, featureId, useWorktrees, _isAutoMode, _model, opts) =>
         getFacade().executeFeature(featureId, useWorktrees, false, undefined, opts),
       createRunAgentFn(),
-      openPullRequest
+      openPullRequest,
+      ensureFeatureWorktree
     );
 
     // AutoLoopCoordinator - ALWAYS create new with proper execution callbacks
@@ -563,7 +582,8 @@ export class AutoModeServiceFacade {
       },
       (_pPath) => getFacade().saveExecutionState(),
       loadContextFiles,
-      openPullRequest
+      openPullRequest,
+      ensureFeatureWorktree
     );
 
     // RecoveryService

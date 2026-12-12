@@ -250,3 +250,27 @@ export function getFeatureIssueLink(feature: {
     ...(typeof issueType === 'string' ? { issueType } : {}),
   };
 }
+
+/** What the Branch Pattern needs to know about a Feature's Issue */
+export interface FeatureBranchIssueRef {
+  issueKey?: string;
+  issueType?: string;
+}
+
+/**
+ * The Issue a Feature's branch name is built from. The Feature's Issue link
+ * (`issueKey`, `issueType`) comes first; a Feature created from a GitHub issue
+ * before links existed carries the issue number in its id (`issue-<number>-...`).
+ * A Feature with no Issue has no key.
+ */
+export function getFeatureBranchIssueRef(
+  feature: Record<string, unknown> | null | undefined
+): FeatureBranchIssueRef {
+  if (!feature) return {};
+  const link = getFeatureIssueLink(feature);
+  if (link && link.issueKey.trim()) {
+    return { issueKey: link.issueKey, ...(link.issueType ? { issueType: link.issueType } : {}) };
+  }
+  const match = typeof feature.id === 'string' ? feature.id.match(/^issue-(\d+)-/) : null;
+  return match ? { issueKey: match[1] } : {};
+}
