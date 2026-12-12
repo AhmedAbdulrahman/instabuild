@@ -28,7 +28,6 @@ import type {
   EventHookShellAction,
   EventHookHttpAction,
   EventHookNtfyAction,
-  NtfyEndpointConfig,
   EventHookContext,
 } from '@automaker/types';
 import { ntfyService, type NtfyContext } from './ntfy-service.js';
