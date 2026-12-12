@@ -149,7 +149,7 @@ describe('resolver.ts', () => {
 
     it('should not mark features as blocked if dependencies are completed', () => {
       const features = [
-        createFeature('A', { status: 'completed' }),
+        createFeature('A', { status: 'done' }),
         createFeature('B', { dependencies: ['A'], status: 'pending' }),
       ];
 
@@ -243,7 +243,7 @@ describe('resolver.ts', () => {
     });
 
     it('should return true when all dependencies are completed', () => {
-      const dep = createFeature('Dep', { status: 'completed' });
+      const dep = createFeature('Dep', { status: 'done' });
       const feature = createFeature('A', { dependencies: ['Dep'] });
       const allFeatures = [dep, feature];
 
@@ -282,7 +282,7 @@ describe('resolver.ts', () => {
     });
 
     it('should check all dependencies', () => {
-      const dep1 = createFeature('Dep1', { status: 'completed' });
+      const dep1 = createFeature('Dep1', { status: 'done' });
       const dep2 = createFeature('Dep2', { status: 'pending' });
       const feature = createFeature('A', { dependencies: ['Dep1', 'Dep2'] });
       const allFeatures = [dep1, dep2, feature];
@@ -300,7 +300,7 @@ describe('resolver.ts', () => {
     });
 
     it('should return empty array when all dependencies are completed', () => {
-      const dep = createFeature('Dep', { status: 'completed' });
+      const dep = createFeature('Dep', { status: 'done' });
       const feature = createFeature('A', { dependencies: ['Dep'] });
       const allFeatures = [dep, feature];
 
@@ -341,7 +341,7 @@ describe('resolver.ts', () => {
 
     it('should return all incomplete dependencies', () => {
       const dep1 = createFeature('Dep1', { status: 'pending' });
-      const dep2 = createFeature('Dep2', { status: 'completed' });
+      const dep2 = createFeature('Dep2', { status: 'done' });
       const dep3 = createFeature('Dep3', { status: 'running' });
       const feature = createFeature('A', { dependencies: ['Dep1', 'Dep2', 'Dep3'] });
       const allFeatures = [dep1, dep2, dep3, feature];
@@ -356,7 +356,7 @@ describe('resolver.ts', () => {
   describe('getBlockingDependenciesFromMap', () => {
     it('should match getBlockingDependencies when using a feature map', () => {
       const dep1 = createFeature('Dep1', { status: 'pending' });
-      const dep2 = createFeature('Dep2', { status: 'completed' });
+      const dep2 = createFeature('Dep2', { status: 'done' });
       const dep3 = createFeature('Dep3', { status: 'running' });
       const feature = createFeature('A', { dependencies: ['Dep1', 'Dep2', 'Dep3'] });
       const allFeatures = [dep1, dep2, dep3, feature];

@@ -38,14 +38,16 @@ export const EMPTY_STATE_CONFIGS: Record<string, EmptyStateConfig> = {
     description: 'Drag a feature from the backlog here or click implement to start working on it.',
     icon: 'play',
   },
-  waiting_approval: {
-    title: 'No Items Awaiting Approval',
-    description: 'Features will appear here after implementation is complete and need your review.',
+  needs_review: {
+    title: 'Nothing Needs Review',
+    description:
+      'Features appear here when implementation finished without automated verification, so you need to review them.',
     icon: 'clock',
   },
   verified: {
     title: 'No Verified Features',
-    description: 'Approved features will appear here. They can then be completed and archived.',
+    description:
+      'Features that passed automated verification appear here. They can then be marked done and archived.',
     icon: 'check',
   },
   // Pipeline step default configuration
@@ -87,8 +89,8 @@ const BASE_COLUMNS: Column[] = [
 // End columns (after pipeline)
 const END_COLUMNS: Column[] = [
   {
-    id: 'waiting_approval',
-    title: 'Waiting Approval',
+    id: 'needs_review',
+    title: 'Needs Review',
     colorClass: 'bg-[var(--status-waiting)]',
   },
   {
@@ -130,7 +132,7 @@ export function getColumnsWithPipeline(pipelineConfig: PipelineConfig | null): C
 
 /**
  * Get the index where pipeline columns should be inserted
- * (after in_progress, before waiting_approval)
+ * (after in_progress, before needs_review)
  */
 export function getPipelineInsertIndex(): number {
   return BASE_COLUMNS.length;
@@ -140,7 +142,8 @@ export function getPipelineInsertIndex(): number {
  * Statuses that display in the backlog column because they don't have dedicated columns:
  * - 'backlog': Default state for new features
  * - 'ready': Feature has an approved plan, waiting for execution
- * - 'interrupted': Feature execution was aborted (user stopped it, server restart)
+ * - 'interrupted': Run stopped from outside (user stopped it, server restart)
+ * - 'failed': Run ended without a trustworthy result; partial work kept
  * - 'merge_conflict': Automatic merge failed, user must resolve conflicts
  *
  * Used to determine row click behavior and menu actions when a feature is running
@@ -152,6 +155,7 @@ export function isBacklogLikeStatus(status: string): boolean {
     status === 'backlog' ||
     status === 'ready' ||
     status === 'interrupted' ||
+    status === 'failed' ||
     status === 'merge_conflict'
   );
 }

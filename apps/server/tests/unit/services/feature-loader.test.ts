@@ -115,6 +115,25 @@ describe('feature-loader.ts', () => {
       expect(result[1].id).toBe('feature-2');
     });
 
+    it('should migrate legacy statuses when loading all features', async () => {
+      vi.mocked(fs.access).mockResolvedValue(undefined);
+      vi.mocked(fs.readdir).mockResolvedValue([
+        { name: 'feature-1', isDirectory: () => true } as any,
+        { name: 'feature-2', isDirectory: () => true } as any,
+      ]);
+      vi.mocked(fs.readFile)
+        .mockResolvedValueOnce(
+          JSON.stringify({ id: 'feature-1', description: 'A', status: 'waiting_approval' })
+        )
+        .mockResolvedValueOnce(
+          JSON.stringify({ id: 'feature-2', description: 'B', status: 'completed' })
+        );
+
+      const result = await loader.getAll(testProjectPath);
+
+      expect(result.map((f) => f.status)).toEqual(['needs_review', 'done']);
+    });
+
     it('should skip features without id field', async () => {
       vi.mocked(fs.access).mockResolvedValue(undefined);
       vi.mocked(fs.readdir).mockResolvedValue([
@@ -249,6 +268,35 @@ describe('feature-loader.ts', () => {
       const result = await loader.get(testProjectPath, 'feature-123');
 
       expect(result).toEqual(featureData);
+    });
+
+    it.each([
+      ['waiting_approval', 'needs_review'],
+      ['completed', 'done'],
+    ])('should migrate legacy status %s to %s and persist it', async (legacy, current) => {
+      vi.mocked(fs.readFile).mockResolvedValue(
+        JSON.stringify({ id: 'feature-123', category: 'ui', description: 'Old', status: legacy })
+      );
+
+      const result = await loader.get(testProjectPath, 'feature-123');
+
+      expect(result?.status).toBe(current);
+      const written = vi
+        .mocked(fs.writeFile)
+        .mock.calls.map((call) => String(call[1]))
+        .find((content) => content.includes('feature-123'));
+      expect(written).toBeDefined();
+      expect(JSON.parse(written!).status).toBe(current);
+    });
+
+    it('should not rewrite a feature whose status is already current', async () => {
+      vi.mocked(fs.readFile).mockResolvedValue(
+        JSON.stringify({ id: 'feature-123', category: 'ui', description: 'New', status: 'done' })
+      );
+
+      await loader.get(testProjectPath, 'feature-123');
+
+      expect(fs.writeFile).not.toHaveBeenCalled();
     });
 
     it("should return null when feature doesn't exist", async () => {

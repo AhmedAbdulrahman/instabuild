@@ -13,7 +13,7 @@ export const STATUS_FILTER_OPTIONS = [
   'running',
   'paused',
   'backlog',
-  'waiting_approval',
+  'needs_review',
   'verified',
 ] as const;
 
@@ -119,8 +119,8 @@ function getEffectiveStatus(feature: Feature, runningTaskIds: Set<string>): Stat
   if (feature.status === 'in_progress') {
     return runningTaskIds.has(feature.id) ? 'running' : 'paused';
   }
-  // Treat completed (archived) as verified
-  if (feature.status === 'completed') {
+  // Group done features with verified ones
+  if (feature.status === 'done') {
     return 'verified';
   }
   return feature.status as StatusFilterValue;

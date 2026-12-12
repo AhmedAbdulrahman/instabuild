@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
-export type SelectionActionMode = 'backlog' | 'waiting_approval';
+export type SelectionActionMode = 'backlog' | 'needs_review';
 
 interface SelectionActionBarProps {
   selectedCount: number;
@@ -81,8 +81,8 @@ export function SelectionActionBar({
       >
         <span className="text-sm font-medium text-foreground">
           {selectedCount === 0
-            ? mode === 'waiting_approval'
-              ? 'Select features to verify'
+            ? mode === 'needs_review'
+              ? 'Select features to accept'
               : 'Select features to edit'
             : `${selectedCount} feature${selectedCount !== 1 ? 's' : ''} selected`}
         </span>
@@ -118,7 +118,7 @@ export function SelectionActionBar({
             </>
           )}
 
-          {mode === 'waiting_approval' && (
+          {mode === 'needs_review' && (
             <Button
               variant="default"
               size="sm"
@@ -128,7 +128,7 @@ export function SelectionActionBar({
               data-testid="selection-verify-button"
             >
               <CheckCircle2 className="w-4 h-4 mr-1.5" />
-              Verify Selected
+              Accept Selected
             </Button>
           )}
 
@@ -205,13 +205,14 @@ export function SelectionActionBar({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-green-600">
               <CheckCircle2 className="w-5 h-5" />
-              Verify Selected Features?
+              Accept Selected Features?
             </DialogTitle>
             <DialogDescription>
-              Are you sure you want to mark {selectedCount} feature
-              {selectedCount !== 1 ? 's' : ''} as verified?
+              Are you sure you want to accept {selectedCount} feature
+              {selectedCount !== 1 ? 's' : ''}?
               <span className="block mt-2 text-muted-foreground">
-                This will move them to the Verified column.
+                Accepted features move to Done (shown in the archive). Only features that pass
+                automated verification are marked Verified.
               </span>
             </DialogDescription>
           </DialogHeader>
@@ -235,7 +236,7 @@ export function SelectionActionBar({
               ) : (
                 <CheckCircle2 className="w-4 h-4 mr-2" />
               )}
-              {isVerifying ? 'Verifying...' : 'Verify'}
+              {isVerifying ? 'Accepting...' : 'Accept'}
             </Button>
           </DialogFooter>
         </DialogContent>

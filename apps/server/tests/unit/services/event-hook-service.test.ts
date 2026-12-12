@@ -625,7 +625,7 @@ describe('EventHookService', () => {
       expect(storeCall.passes).toBe(true);
     });
 
-    it('should trigger feature_success when status changes to waiting_approval', async () => {
+    it('should trigger feature_success when status changes to needs_review', async () => {
       mockFeatureLoader = createMockFeatureLoader({
         'feat-1': { title: 'Manual Feature' },
       });
@@ -641,7 +641,7 @@ describe('EventHookService', () => {
         type: 'feature_status_changed',
         featureId: 'feat-1',
         projectPath: '/test/project',
-        status: 'waiting_approval',
+        status: 'needs_review',
       });
 
       await vi.waitFor(() => {

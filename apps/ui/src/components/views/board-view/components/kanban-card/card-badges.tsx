@@ -11,6 +11,7 @@ import {
   Sparkles,
   SkipForward,
   FileCheck,
+  PauseCircle,
 } from 'lucide-react';
 import { getBlockingDependencies } from '@automaker/dependency-resolver';
 import { useShallow } from 'zustand/react/shallow';
@@ -28,10 +29,32 @@ interface CardBadgesProps {
  * CardBadges - Shows error badges below the card header
  * Note: Merge conflict badge is aligned with the top badge row for visual consistency
  */
+/**
+ * How a Feature's last Run ended when it did not finish (ADR 0001). These Features sit in
+ * the backlog lane, so the label makes it obvious they were started and did not complete.
+ */
+const RUN_OUTCOME_BADGES = {
+  failed: {
+    label: 'Failed',
+    tooltip: 'The run ended without a trustworthy result. Partial work is kept in its worktree.',
+    className:
+      'bg-[var(--status-error-bg)] border-[var(--status-error)]/40 text-[var(--status-error)]',
+    Icon: AlertCircle,
+  },
+  interrupted: {
+    label: 'Interrupted',
+    tooltip: 'The run was stopped from outside (by a person or a server restart).',
+    className:
+      'bg-[var(--status-warning-bg)] border-[var(--status-warning)]/40 text-[var(--status-warning)]',
+    Icon: PauseCircle,
+  },
+} as const;
+
 export const CardBadges = memo(function CardBadges({ feature }: CardBadgesProps) {
   const showMergeConflict = feature.status === 'merge_conflict';
   const mergeConflictOffsetClass = feature.priority ? 'left-9' : 'left-2';
-  if (!feature.error && !showMergeConflict) {
+  const runOutcome = RUN_OUTCOME_BADGES[feature.status as keyof typeof RUN_OUTCOME_BADGES];
+  if (!feature.error && !showMergeConflict && !runOutcome) {
     return null;
   }
 
@@ -59,25 +82,48 @@ export const CardBadges = memo(function CardBadges({ feature }: CardBadgesProps)
         </div>
       )}
 
-      {/* Error badge */}
-      {feature.error && (
+      {(runOutcome || feature.error) && (
         <div className="flex flex-wrap items-center gap-1.5 px-3 pt-1.5 min-h-[24px]">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div
-                className={cn(
-                  uniformBadgeClass,
-                  'bg-[var(--status-error-bg)] border-[var(--status-error)]/40 text-[var(--status-error)]'
-                )}
-                data-testid={`error-badge-${feature.id}`}
-              >
-                <AlertCircle className="w-3.5 h-3.5" />
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="text-xs max-w-[250px]">
-              <p>{feature.error}</p>
-            </TooltipContent>
-          </Tooltip>
+          {/* Run outcome badge (Failed / Interrupted) */}
+          {runOutcome && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div
+                  className={cn(
+                    'inline-flex items-center gap-1 h-6 px-2 rounded-md border-[1.5px] text-[11px] font-medium',
+                    runOutcome.className
+                  )}
+                  data-testid={`run-outcome-badge-${feature.id}`}
+                >
+                  <runOutcome.Icon className="w-3.5 h-3.5" />
+                  {runOutcome.label}
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs max-w-[250px]">
+                <p>{runOutcome.tooltip}</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          {/* Error badge */}
+          {feature.error && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div
+                  className={cn(
+                    uniformBadgeClass,
+                    'bg-[var(--status-error-bg)] border-[var(--status-error)]/40 text-[var(--status-error)]'
+                  )}
+                  data-testid={`error-badge-${feature.id}`}
+                >
+                  <AlertCircle className="w-3.5 h-3.5" />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs max-w-[250px]">
+                <p>{feature.error}</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
         </div>
       )}
     </>
@@ -113,7 +159,7 @@ export const PriorityBadges = memo(function PriorityBadges({
   }, [enableDependencyBlocking, feature, features]);
 
   const isJustFinished = useMemo(() => {
-    if (!feature.justFinishedAt || feature.status !== 'waiting_approval' || feature.error) {
+    if (!feature.justFinishedAt || feature.status !== 'needs_review' || feature.error) {
       return false;
     }
     const finishedTime = new Date(feature.justFinishedAt).getTime();
@@ -122,7 +168,7 @@ export const PriorityBadges = memo(function PriorityBadges({
   }, [feature.justFinishedAt, feature.status, feature.error, currentTime]);
 
   useEffect(() => {
-    if (!feature.justFinishedAt || feature.status !== 'waiting_approval') {
+    if (!feature.justFinishedAt || feature.status !== 'needs_review') {
       return;
     }
 

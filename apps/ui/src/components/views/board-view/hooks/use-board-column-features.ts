@@ -180,7 +180,7 @@ export function useBoardColumnFeatures({
   // Clear recently completed features when the cache refreshes with updated statuses.
   //
   // RACE CONDITION SCENARIO THIS PREVENTS:
-  // 1. Feature completes on server -> status becomes 'verified'/'completed' on disk
+  // 1. Feature completes on server -> status becomes 'verified'/'done' on disk
   // 2. Server emits auto_mode_feature_complete event
   // 3. Frontend receives event -> removes feature from runningTasks, adds to recentlyCompletedFeatures
   // 4. React Query invalidates features query, triggers async refetch
@@ -188,7 +188,7 @@ export function useBoardColumnFeatures({
   //    where status='backlog' and feature is no longer in runningTasks
   // 6. This hook prevents the feature from appearing in backlog during that window
   //
-  // When the refetch completes with fresh data (status='verified'/'completed'),
+  // When the refetch completes with fresh data (status='verified'/'done'),
   // this effect clears the recentlyCompletedFeatures set since it's no longer needed.
   // Clear recently completed features when the cache refreshes with updated statuses.
   // IMPORTANT: Only depend on `features` (not `recentlyCompletedFeatures`) to avoid a
@@ -201,7 +201,7 @@ export function useBoardColumnFeatures({
 
     const hasUpdatedStatus = Array.from(currentRecentlyCompleted).some((featureId) => {
       const feature = features.find((f) => f.id === featureId);
-      return feature && (feature.status === 'verified' || feature.status === 'completed');
+      return feature && (feature.status === 'verified' || feature.status === 'done');
     });
 
     if (hasUpdatedStatus) {
@@ -215,9 +215,9 @@ export function useBoardColumnFeatures({
     const map: Record<string, Feature[]> = {
       backlog: [],
       in_progress: [],
-      waiting_approval: [],
+      needs_review: [],
       verified: [],
-      completed: [], // Completed features are shown in the archive modal, not as a column
+      done: [], // Done features are shown in the archive modal, not as a column
     };
     const featureMap = createFeatureMap(features);
     const runningTaskIds = new Set(runningAutoTasks);
@@ -332,18 +332,21 @@ export function useBoardColumnFeatures({
       // Filter all items by worktree, including backlog
       // This ensures backlog items with a branch assigned only show in that branch
       //
-      // 'merge_conflict', 'ready', and 'interrupted' are backlog-lane statuses that don't
-      // have dedicated columns:
+      // 'merge_conflict', 'ready', 'interrupted' and 'failed' are backlog-lane statuses that
+      // don't have dedicated columns:
       // - 'merge_conflict': Automatic merge failed; user must resolve conflicts before restart
       // - 'ready': Feature has an approved plan, waiting to be picked up for execution
-      // - 'interrupted': Feature execution was aborted (e.g., user stopped it, server restart)
-      // Both display in the backlog column and need the same allRunningTaskIds race-condition
-      // protection as 'backlog' to prevent briefly flashing in backlog when already executing.
+      // - 'interrupted': Run stopped from outside (a person, a server restart)
+      // - 'failed': Run ended without a trustworthy result; partial work is kept
+      // They display in the backlog column with a status badge on the card, and need the same
+      // allRunningTaskIds race-condition protection as 'backlog' to prevent briefly flashing in
+      // backlog when already executing.
       if (
         status === 'backlog' ||
         status === 'merge_conflict' ||
         status === 'ready' ||
-        status === 'interrupted'
+        status === 'interrupted' ||
+        status === 'failed'
       ) {
         // IMPORTANT: Check if this feature is running on ANY worktree before placing in backlog.
         // This prevents a race condition where the feature has started executing on the server
@@ -468,7 +471,7 @@ export function useBoardColumnFeatures({
 
   // Memoize completed features for the archive modal
   const completedFeatures = useMemo(() => {
-    return features.filter((f) => f.status === 'completed');
+    return features.filter((f) => f.status === 'done');
   }, [features]);
 
   return {

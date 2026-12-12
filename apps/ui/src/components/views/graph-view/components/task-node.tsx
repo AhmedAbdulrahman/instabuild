@@ -47,9 +47,9 @@ const statusConfig = {
     borderClass: 'border-[var(--status-in-progress)]',
     bgClass: 'bg-[var(--status-in-progress-bg)]',
   },
-  waiting_approval: {
+  needs_review: {
     icon: Pause,
-    label: 'Waiting Approval',
+    label: 'Needs Review',
     colorClass: 'text-[var(--status-waiting)]',
     borderClass: 'border-[var(--status-waiting)]',
     bgClass: 'bg-[var(--status-warning-bg)]',
@@ -57,6 +57,13 @@ const statusConfig = {
   verified: {
     icon: CheckCircle2,
     label: 'Verified',
+    colorClass: 'text-[var(--status-success)]',
+    borderClass: 'border-[var(--status-success)]',
+    bgClass: 'bg-[var(--status-success-bg)]',
+  },
+  done: {
+    icon: CheckCircle2,
+    label: 'Done',
     colorClass: 'text-[var(--status-success)]',
     borderClass: 'border-[var(--status-success)]',
     bgClass: 'bg-[var(--status-success-bg)]',
@@ -89,13 +96,8 @@ function getCardBorderStyle(
 
 export const TaskNode = memo(function TaskNode({ data, selected }: TaskNodeProps) {
   // Handle pipeline statuses by treating them like in_progress
-  // Treat completed (archived) as verified for display
   const status = data.status || 'backlog';
-  const statusKey = status.startsWith('pipeline_')
-    ? 'in_progress'
-    : status === 'completed'
-      ? 'verified'
-      : status;
+  const statusKey = status.startsWith('pipeline_') ? 'in_progress' : status;
   const config = statusConfig[statusKey as keyof typeof statusConfig] || statusConfig.backlog;
   const StatusIcon = config.icon;
   const priorityConf = data.priority ? priorityConfig[data.priority as 1 | 2 | 3] : null;
@@ -215,7 +217,7 @@ export const TaskNode = memo(function TaskNode({ data, selected }: TaskNodeProps
             'w-3 h-3 !bg-border border-2 border-background',
             'transition-colors duration-200',
             'hover:!bg-brand-500',
-            data.status === 'completed' || data.status === 'verified'
+            data.status === 'done' || data.status === 'verified'
               ? '!bg-[var(--status-success)]'
               : '',
             isDimmed && 'opacity-30'
@@ -494,9 +496,7 @@ export const TaskNode = memo(function TaskNode({ data, selected }: TaskNodeProps
           'w-3 h-3 !bg-border border-2 border-background',
           'transition-colors duration-200',
           'hover:!bg-brand-500',
-          data.status === 'completed' || data.status === 'verified'
-            ? '!bg-[var(--status-success)]'
-            : '',
+          data.status === 'done' || data.status === 'verified' ? '!bg-[var(--status-success)]' : '',
           isDimmed && 'opacity-30'
         )}
       />

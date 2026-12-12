@@ -46,6 +46,24 @@ describe('sanitizePersistedFeatures', () => {
     ]);
   });
 
+  it('migrates statuses retired by ADR 0001', () => {
+    const sanitized = sanitizePersistedFeatures([
+      { id: 'feature-1', description: '', category: '', status: 'waiting_approval' },
+      { id: 'feature-2', description: '', category: '', status: 'completed' },
+    ]);
+
+    expect(sanitized.map((f) => f.status)).toEqual(['needs_review', 'done']);
+  });
+
+  it('keeps failed and interrupted statuses', () => {
+    const sanitized = sanitizePersistedFeatures([
+      { id: 'feature-1', description: '', category: '', status: 'failed' },
+      { id: 'feature-2', description: '', category: '', status: 'interrupted' },
+    ]);
+
+    expect(sanitized.map((f) => f.status)).toEqual(['failed', 'interrupted']);
+  });
+
   it('keeps valid static and pipeline statuses', () => {
     const sanitized = sanitizePersistedFeatures([
       { id: 'feature-static', description: '', category: '', status: 'in_progress' },
