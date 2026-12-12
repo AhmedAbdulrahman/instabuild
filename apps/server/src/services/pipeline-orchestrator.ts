@@ -21,7 +21,11 @@ import {
 import { loadRunContext } from '../lib/instruction-files.js';
 import { ProviderFactory } from '../providers/provider-factory.js';
 import { validateWorkingDirectory } from '../lib/sdk-options.js';
-import { resolveCompletionStatus, type CompletionStatus } from '../lib/verification-result.js';
+import {
+  resolveCompletionStatus,
+  resolveRunErrorStatus,
+  type CompletionStatus,
+} from '../lib/verification-result.js';
 import type { TypedEventBus } from './typed-event-bus.js';
 import type { FeatureStateManager } from './feature-state-manager.js';
 import type { AgentExecutor } from './agent-executor.js';
@@ -449,13 +453,13 @@ export class PipelineOrchestrator {
           });
         }
       } else {
-        // If pipeline steps completed successfully, don't send the feature back to backlog.
-        // The pipeline work is done — set to waiting_approval so the user can review.
-        const fallbackStatus = pipelineCompleted ? 'waiting_approval' : 'backlog';
+        // ADR 0001: a Run that errors is Failed (partial work kept), never sent back to
+        // Backlog. If the pipeline already finished, the work needs a human review instead.
+        const fallbackStatus = resolveRunErrorStatus(pipelineCompleted);
         if (pipelineCompleted) {
           logger.info(
             `[resumeFromStep] Feature ${featureId} failed after pipeline completed. ` +
-              `Setting status to waiting_approval instead of backlog to preserve pipeline work.`
+              `Setting status to needs_review to preserve pipeline work.`
           );
         }
         logger.error(`Pipeline resume failed for ${featureId}:`, error);
@@ -558,7 +562,7 @@ export class PipelineOrchestrator {
     const { status, notVerifiedReason } = resolveCompletionStatus(feature.skipTests, agentOutput);
     if (notVerifiedReason) {
       logger.warn(
-        `Feature ${featureId}: ${notVerifiedReason}, setting waiting_approval instead of verified`
+        `Feature ${featureId}: ${notVerifiedReason}, setting needs_review instead of verified`
       );
     }
     return status;

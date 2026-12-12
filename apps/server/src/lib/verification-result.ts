@@ -8,7 +8,7 @@
 
 export type VerificationResult = 'passed' | 'failed' | 'missing';
 
-export type CompletionStatus = 'verified' | 'waiting_approval';
+export type CompletionStatus = 'verified' | 'needs_review';
 
 /**
  * Appended after the (user-customizable) verification instructions, so a custom
@@ -52,8 +52,18 @@ export function resolveCompletionStatus(
   skipTests: boolean | undefined,
   agentOutput: string
 ): { status: CompletionStatus; notVerifiedReason?: string } {
-  if (skipTests) return { status: 'waiting_approval' };
+  if (skipTests) return { status: 'needs_review' };
   const result = readVerificationResult(agentOutput);
   if (result === 'passed') return { status: 'verified' };
-  return { status: 'waiting_approval', notVerifiedReason: NOT_VERIFIED_REASONS[result] };
+  return { status: 'needs_review', notVerifiedReason: NOT_VERIFIED_REASONS[result] };
+}
+
+/**
+ * Status for a Run that threw before finishing (ADR 0001). The Run's own failure
+ * makes the Feature Failed, keeping its partial work; it never goes back to Backlog.
+ * If the pipeline had already finished, the implementation is complete but unchecked,
+ * so a human must review it instead.
+ */
+export function resolveRunErrorStatus(pipelineCompleted: boolean): 'failed' | 'needs_review' {
+  return pipelineCompleted ? 'needs_review' : 'failed';
 }

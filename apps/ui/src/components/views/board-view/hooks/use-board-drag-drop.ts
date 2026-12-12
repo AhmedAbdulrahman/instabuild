@@ -106,8 +106,8 @@ export function useBoardDragDrop({
           const targetFeature = features.find((f) => f.id === targetFeatureId);
           if (!targetFeature) return;
 
-          // Don't allow linking completed features (they're already done)
-          if (draggedFeature.status === 'completed' || targetFeature.status === 'completed') {
+          // Don't allow linking done features (they're already done)
+          if (draggedFeature.status === 'done' || targetFeature.status === 'done') {
             toast.error('Cannot link features', {
               description: 'Completed features cannot be linked.',
             });
@@ -208,8 +208,13 @@ export function useBoardDragDrop({
       // Handle different drag scenarios
       // Note: persistFeatureUpdate handles optimistic RQ cache update internally,
       // so no separate moveFeature() call is needed.
-      if (draggedFeature.status === 'backlog' || draggedFeature.status === 'merge_conflict') {
-        // From backlog
+      if (
+        draggedFeature.status === 'backlog' ||
+        draggedFeature.status === 'merge_conflict' ||
+        draggedFeature.status === 'interrupted' ||
+        draggedFeature.status === 'failed'
+      ) {
+        // From the backlog lane (Interrupted/Failed features leave it only when someone acts)
         if (targetStatus === 'in_progress') {
           // Use helper function to handle concurrency check and start implementation
           // Server will derive workDir from feature.branchName
@@ -217,24 +222,26 @@ export function useBoardDragDrop({
         } else {
           persistFeatureUpdate(featureId, { status: targetStatus });
         }
-      } else if (draggedFeature.status === 'waiting_approval') {
-        // waiting_approval features can be dragged to verified for manual verification
-        // NOTE: This check must come BEFORE skipTests check because waiting_approval
+      } else if (draggedFeature.status === 'needs_review') {
+        // Dropping a needs_review feature on the Verified column means a human accepts it.
+        // Accepted work goes to Done, never Verified: Verified always means automated
+        // checks passed (ADR 0001).
+        // NOTE: This check must come BEFORE skipTests check because needs_review
         // features often have skipTests=true, and we want status-based handling first
         if (targetStatus === 'verified') {
-          // Clear justFinishedAt timestamp when manually verifying via drag
+          // Clear justFinishedAt timestamp when accepting via drag
           persistFeatureUpdate(featureId, {
-            status: 'verified',
+            status: 'done',
             justFinishedAt: undefined,
           });
-          toast.success('Feature verified', {
-            description: `Manually verified: ${draggedFeature.description.slice(
+          toast.success('Feature accepted', {
+            description: `Moved to Done: ${draggedFeature.description.slice(
               0,
               50
             )}${draggedFeature.description.length > 50 ? '...' : ''}`,
           });
         } else if (targetStatus === 'backlog') {
-          // Allow moving waiting_approval cards back to backlog
+          // Allow moving needs_review cards back to backlog
           // Clear justFinishedAt timestamp when moving back to backlog
           persistFeatureUpdate(featureId, {
             status: 'backlog',
@@ -286,22 +293,22 @@ export function useBoardDragDrop({
           });
           return;
         } else if (targetStatus === 'verified' && draggedFeature.skipTests) {
-          // Manual verify via drag (only for skipTests features)
-          persistFeatureUpdate(featureId, { status: 'verified' });
-          toast.success('Feature verified', {
-            description: `Marked as verified: ${draggedFeature.description.slice(
+          // Human acceptance via drag (only for skipTests features): Done, never Verified
+          persistFeatureUpdate(featureId, { status: 'done' });
+          toast.success('Feature accepted', {
+            description: `Moved to Done: ${draggedFeature.description.slice(
               0,
               50
             )}${draggedFeature.description.length > 50 ? '...' : ''}`,
           });
         }
       } else if (draggedFeature.skipTests) {
-        // skipTests feature being moved between verified and waiting_approval
-        if (targetStatus === 'waiting_approval' && draggedFeature.status === 'verified') {
-          // Move verified feature back to waiting_approval
-          persistFeatureUpdate(featureId, { status: 'waiting_approval' });
+        // skipTests feature being moved between verified and needs_review
+        if (targetStatus === 'needs_review' && draggedFeature.status === 'verified') {
+          // Move verified feature back to needs_review
+          persistFeatureUpdate(featureId, { status: 'needs_review' });
           toast.info('Feature moved back', {
-            description: `Moved back to Waiting Approval: ${draggedFeature.description.slice(
+            description: `Moved back to Needs Review: ${draggedFeature.description.slice(
               0,
               50
             )}${draggedFeature.description.length > 50 ? '...' : ''}`,
@@ -318,11 +325,11 @@ export function useBoardDragDrop({
         }
       } else if (draggedFeature.status === 'verified') {
         // Handle verified TDD (non-skipTests) features being moved back
-        if (targetStatus === 'waiting_approval') {
-          // Move verified feature back to waiting_approval
-          persistFeatureUpdate(featureId, { status: 'waiting_approval' });
+        if (targetStatus === 'needs_review') {
+          // Move verified feature back to needs_review
+          persistFeatureUpdate(featureId, { status: 'needs_review' });
           toast.info('Feature moved back', {
-            description: `Moved back to Waiting Approval: ${draggedFeature.description.slice(
+            description: `Moved back to Needs Review: ${draggedFeature.description.slice(
               0,
               50
             )}${draggedFeature.description.length > 50 ? '...' : ''}`,

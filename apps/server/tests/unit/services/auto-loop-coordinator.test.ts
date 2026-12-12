@@ -542,7 +542,7 @@ describe('auto-loop-coordinator.ts', () => {
       const completedDep: Feature = {
         ...testFeature,
         id: 'feature-dep',
-        status: 'completed',
+        status: 'done',
         title: 'Completed Dependency',
       };
       const unblockedFeature: Feature = {
@@ -605,7 +605,7 @@ describe('auto-loop-coordinator.ts', () => {
       const completedDep: Feature = {
         ...testFeature,
         id: 'feature-dep',
-        status: 'completed',
+        status: 'done',
         title: 'Completed Dep',
       };
       const blockedHighPriority: Feature = {
@@ -1112,7 +1112,7 @@ describe('auto-loop-coordinator.ts', () => {
       const completedFeature: Feature = {
         ...testFeature,
         id: 'feature-1',
-        status: 'completed',
+        status: 'done',
         title: 'Completed Feature',
       };
 

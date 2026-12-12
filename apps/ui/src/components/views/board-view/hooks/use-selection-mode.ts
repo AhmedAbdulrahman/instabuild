@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 
-export type SelectionTarget = 'backlog' | 'waiting_approval' | null;
+export type SelectionTarget = 'backlog' | 'needs_review' | null;
 
 interface UseSelectionModeReturn {
   isSelectionMode: boolean;

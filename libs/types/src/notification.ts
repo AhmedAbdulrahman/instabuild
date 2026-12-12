@@ -9,6 +9,8 @@
  * NotificationType - Types of notifications that can be created
  */
 export type NotificationType =
+  | 'feature_needs_review'
+  /** @deprecated Legacy name of feature_needs_review; only found in old notifications.json files */
   | 'feature_waiting_approval'
   | 'feature_verified'
   | 'spec_regeneration_complete'
