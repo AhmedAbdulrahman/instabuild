@@ -627,9 +627,9 @@ describe('pipeline-service.ts', () => {
   });
 
   describe('getNextStatus', () => {
-    it('should return waiting_approval when no pipeline and skipTests is true', () => {
+    it('should return needs_review when no pipeline and skipTests is true', () => {
       const nextStatus = pipelineService.getNextStatus('in_progress', null, true);
-      expect(nextStatus).toBe('waiting_approval');
+      expect(nextStatus).toBe('needs_review');
     });
 
     it('should return verified when no pipeline and skipTests is false', () => {
@@ -706,7 +706,7 @@ describe('pipeline-service.ts', () => {
       expect(nextStatus).toBe('verified');
     });
 
-    it('should go to waiting_approval when completing last step with skipTests', () => {
+    it('should go to needs_review when completing last step with skipTests', () => {
       const config: PipelineConfig = {
         version: 1,
         steps: [
@@ -723,7 +723,7 @@ describe('pipeline-service.ts', () => {
       };
 
       const nextStatus = pipelineService.getNextStatus('pipeline_step1', config, true);
-      expect(nextStatus).toBe('waiting_approval');
+      expect(nextStatus).toBe('needs_review');
     });
 
     it('should handle invalid pipeline step ID gracefully', () => {
@@ -753,9 +753,7 @@ describe('pipeline-service.ts', () => {
       };
 
       expect(pipelineService.getNextStatus('backlog', config, false)).toBe('backlog');
-      expect(pipelineService.getNextStatus('waiting_approval', config, false)).toBe(
-        'waiting_approval'
-      );
+      expect(pipelineService.getNextStatus('needs_review', config, false)).toBe('needs_review');
       expect(pipelineService.getNextStatus('verified', config, false)).toBe('verified');
       expect(pipelineService.getNextStatus('completed', config, false)).toBe('completed');
     });
@@ -890,7 +888,7 @@ describe('pipeline-service.ts', () => {
         expect(nextStatus).toBe('verified'); // No more steps after exclusion
       });
 
-      it('should go to waiting_approval when all remaining steps excluded and skipTests is true', () => {
+      it('should go to needs_review when all remaining steps excluded and skipTests is true', () => {
         const config: PipelineConfig = {
           version: 1,
           steps: [
@@ -916,7 +914,7 @@ describe('pipeline-service.ts', () => {
         };
 
         const nextStatus = pipelineService.getNextStatus('pipeline_step1', config, true, ['step2']);
-        expect(nextStatus).toBe('waiting_approval');
+        expect(nextStatus).toBe('needs_review');
       });
 
       it('should go to final status when all steps are excluded from in_progress', () => {
@@ -1199,7 +1197,7 @@ describe('pipeline-service.ts', () => {
 
     it('should return false for non-pipeline statuses', () => {
       expect(pipelineService.isPipelineStatus('in_progress')).toBe(false);
-      expect(pipelineService.isPipelineStatus('waiting_approval')).toBe(false);
+      expect(pipelineService.isPipelineStatus('needs_review')).toBe(false);
       expect(pipelineService.isPipelineStatus('verified')).toBe(false);
       expect(pipelineService.isPipelineStatus('backlog')).toBe(false);
       expect(pipelineService.isPipelineStatus('completed')).toBe(false);
@@ -1214,7 +1212,7 @@ describe('pipeline-service.ts', () => {
 
     it('should return null for non-pipeline statuses', () => {
       expect(pipelineService.getStepIdFromStatus('in_progress')).toBeNull();
-      expect(pipelineService.getStepIdFromStatus('waiting_approval')).toBeNull();
+      expect(pipelineService.getStepIdFromStatus('needs_review')).toBeNull();
       expect(pipelineService.getStepIdFromStatus('verified')).toBeNull();
     });
   });

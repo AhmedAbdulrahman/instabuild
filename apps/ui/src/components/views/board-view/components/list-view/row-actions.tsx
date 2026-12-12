@@ -147,7 +147,8 @@ function getPrimaryAction(
     (feature.status === 'backlog' ||
       feature.status === 'merge_conflict' ||
       feature.status === 'ready' ||
-      feature.status === 'interrupted') &&
+      feature.status === 'interrupted' ||
+      feature.status === 'failed') &&
     handlers.onForceStop
   ) {
     return {
@@ -206,11 +207,11 @@ function getPrimaryAction(
     };
   }
 
-  // Waiting approval - verify is primary
-  if (feature.status === 'waiting_approval' && handlers.onManualVerify) {
+  // Needs Review - accepting (to Done) is primary
+  if (feature.status === 'needs_review' && handlers.onManualVerify) {
     return {
       icon: CheckCircle2,
-      label: 'Verify',
+      label: 'Accept',
       onClick: handlers.onManualVerify,
       variant: 'success',
     };
@@ -242,8 +243,8 @@ function getSecondaryActions(
 }> {
   const actions = [];
 
-  // Refine action for waiting_approval status
-  if (feature.status === 'waiting_approval' && handlers.onFollowUp) {
+  // Refine action for needs_review status
+  if (feature.status === 'needs_review' && handlers.onFollowUp) {
     actions.push({
       icon: Wand2,
       label: 'Refine',
@@ -266,8 +267,8 @@ function getSecondaryActions(
  *
  * Actions by status:
  * - Backlog: Edit, Delete, Make (implement), View Plan, Spawn Sub-Task
- * - In Progress: View Logs, Resume, Approve Plan, Manual Verify, Edit, Spawn Sub-Task, Delete
- * - Waiting Approval: Refine (inline secondary), Verify, View Logs, View PR, Edit, Spawn Sub-Task, Delete
+ * - In Progress: View Logs, Resume, Approve Plan, Accept, Edit, Spawn Sub-Task, Delete
+ * - Needs Review: Refine (inline secondary), Accept, View Logs, View PR, Edit, Spawn Sub-Task, Delete
  * - Verified: View Logs, View PR, View Branch, Complete, Edit, Spawn Sub-Task, Delete
  * - Running (auto task): View Logs, Approve Plan, Edit, Spawn Sub-Task, Force Stop
  * - Pipeline statuses: View Logs, Edit, Spawn Sub-Task, Delete
@@ -607,7 +608,7 @@ export const RowActions = memo(function RowActions({
                 {feature.skipTests && handlers.onManualVerify ? (
                   <MenuItem
                     icon={CheckCircle2}
-                    label="Verify"
+                    label="Accept"
                     onClick={withClose(handlers.onManualVerify)}
                     variant="success"
                   />
@@ -669,8 +670,8 @@ export const RowActions = memo(function RowActions({
               </>
             )}
 
-          {/* Waiting Approval actions */}
-          {!isCurrentAutoTask && feature.status === 'waiting_approval' && (
+          {/* Needs Review actions */}
+          {!isCurrentAutoTask && feature.status === 'needs_review' && (
             <>
               {handlers.onViewOutput && (
                 <MenuItem
@@ -692,7 +693,7 @@ export const RowActions = memo(function RowActions({
               {handlers.onManualVerify && (
                 <MenuItem
                   icon={CheckCircle2}
-                  label={feature.prUrl ? 'Verify' : 'Mark as Verified'}
+                  label={feature.prUrl ? 'Accept' : 'Mark as Done'}
                   onClick={withClose(handlers.onManualVerify)}
                   variant="success"
                 />

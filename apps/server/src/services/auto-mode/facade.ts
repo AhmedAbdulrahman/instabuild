@@ -428,9 +428,9 @@ export class AutoModeServiceFacade {
       (pPath, branchName) => getFacade().clearExecutionState(branchName),
       (pPath) => featureStateManager.resetStuckFeatures(pPath),
       (feature) =>
-        feature.status === 'completed' ||
+        feature.status === 'done' ||
         feature.status === 'verified' ||
-        feature.status === 'waiting_approval',
+        feature.status === 'needs_review',
       (featureId) => concurrencyManager.isRunning(featureId),
       async (pPath) => featureLoader.getAll(pPath)
     );

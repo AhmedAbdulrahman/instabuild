@@ -33,8 +33,8 @@ const statusDisplayConfig: Record<
   running: { label: 'Running', icon: Play, colorClass: 'text-[var(--status-in-progress)]' },
   paused: { label: 'Paused', icon: Pause, colorClass: 'text-[var(--status-warning)]' },
   backlog: { label: 'Backlog', icon: Clock, colorClass: 'text-muted-foreground' },
-  waiting_approval: {
-    label: 'Waiting Approval',
+  needs_review: {
+    label: 'Needs Review',
     icon: CircleDot,
     colorClass: 'text-[var(--status-waiting)]',
   },

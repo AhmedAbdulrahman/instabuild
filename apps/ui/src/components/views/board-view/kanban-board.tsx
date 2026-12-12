@@ -73,10 +73,10 @@ interface KanbanBoardProps {
   onOpenPipelineSettings?: () => void;
   // Selection mode props
   isSelectionMode?: boolean;
-  selectionTarget?: 'backlog' | 'waiting_approval' | null;
+  selectionTarget?: 'backlog' | 'needs_review' | null;
   selectedFeatureIds?: Set<string>;
   onToggleFeatureSelection?: (featureId: string) => void;
-  onToggleSelectionMode?: (target?: 'backlog' | 'waiting_approval') => void;
+  onToggleSelectionMode?: (target?: 'backlog' | 'needs_review') => void;
   // Empty state action props
   onAiSuggest?: () => void;
   /** Whether currently dragging (hides empty states during drag) */
@@ -478,20 +478,20 @@ export const KanbanBoard = memo(function KanbanBoard({
                           )}
                         </Button>
                       </div>
-                    ) : column.id === 'waiting_approval' ? (
+                    ) : column.id === 'needs_review' ? (
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`h-6 px-2 text-xs ${selectionTarget === 'waiting_approval' ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-foreground'}`}
-                        onClick={() => onToggleSelectionMode?.('waiting_approval')}
+                        className={`h-6 px-2 text-xs ${selectionTarget === 'needs_review' ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-foreground'}`}
+                        onClick={() => onToggleSelectionMode?.('needs_review')}
                         title={
-                          selectionTarget === 'waiting_approval'
+                          selectionTarget === 'needs_review'
                             ? 'Switch to Drag Mode'
                             : 'Select Multiple'
                         }
                         data-testid="waiting-approval-selection-mode-button"
                       >
-                        {selectionTarget === 'waiting_approval' ? (
+                        {selectionTarget === 'needs_review' ? (
                           <>
                             <GripVertical className="w-3.5 h-3.5 mr-1" />
                             Drag

@@ -335,7 +335,7 @@ export const AgentInfoPanel = memo(function AgentInfoPanel({
 
   // Derive effective todos from planSpec.tasks when available, fallback to agentInfo.todos
   // Uses freshPlanSpec (from API) for accurate progress, with taskStatusMap for real-time updates
-  const isFeatureFinished = feature.status === 'waiting_approval' || feature.status === 'verified';
+  const isFeatureFinished = feature.status === 'needs_review' || feature.status === 'verified';
   const effectiveTodos = useMemo((): {
     content: string;
     status: 'pending' | 'in_progress' | 'completed';
@@ -350,7 +350,7 @@ export const AgentInfoPanel = memo(function AgentInfoPanel({
       const currentTaskId = planSpec.currentTaskId;
 
       return planSpec.tasks.map((task: ParsedTask, index: number) => {
-        // When feature is finished (waiting_approval/verified), finalize task display:
+        // When feature is finished (needs_review/verified), finalize task display:
         // - in_progress tasks → completed (agent was working on them when it finished)
         // - pending tasks stay pending (they were never started)
         // - completed tasks stay completed
@@ -614,8 +614,8 @@ export const AgentInfoPanel = memo(function AgentInfoPanel({
             </div>
           )}
 
-          {/* Summary for waiting_approval, verified, and pipeline steps */}
-          {(feature.status === 'waiting_approval' ||
+          {/* Summary for needs_review, verified, and pipeline steps */}
+          {(feature.status === 'needs_review' ||
             feature.status === 'verified' ||
             (typeof feature.status === 'string' && feature.status.startsWith('pipeline_'))) && (
             <div className="space-y-1.5">
