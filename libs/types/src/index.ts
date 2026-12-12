@@ -398,3 +398,19 @@ export type {
   MultiProjectOverview,
   ProjectOverviewError,
 } from './project-overview.js';
+
+// Issue source types (GitHub Issues, Jira)
+export type {
+  IssueSourceId,
+  FeatureIssueLink,
+  Issue,
+  IssueSourceContext,
+  IssueSourceErrorCode,
+  IssueSourceConnection,
+  IssueSource,
+  JiraProjectSettings,
+  ProjectIssueSourceSettings,
+  JiraCredentials,
+  IssueImportResult,
+} from './issue-source.js';
+export { ISSUE_SOURCE_IDS, getIssueFeatureId, getFeatureIssueLink } from './issue-source.js';

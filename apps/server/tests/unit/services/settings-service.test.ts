@@ -454,6 +454,58 @@ describe('settings-service.ts', () => {
     });
   });
 
+  describe('Jira credentials', () => {
+    it('stores Jira email and API token in credentials.json', async () => {
+      await settingsService.updateCredentials({
+        jira: { email: 'dev@acme.test', apiToken: 'atl-token-1234567890' },
+      });
+
+      const credentialsPath = path.join(testDataDir, 'credentials.json');
+      const saved = JSON.parse(await fs.readFile(credentialsPath, 'utf-8'));
+      expect(saved.jira).toEqual({ email: 'dev@acme.test', apiToken: 'atl-token-1234567890' });
+      expect((await settingsService.getCredentials()).jira?.apiToken).toBe('atl-token-1234567890');
+    });
+
+    it('keeps the saved token when only the email changes', async () => {
+      await settingsService.updateCredentials({
+        jira: { email: 'old@acme.test', apiToken: 'atl-token-1234567890' },
+      });
+      await settingsService.updateCredentials({
+        jira: { email: 'new@acme.test' } as Credentials['jira'],
+      });
+      expect((await settingsService.getCredentials()).jira).toEqual({
+        email: 'new@acme.test',
+        apiToken: 'atl-token-1234567890',
+      });
+    });
+
+    it('keeps Jira credentials when other API keys change', async () => {
+      await settingsService.updateCredentials({
+        jira: { email: 'dev@acme.test', apiToken: 'atl-token-1234567890' },
+      });
+      await settingsService.updateCredentials({ apiKeys: { anthropic: 'sk-x' } as never });
+      expect((await settingsService.getCredentials()).jira?.email).toBe('dev@acme.test');
+    });
+
+    it('never returns the Jira token in masked credentials', async () => {
+      await settingsService.updateCredentials({
+        jira: { email: 'dev@acme.test', apiToken: 'atl-token-1234567890' },
+      });
+      const masked = await settingsService.getMaskedCredentials();
+      expect(masked.jira).toEqual({
+        configured: true,
+        email: 'dev@acme.test',
+        masked: 'atl-...7890',
+      });
+      expect(JSON.stringify(masked)).not.toContain('atl-token-1234567890');
+    });
+
+    it('reports Jira as not configured without a token', async () => {
+      const masked = await settingsService.getMaskedCredentials();
+      expect(masked.jira).toEqual({ configured: false, email: '', masked: '' });
+    });
+  });
+
   describe('getMaskedCredentials', () => {
     it('should return masked credentials for empty keys', async () => {
       const masked = await settingsService.getMaskedCredentials();
