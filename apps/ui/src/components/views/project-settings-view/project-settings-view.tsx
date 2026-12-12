@@ -8,6 +8,7 @@ import { WorktreePreferencesSection } from './worktree-preferences-section';
 import { BranchPatternSection } from './branch-pattern-section';
 import { CommandsAndScriptsSection } from './commands-and-scripts-section';
 import { ProjectModelsSection } from './project-models-section';
+import { InstructionFilesSection } from './instruction-files-section';
 import { DataManagementSection } from './data-management-section';
 import { IssueSourcesSection } from './issue-sources-section';
 import { OrphanedFeaturesSection } from './orphaned-features-section';
@@ -111,7 +112,12 @@ export function ProjectSettingsView() {
       case 'commands-scripts':
         return <CommandsAndScriptsSection project={currentProject} />;
       case 'claude':
-        return <ProjectModelsSection project={currentProject} />;
+        return (
+          <div className="space-y-6">
+            <ProjectModelsSection project={currentProject} />
+            <InstructionFilesSection project={currentProject} />
+          </div>
+        );
       case 'issue-sources':
         return <IssueSourcesSection project={currentProject} />;
       case 'data':

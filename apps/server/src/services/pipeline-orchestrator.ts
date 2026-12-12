@@ -17,8 +17,9 @@ import {
   getPromptCustomization,
   getAutoLoadClaudeMdSetting,
   getUseClaudeCodeSystemPromptSetting,
-  filterClaudeMdFromContext,
 } from '../lib/settings-helpers.js';
+import { loadRunContext } from '../lib/instruction-files.js';
+import { ProviderFactory } from '../providers/provider-factory.js';
 import { validateWorkingDirectory } from '../lib/sdk-options.js';
 import {
   resolveCompletionStatus,
@@ -87,12 +88,18 @@ export class PipelineOrchestrator {
       useClaudeCodeSystemPrompt,
     } = ctx;
     const prompts = await getPromptCustomization(this.settingsService, '[AutoMode]');
-    const contextResult = await this.loadContextFilesFn({
+    const model = resolveModelString(feature.model, DEFAULT_MODELS.claude);
+    const contextResult = await loadRunContext({
       projectPath,
+      workDir,
+      provider: model ? ProviderFactory.getProviderNameForModel(model) : 'claude',
+      autoLoadClaudeMd,
+      settingsService: this.settingsService,
       fsModule: secureFs as Parameters<typeof loadContextFiles>[0]['fsModule'],
       taskContext: { title: feature.title ?? '', description: feature.description ?? '' },
+      loadContextFiles: this.loadContextFilesFn,
     });
-    const contextFilesPrompt = filterClaudeMdFromContext(contextResult, autoLoadClaudeMd);
+    const contextFilesPrompt = contextResult.formattedPrompt;
     const contextPath = path.join(getFeatureDir(projectPath, featureId), 'agent-output.md');
     let previousContext = '';
     try {
@@ -119,7 +126,6 @@ export class PipelineOrchestrator {
         totalSteps: steps.length,
         projectPath,
       });
-      const model = resolveModelString(feature.model, DEFAULT_MODELS.claude);
       const currentStatus = `pipeline_${step.id}`;
       await this.runAgentFn(
         workDir,

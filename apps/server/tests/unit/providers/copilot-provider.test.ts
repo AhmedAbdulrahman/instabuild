@@ -734,4 +734,24 @@ describe('copilot-provider.ts', () => {
       );
     });
   });
+
+  describe('executeQuery system prompt', () => {
+    it('sends the system prompt (Context Files, injected Instruction Files) ahead of the prompt', async () => {
+      const session = createMockSession();
+      createSessionMock.mockResolvedValueOnce(session);
+
+      await collectAsyncGenerator(
+        provider.executeQuery({
+          prompt: 'Implement the feature',
+          model: 'claude-sonnet-4.6',
+          cwd: '/tmp/project',
+          systemPrompt: '# Instruction Precedence\n\nInstabuild rules first',
+        })
+      );
+
+      const sent = session.send.mock.calls[0][0].prompt as string;
+      expect(sent.indexOf('# Instruction Precedence')).toBe(0);
+      expect(sent.indexOf('Implement the feature')).toBeGreaterThan(0);
+    });
+  });
 });

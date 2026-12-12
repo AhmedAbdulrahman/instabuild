@@ -1694,6 +1694,12 @@ export interface ProjectSettings {
   /** Use Claude Code's built-in system prompt (claude_code preset) as the base prompt (project override) */
   useClaudeCodeSystemPrompt?: boolean;
 
+  /**
+   * Give every Run the repository's Instruction Files (CLAUDE.md, AGENTS.md,
+   * Copilot and Cursor rules) that its provider does not load itself. Default: true.
+   */
+  loadInstructionFiles?: boolean;
+
   // Subagents Configuration
   /**
    * Project-specific custom subagent definitions for specialized task delegation
