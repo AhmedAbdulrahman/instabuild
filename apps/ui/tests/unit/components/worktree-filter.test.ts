@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   countFeaturesByBranch,
   featureMatchesWorktreeSelection,
+  isMainWorktreeSelection,
   shouldShowBranchTag,
 } from '../../../src/components/views/board-view/utils/worktree-filter';
 
@@ -76,5 +77,25 @@ describe('countFeaturesByBranch', () => {
 
   it('gives an empty project a main count of zero', () => {
     expect(countFeaturesByBranch([], 'main')).toEqual({ main: 0 });
+  });
+});
+
+describe('isMainWorktreeSelection', () => {
+  it('is main when the main Worktree was chosen', () => {
+    expect(isMainWorktreeSelection({ isMain: true }, null)).toBe(true);
+  });
+
+  it('is main when the saved Worktree no longer matches and the selector falls back to main', () => {
+    // The saved path points at a Worktree that is not in the list any more
+    expect(isMainWorktreeSelection({ isMain: true }, '/repo/.worktrees/gone')).toBe(true);
+  });
+
+  it('is not main when another Worktree is selected', () => {
+    expect(isMainWorktreeSelection({ isMain: false }, '/repo/.worktrees/feat-a')).toBe(false);
+  });
+
+  it('falls back to the saved path before the Worktree list has loaded', () => {
+    expect(isMainWorktreeSelection(undefined, null)).toBe(true);
+    expect(isMainWorktreeSelection(undefined, '/repo/.worktrees/feat-a')).toBe(false);
   });
 });

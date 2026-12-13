@@ -54,6 +54,7 @@ import { BoardHeader } from './board-view/board-header';
 import { KanbanBoard } from './board-view/kanban-board';
 import {
   countFeaturesByBranch,
+  isMainWorktreeSelection,
   featureMatchesWorktreeSelection,
 } from './board-view/utils/worktree-filter';
 import {
@@ -814,6 +815,12 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
 
   // Get the current branch from the selected worktree (not from store which may be stale)
   const currentWorktreeBranch = selectedWorktree?.branch ?? null;
+  // "Main is selected" follows what the Worktree selector shows: the main Worktree, either
+  // chosen directly (path null) or as the fallback when the saved Worktree no longer matches one.
+  // The main view shows every Feature, so this must not depend on the raw saved path alone.
+  const isMainWorktreeSelected = isMainWorktreeSelection(selectedWorktree, currentWorktreePath);
+  // The path the board filters by: null whenever the main Worktree is the one shown as selected
+  const boardWorktreePath = isMainWorktreeSelected ? null : currentWorktreePath;
 
   // Get the branch for the currently selected worktree (for defaulting new features)
   // Use the branch from selectedWorktree, or fall back to main worktree's branch
@@ -1110,12 +1117,12 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
 
         // Filter by the selected worktree (main selects every Feature)
         return featureMatchesWorktreeSelection(f, {
-          isMain: currentWorktreePath === null,
+          isMain: isMainWorktreeSelected,
           branch: currentWorktreeBranch,
         });
       })
       .map((f) => f.id);
-  }, [hookFeatures, currentWorktreePath, currentWorktreeBranch]);
+  }, [hookFeatures, isMainWorktreeSelected, currentWorktreeBranch]);
 
   // Get needs_review feature IDs in current branch for "Select All"
   const allSelectableNeedsReviewFeatureIds = useMemo(() => {
@@ -1126,12 +1133,12 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
 
         // Filter by the selected worktree (main selects every Feature)
         return featureMatchesWorktreeSelection(f, {
-          isMain: currentWorktreePath === null,
+          isMain: isMainWorktreeSelected,
           branch: currentWorktreeBranch,
         });
       })
       .map((f) => f.id);
-  }, [hookFeatures, currentWorktreePath, currentWorktreeBranch]);
+  }, [hookFeatures, isMainWorktreeSelected, currentWorktreeBranch]);
 
   // Handler for bulk accepting multiple Needs Review features. A person accepting is not
   // automated Verify (ADR 0001): each one goes through the accept route, and becomes Done once
@@ -1665,7 +1672,7 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
     runningAutoTasks,
     runningAutoTasksAllWorktrees,
     searchQuery,
-    currentWorktreePath,
+    currentWorktreePath: boardWorktreePath,
     currentWorktreeBranch,
     projectPath: currentProject?.path || null,
     sortNewestCardOnTop: defaultSortNewestCardOnTop,

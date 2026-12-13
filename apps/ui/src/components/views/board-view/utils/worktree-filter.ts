@@ -52,3 +52,16 @@ export function countFeaturesByBranch(
   counts[primaryBranch] = total;
   return counts;
 }
+
+/**
+ * Whether the main Worktree is the one the Worktree selector shows as selected. That is the case
+ * when the main Worktree was chosen (saved path null) and also when the saved path no longer
+ * matches any Worktree, because the selector then falls back to the main Worktree. Deciding from
+ * the saved path alone would show main as selected while filtering the board like a Worktree.
+ */
+export function isMainWorktreeSelection(
+  selectedWorktree: { isMain: boolean } | undefined | null,
+  savedWorktreePath: string | null
+): boolean {
+  return selectedWorktree ? selectedWorktree.isMain : savedWorktreePath === null;
+}
