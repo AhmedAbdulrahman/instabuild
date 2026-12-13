@@ -15,7 +15,11 @@ import { CLAUDE_NO_ATTRIBUTION_SETTINGS } from '../lib/ai-attribution.js';
 import { BaseProvider } from './base-provider.js';
 import { checkShellCommand } from '../lib/process-guard.js';
 import { classifyError, getUserFriendlyErrorMessage, createLogger } from '@instabuild/utils';
-import { getClaudeAuthIndicators } from '@instabuild/platform';
+import {
+  getClaudeAuthIndicators,
+  assertRunSandboxSupported,
+  isWriteAllowed,
+} from '@instabuild/platform';
 import {
   getThinkingTokenBudget,
   validateBareModelId,
@@ -222,6 +226,43 @@ export const processGuardHook: HookCallback = async (input) => {
   };
 };
 
+/** File tools whose target path the sandbox write guard checks. */
+const FILE_WRITE_TOOLS = 'Write|Edit|MultiEdit|NotebookEdit';
+
+/**
+ * PreToolUse hook for sandboxed Runs (ADR 0006). The SDK sandbox only covers shell commands,
+ * so this denies the file tools when they would write outside the allowed roots.
+ */
+export function createWriteGuardHook(writableRoots: string[]): HookCallback {
+  return async (input) => {
+    if (input.hook_event_name !== 'PreToolUse') return {};
+    const toolInput = (input.tool_input ?? {}) as { file_path?: unknown; notebook_path?: unknown };
+    const target = toolInput.file_path ?? toolInput.notebook_path;
+    if (typeof target !== 'string') return {};
+    if (isWriteAllowed(target, writableRoots)) return {};
+    return {
+      hookSpecificOutput: {
+        hookEventName: 'PreToolUse',
+        permissionDecision: 'deny',
+        permissionDecisionReason: `This Run is sandboxed: writes are limited to the Feature's Worktree, the temp dir and tool caches. ${target} is outside them.`,
+      },
+    };
+  };
+}
+
+/** SDK sandbox settings for shell commands in a sandboxed Run (ADR 0006). */
+export function buildClaudeSandboxSettings(
+  writableRoots: string[]
+): NonNullable<Options['sandbox']> {
+  return {
+    enabled: true,
+    autoAllowBashIfSandboxed: true,
+    // A command that cannot run inside the sandbox fails instead of escaping it.
+    allowUnsandboxedCommands: false,
+    filesystem: { allowWrite: writableRoots },
+  };
+}
+
 export class ClaudeProvider extends BaseProvider {
   getName(): string {
     return 'claude';
@@ -269,6 +310,11 @@ export class ClaudeProvider extends BaseProvider {
       logger.info('Detected root/sudo environment - using default permission mode');
     }
 
+    // Optional per-Run sandbox (ADR 0006): refuse to start rather than run unsandboxed.
+    if (options.sandbox) {
+      assertRunSandboxSupported('claude');
+    }
+
     // Build Claude SDK options
     const sdkOptions: Options = {
       model,
@@ -288,8 +334,21 @@ export class ClaudeProvider extends BaseProvider {
       allowDangerouslySkipPermissions: !runningAsRoot,
       // Never let an agent's shell command kill Instabuild itself (issue #15)
       hooks: {
-        PreToolUse: [{ matcher: 'Bash', hooks: [processGuardHook] }],
+        PreToolUse: [
+          { matcher: 'Bash', hooks: [processGuardHook] },
+          ...(options.sandbox
+            ? [
+                {
+                  matcher: FILE_WRITE_TOOLS,
+                  hooks: [createWriteGuardHook(options.sandbox.writableRoots)],
+                },
+              ]
+            : []),
+        ],
       },
+      ...(options.sandbox && {
+        sandbox: buildClaudeSandboxSettings(options.sandbox.writableRoots),
+      }),
       // Restrict available built-in tools if specified (tools: [] disables all tools)
       ...(options.tools && { tools: options.tools }),
       abortController,

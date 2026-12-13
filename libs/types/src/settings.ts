@@ -1408,6 +1408,11 @@ export interface GlobalSettings {
   autoLoadClaudeMd?: boolean;
   /** Use Claude Code's built-in system prompt (claude_code preset) as the base prompt */
   useClaudeCodeSystemPrompt?: boolean;
+  /**
+   * Sandbox agent runs: each Run may write only inside its Feature's Worktree, the OS temp dir
+   * and tool caches (ADR 0006). Off by default; a project can override it.
+   */
+  sandboxAgentRuns?: boolean;
 
   // Codex CLI Settings
   /** Auto-load .codex/AGENTS.md instructions into Codex prompts */
@@ -1689,6 +1694,8 @@ export interface ProjectSettings {
   autoLoadClaudeMd?: boolean;
   /** Use Claude Code's built-in system prompt (claude_code preset) as the base prompt (project override) */
   useClaudeCodeSystemPrompt?: boolean;
+  /** Sandbox agent runs for this project (overrides the global setting, ADR 0006) */
+  sandboxAgentRuns?: boolean;
 
   /**
    * Give every Run the repository's Instruction Files (CLAUDE.md, AGENTS.md,
@@ -1918,6 +1925,7 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSettings = {
   currentWorktreeByProject: {},
   autoLoadClaudeMd: true,
   useClaudeCodeSystemPrompt: true,
+  sandboxAgentRuns: false,
   codexAutoLoadAgents: DEFAULT_CODEX_AUTO_LOAD_AGENTS,
   codexSandboxMode: DEFAULT_CODEX_SANDBOX_MODE,
   codexApprovalPolicy: DEFAULT_CODEX_APPROVAL_POLICY,

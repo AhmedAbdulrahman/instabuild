@@ -5,5 +5,5 @@ The original project shipped Docker images, compose files and Docker modes in it
 ## Consequences
 
 - An Agent can reach files outside its Worktree; Worktrees keep Features apart, they do not sandbox the machine. The disclaimer says this plainly.
-- The process guard (#15) stays, and an optional per-Run sandbox that limits writes to the Worktree is tracked as a follow-up.
+- The process guard (#15) stays, and an optional per-Run sandbox that limits writes to the Worktree is described in ADR 0006.
 - The Dockerfiles, compose files, entrypoint, the start script's Docker modes, the "sandbox risk" warning and the container checks go away; the browser mode stays.

@@ -24,6 +24,7 @@ import { createUpdateProjectHandler } from './routes/update-project.js';
 import { createMigrateHandler } from './routes/migrate.js';
 import { createStatusHandler } from './routes/status.js';
 import { createDiscoverAgentsHandler } from './routes/discover-agents.js';
+import { createRunSandboxHandler } from './routes/run-sandbox.js';
 
 /**
  * Create settings router with all endpoints
@@ -39,6 +40,7 @@ import { createDiscoverAgentsHandler } from './routes/discover-agents.js';
  * - PUT /credentials - Update API keys
  * - POST /project - Get project settings (requires projectPath in body)
  * - PUT /project - Update project settings
+ * - GET /run-sandbox - Which providers can run sandboxed on this machine
  * - POST /migrate - Migrate settings from localStorage
  * - POST /agents/discover - Discover filesystem agents from .claude/agents/ (read-only)
  *
@@ -50,6 +52,9 @@ export function createSettingsRoutes(settingsService: SettingsService): Router {
 
   // Status endpoint (check if migration needed)
   router.get('/status', createStatusHandler(settingsService));
+
+  // Per-Run sandbox availability (ADR 0006)
+  router.get('/run-sandbox', createRunSandboxHandler());
 
   // Global settings
   router.get('/global', createGetGlobalHandler(settingsService));

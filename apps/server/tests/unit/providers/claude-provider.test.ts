@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ClaudeProvider, processGuardHook } from '@/providers/claude-provider.js';
+import {
+  ClaudeProvider,
+  processGuardHook,
+  createWriteGuardHook,
+  buildClaudeSandboxSettings,
+} from '@/providers/claude-provider.js';
 import * as sdk from '@anthropic-ai/claude-agent-sdk';
 import { checkShellCommand } from '@/lib/process-guard.js';
 import { collectAsyncGenerator } from '../../utils/helpers.js';
@@ -10,7 +15,8 @@ vi.mock('@/lib/process-guard.js', () => ({
   checkShellCommand: vi.fn(),
 }));
 
-vi.mock('@instabuild/platform', () => ({
+vi.mock('@instabuild/platform', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@instabuild/platform')>()),
   getClaudeAuthIndicators: vi.fn().mockResolvedValue({
     hasCredentialsFile: false,
     hasSettingsFile: false,
@@ -84,6 +90,72 @@ describe('claude-provider.ts', () => {
         attribution: { commit: '', pr: '' },
         includeCoAuthoredBy: false,
       });
+    });
+
+    it('does not sandbox a Run unless asked to (ADR 0006)', async () => {
+      vi.mocked(sdk.query).mockReturnValue((async function* () {})());
+
+      await collectAsyncGenerator(
+        provider.executeQuery({ prompt: 'p', model: 'claude-opus-4-6', cwd: '/test/dir' })
+      );
+
+      const call = vi.mocked(sdk.query).mock.calls[0][0] as {
+        options: { sandbox?: unknown; hooks: { PreToolUse: unknown[] } };
+      };
+      expect(call.options.sandbox).toBeUndefined();
+      expect(call.options.hooks.PreToolUse).toHaveLength(1);
+    });
+
+    it('passes the SDK sandbox and a write guard when a sandbox is requested (ADR 0006)', async () => {
+      vi.mocked(sdk.query).mockReturnValue((async function* () {})());
+      const platformSpy = vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin');
+
+      try {
+        await collectAsyncGenerator(
+          provider.executeQuery({
+            prompt: 'p',
+            model: 'claude-opus-4-6',
+            cwd: '/wt/feature',
+            sandbox: { writableRoots: ['/wt/feature'] },
+          })
+        );
+      } finally {
+        platformSpy.mockRestore();
+      }
+
+      const call = vi.mocked(sdk.query).mock.calls[0][0] as {
+        options: {
+          sandbox: Record<string, unknown>;
+          hooks: { PreToolUse: Array<{ matcher: string }> };
+        };
+      };
+      expect(call.options.sandbox).toMatchObject({
+        enabled: true,
+        allowUnsandboxedCommands: false,
+        filesystem: { allowWrite: ['/wt/feature'] },
+      });
+      expect(call.options.hooks.PreToolUse.map((h) => h.matcher)).toContain(
+        'Write|Edit|MultiEdit|NotebookEdit'
+      );
+    });
+
+    it('fails the Run start when a sandbox is requested but unsupported', async () => {
+      const platformSpy = vi.spyOn(process, 'platform', 'get').mockReturnValue('win32');
+      try {
+        await expect(
+          collectAsyncGenerator(
+            provider.executeQuery({
+              prompt: 'p',
+              model: 'claude-opus-4-6',
+              cwd: 'C:\\wt',
+              sandbox: { writableRoots: ['C:\\wt'] },
+            })
+          )
+        ).rejects.toThrow(/Cannot start this Run/);
+      } finally {
+        platformSpy.mockRestore();
+      }
+      expect(sdk.query).not.toHaveBeenCalled();
     });
 
     it('should pass correct options to SDK', async () => {
@@ -580,6 +652,42 @@ describe('claude-provider.ts', () => {
 
       expect(result).toEqual({});
       expect(checkShellCommand).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('sandbox write guard (ADR 0006)', () => {
+  const hookInput = (tool_input: Record<string, unknown>) =>
+    ({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input }) as never;
+  const run = (hook: ReturnType<typeof createWriteGuardHook>, input: never) =>
+    hook(input, undefined, { signal: new AbortController().signal });
+
+  it('allows writes inside the allowed roots', async () => {
+    const hook = createWriteGuardHook(['/wt/feature']);
+    expect(await run(hook, hookInput({ file_path: '/wt/feature/src/a.ts' }))).toEqual({});
+  });
+
+  it('denies writes outside the allowed roots', async () => {
+    const hook = createWriteGuardHook(['/wt/feature']);
+    const result = (await run(hook, hookInput({ file_path: '/etc/hosts' }))) as {
+      hookSpecificOutput: { permissionDecision: string };
+    };
+    expect(result.hookSpecificOutput.permissionDecision).toBe('deny');
+  });
+
+  it('denies notebook writes outside the roots and ignores calls with no path', async () => {
+    const hook = createWriteGuardHook(['/wt/feature']);
+    const denied = (await run(hook, hookInput({ notebook_path: '/home/x/n.ipynb' }))) as {
+      hookSpecificOutput: { permissionDecision: string };
+    };
+    expect(denied.hookSpecificOutput.permissionDecision).toBe('deny');
+    expect(await run(hook, hookInput({}))).toEqual({});
+  });
+
+  it('builds SDK sandbox settings that never fall back to unsandboxed commands', () => {
+    expect(buildClaudeSandboxSettings(['/a'])).toMatchObject({
+      enabled: true,
+      allowUnsandboxedCommands: false,
     });
   });
 });

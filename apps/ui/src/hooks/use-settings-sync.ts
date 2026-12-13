@@ -89,6 +89,7 @@ const SETTINGS_FIELDS_TO_SYNC = [
   'knownDynamicModelIds',
   'disabledProviders',
   'autoLoadClaudeMd',
+  'sandboxAgentRuns',
   'useClaudeCodeSystemPrompt',
   'keyboardShortcuts',
   'mcpServers',
@@ -825,6 +826,7 @@ export async function refreshSettingsFromServer(): Promise<boolean> {
       knownDynamicModelIds: sanitizedKnownDynamicModelIds,
       disabledProviders: serverSettings.disabledProviders ?? [],
       autoLoadClaudeMd: serverSettings.autoLoadClaudeMd ?? true,
+      sandboxAgentRuns: serverSettings.sandboxAgentRuns ?? false,
       useClaudeCodeSystemPrompt: serverSettings.useClaudeCodeSystemPrompt ?? true,
       keyboardShortcuts: {
         ...currentAppState.keyboardShortcuts,

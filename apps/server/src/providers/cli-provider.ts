@@ -464,8 +464,16 @@ export abstract class CliProvider extends BaseProvider {
     // This addresses GitHub issue #530 where reasoning models with 'xhigh' effort would timeout.
     const timeout = calculateReasoningTimeout(options.reasoningEffort, CLI_BASE_TIMEOUT_MS);
 
+    // Optional per-Run sandbox (ADR 0006): spawnJSONLProcess wraps the process or refuses.
+    const sandboxOption = options.sandbox ? { sandbox: options.sandbox } : {};
+
     // WSL strategy
     if (this.useWsl && this.wslCliPath) {
+      if (options.sandbox) {
+        throw new Error(
+          'Cannot start this Run: sandboxing is not supported when the agent CLI runs through WSL. Turn off "Sandbox agent runs" to continue.'
+        );
+      }
       const wslCwd = windowsToWslPath(cwd);
       const wslCmd = createWslCommand(this.wslCliPath, cliArgs, {
         distribution: this.wslDistribution,
@@ -503,6 +511,7 @@ export abstract class CliProvider extends BaseProvider {
         env: filteredEnv,
         abortController: options.abortController,
         timeout,
+        ...sandboxOption,
       };
     }
 
@@ -516,6 +525,7 @@ export abstract class CliProvider extends BaseProvider {
       env: filteredEnv,
       abortController: options.abortController,
       timeout,
+      ...sandboxOption,
     };
   }
 

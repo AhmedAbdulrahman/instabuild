@@ -186,6 +186,13 @@ export interface ExecuteOptions {
    */
   readOnly?: boolean;
   /**
+   * Optional per-Run sandbox (ADR 0006). When set, the agent may write only inside these
+   * roots (the Feature's Worktree, the OS temp dir and tool caches); reads stay unrestricted.
+   * A provider that cannot honour it must throw rather than run unsandboxed.
+   * Default: undefined (no sandbox).
+   */
+  sandbox?: { writableRoots: string[] };
+  /**
    * Extended thinking level for Claude models.
    * Controls the amount of reasoning tokens allocated.
    * Only applies to Claude models; Cursor models handle thinking internally.

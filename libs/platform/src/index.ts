@@ -241,3 +241,19 @@ export {
 
 // Legacy env var fallback (migration code)
 export { readEnv, legacyEnvName } from './legacy-env.js';
+
+// Optional per-Run sandbox (ADR 0006)
+export {
+  SANDBOX_EXEC_PATH,
+  getRunSandboxWritableRoots,
+  isWriteAllowed,
+  generateSeatbeltProfile,
+  wrapCommandWithSandboxExec,
+  checkRunSandboxSupport,
+  assertRunSandboxSupported,
+  assertCanWrapWithSandboxExec,
+  type RunSandbox,
+  type RunSandboxMechanism,
+  type RunSandboxSupport,
+  type CheckRunSandboxOptions,
+} from './run-sandbox.js';

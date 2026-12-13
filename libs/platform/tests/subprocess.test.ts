@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { spawnJSONLProcess, spawnProcess, type SubprocessOptions } from '../src/subprocess';
+import {
+  spawnJSONLProcess,
+  spawnProcess,
+  applySubprocessSandbox,
+  type SubprocessOptions,
+} from '../src/subprocess';
 import * as cp from 'child_process';
 import { EventEmitter } from 'events';
 import { Readable } from 'stream';
@@ -511,6 +516,40 @@ describe('subprocess.ts', () => {
       expect(result.stdout).toBe('');
       expect(result.stderr).toBe('');
       expect(result.exitCode).toBe(0);
+    });
+  });
+
+  describe('applySubprocessSandbox (ADR 0006)', () => {
+    const options: SubprocessOptions = { command: 'agent', args: ['--x'], cwd: '/wt' };
+
+    it('leaves the command alone when no sandbox is requested', () => {
+      expect(applySubprocessSandbox(options)).toEqual({ command: 'agent', args: ['--x'] });
+    });
+
+    // Needs the real /usr/bin/sandbox-exec, so it only runs on macOS.
+    it.runIf(process.platform === 'darwin')('wraps the command with sandbox-exec on macOS', () => {
+      const spy = vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin');
+      try {
+        const wrapped = applySubprocessSandbox({
+          ...options,
+          sandbox: { writableRoots: ['/wt'] },
+        });
+        expect(wrapped.command).toBe('/usr/bin/sandbox-exec');
+        expect(wrapped.args.slice(-2)).toEqual(['agent', '--x']);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('throws instead of running unsandboxed where wrapping is unavailable', () => {
+      const spy = vi.spyOn(process, 'platform', 'get').mockReturnValue('linux');
+      try {
+        expect(() =>
+          applySubprocessSandbox({ ...options, sandbox: { writableRoots: ['/wt'] } })
+        ).toThrow(/Cannot start this Run/);
+      } finally {
+        spy.mockRestore();
+      }
     });
   });
 });

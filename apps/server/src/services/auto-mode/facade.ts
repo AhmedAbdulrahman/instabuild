@@ -23,7 +23,11 @@ import {
 } from '@instabuild/types';
 import { resolveModelString } from '@instabuild/model-resolver';
 import { createLogger, loadContextFiles, classifyError } from '@instabuild/utils';
-import { getFeatureDir } from '@instabuild/platform';
+import {
+  getFeatureDir,
+  assertRunSandboxSupported,
+  getRunSandboxWritableRoots,
+} from '@instabuild/platform';
 import * as secureFs from '../../lib/secure-fs.js';
 import { stripAiAttribution } from '../../lib/ai-attribution.js';
 import { validateWorkingDirectory, createAutoModeOptions } from '../../lib/sdk-options.js';
@@ -32,6 +36,7 @@ import {
   resolveProviderContext,
   getMCPServersFromSettings,
   getDefaultMaxTurnsSetting,
+  getSandboxAgentRunsSetting,
 } from '../../lib/settings-helpers.js';
 import { execGitCommand } from '@instabuild/git-utils';
 import { TypedEventBus } from '../typed-event-bus.js';
@@ -273,6 +278,17 @@ export class AutoModeServiceFacade {
         const provider = ProviderFactory.getProviderForModel(resolvedModel);
         const effectiveBareModel = stripProviderPrefix(resolvedModel);
 
+        // Optional per-Run sandbox (ADR 0006). If the user asked for one and this provider or
+        // machine cannot provide it, fail the Run start instead of running unsandboxed.
+        let sandbox: { writableRoots: string[] } | undefined;
+        if (await getSandboxAgentRunsSetting(pPath, settingsService, '[AutoModeFacade]')) {
+          assertRunSandboxSupported(provider.getName());
+          // A Worktree's git metadata lives in the Project's .git, so commits need to write there.
+          sandbox = {
+            writableRoots: getRunSandboxWritableRoots(workDir, [path.join(pPath, '.git')]),
+          };
+        }
+
         // Resolve custom provider (GLM, MiniMax, etc.) for baseUrl and credentials
         let claudeCompatibleProvider:
           | import('@instabuild/types').ClaudeCompatibleProvider
@@ -354,6 +370,7 @@ export class AutoModeServiceFacade {
             previousContent: opts?.previousContent as string | undefined,
             systemPrompt: opts?.systemPrompt as string | undefined,
             autoLoadClaudeMd: opts?.autoLoadClaudeMd as boolean | undefined,
+            sandbox,
             useClaudeCodeSystemPrompt,
             thinkingLevel: opts?.thinkingLevel as ThinkingLevel | undefined,
             reasoningEffort: opts?.reasoningEffort as ReasoningEffort | undefined,

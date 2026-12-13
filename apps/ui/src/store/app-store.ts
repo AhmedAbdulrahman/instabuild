@@ -343,6 +343,7 @@ const initialState: AppState = {
   enabledCopilotModels: getAllCopilotModelIds(),
   copilotDefaultModel: DEFAULT_COPILOT_MODEL,
   disabledProviders: [],
+  sandboxAgentRuns: false,
   autoLoadClaudeMd: false,
   useClaudeCodeSystemPrompt: true,
   mcpServers: [],
@@ -1436,6 +1437,15 @@ export const useAppStore = create<AppState & AppActions>()((set, get) => ({
   isProviderDisabled: (provider) => get().disabledProviders.includes(provider),
 
   // Claude Agent SDK Settings actions
+  setSandboxAgentRuns: async (enabled) => {
+    set({ sandboxAgentRuns: enabled });
+    try {
+      const httpApi = getHttpApiClient();
+      await httpApi.settings.updateGlobal({ sandboxAgentRuns: enabled });
+    } catch (error) {
+      logger.error('Failed to sync sandboxAgentRuns:', error);
+    }
+  },
   setAutoLoadClaudeMd: async (enabled) => {
     set({ autoLoadClaudeMd: enabled });
     try {

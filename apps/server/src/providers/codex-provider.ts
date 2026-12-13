@@ -783,6 +783,12 @@ export class CodexProvider extends BaseProvider {
 
       const executionPlan = await resolveCodexExecutionPlan(options);
       if (executionPlan.mode === CODEX_EXECUTION_MODE_SDK) {
+        if (options.sandbox) {
+          // ADR 0006: the SDK client cannot be wrapped, so refuse instead of running unsandboxed.
+          throw new Error(
+            'Cannot start this Run: sandboxing needs the Codex CLI, but this Run would use the Codex SDK. Install the Codex CLI or turn off "Sandbox agent runs".'
+          );
+        }
         const cleanupEnv = executionPlan.openAiApiKey
           ? createTempEnvOverride({ [OPENAI_API_KEY_ENV]: executionPlan.openAiApiKey })
           : null;
@@ -916,6 +922,7 @@ export class CodexProvider extends BaseProvider {
         abortController: options.abortController,
         timeout,
         stdinData: promptText, // Pass prompt via stdin
+        ...(options.sandbox && { sandbox: options.sandbox }),
       });
 
       for await (const rawEvent of stream) {

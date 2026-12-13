@@ -81,6 +81,27 @@ export async function getAutoLoadClaudeMdSetting(
 }
 
 /**
+ * Get the "Sandbox agent runs" setting (ADR 0006). Project settings take precedence over
+ * global. Off unless explicitly turned on, including when settings cannot be read.
+ */
+export async function getSandboxAgentRunsSetting(
+  projectPath: string,
+  settingsService?: SettingsService | null,
+  logPrefix = '[SettingsHelper]'
+): Promise<boolean> {
+  if (!settingsService) return false;
+  try {
+    const projectSettings = await settingsService.getProjectSettings(projectPath);
+    if (projectSettings.sandboxAgentRuns !== undefined) return projectSettings.sandboxAgentRuns;
+    const globalSettings = await settingsService.getGlobalSettings();
+    return globalSettings.sandboxAgentRuns ?? false;
+  } catch (error) {
+    logger.error(`${logPrefix} Failed to load sandboxAgentRuns setting:`, error);
+    throw error;
+  }
+}
+
+/**
  * Get the useClaudeCodeSystemPrompt setting, with project settings taking precedence over global.
  * Falls back to global settings and defaults to true when unset.
  * Returns true if settings service is not available.

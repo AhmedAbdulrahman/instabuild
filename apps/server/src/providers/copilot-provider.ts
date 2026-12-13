@@ -551,6 +551,12 @@ export class CopilotProvider extends CliProvider {
    * Streams tool execution events in real-time for UI display.
    */
   async *executeQuery(options: ExecuteOptions): AsyncGenerator<ProviderMessage> {
+    if (options.sandbox) {
+      // ADR 0006: never silently run unsandboxed when a sandbox was requested.
+      throw new Error(
+        'Cannot start this Run: sandboxing is not supported for the copilot provider. Use a Claude model or turn off "Sandbox agent runs".'
+      );
+    }
     this.ensureCliDetected();
 
     // Note: We don't use validateBareModelId here because Copilot's model IDs

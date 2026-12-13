@@ -4,6 +4,11 @@
 
 import { spawn, type ChildProcess } from 'child_process';
 import { StringDecoder } from 'string_decoder';
+import {
+  assertCanWrapWithSandboxExec,
+  wrapCommandWithSandboxExec,
+  type RunSandbox,
+} from './run-sandbox.js';
 
 export interface SubprocessOptions {
   command: string;
@@ -18,6 +23,21 @@ export interface SubprocessOptions {
    * Avoids shell interpretation issues when passing data as CLI arguments.
    */
   stdinData?: string;
+  /**
+   * When set, the process may only write inside these roots (macOS `sandbox-exec`).
+   * Throws instead of running unsandboxed where that is not possible.
+   */
+  sandbox?: RunSandbox;
+}
+
+/** Apply `options.sandbox` to the command, or fail if it cannot be honoured. */
+export function applySubprocessSandbox(options: SubprocessOptions): {
+  command: string;
+  args: string[];
+} {
+  if (!options.sandbox) return { command: options.command, args: options.args };
+  assertCanWrapWithSandboxExec();
+  return wrapCommandWithSandboxExec(options.command, options.args, options.sandbox);
 }
 
 export interface SubprocessResult {
@@ -58,7 +78,8 @@ export async function* spawnJSONLProcess(options: SubprocessOptions): AsyncGener
     process.platform === 'win32' &&
     (command.toLowerCase().endsWith('.cmd') || command === 'npx' || command === 'npm');
 
-  const childProcess: ChildProcess = spawn(command, args, {
+  const spawnTarget = applySubprocessSandbox(options);
+  const childProcess: ChildProcess = spawn(spawnTarget.command, spawnTarget.args, {
     cwd,
     env: processEnv,
     // Use 'pipe' for stdin when we need to write data, otherwise 'ignore'
@@ -317,13 +338,15 @@ export async function spawnProcess(options: SubprocessOptions): Promise<Subproce
     ...env,
   };
 
+  const spawnTarget = applySubprocessSandbox(options);
+
   return new Promise((resolve, reject) => {
     // On Windows, .cmd files must be run through shell (cmd.exe)
     const needsShell =
       process.platform === 'win32' &&
       (command.toLowerCase().endsWith('.cmd') || command === 'npx' || command === 'npm');
 
-    const childProcess = spawn(command, args, {
+    const childProcess = spawn(spawnTarget.command, spawnTarget.args, {
       cwd,
       env: processEnv,
       stdio: [stdinData ? 'pipe' : 'ignore', 'pipe', 'pipe'],

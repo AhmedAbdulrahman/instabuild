@@ -25,6 +25,8 @@ export interface AgentExecutionOptions {
   previousContent?: string;
   systemPrompt?: string;
   autoLoadClaudeMd?: boolean;
+  /** Optional per-Run sandbox (ADR 0006): the agent may write only inside these roots. */
+  sandbox?: { writableRoots: string[] };
   useClaudeCodeSystemPrompt?: boolean;
   thinkingLevel?: ThinkingLevel;
   reasoningEffort?: ReasoningEffort;

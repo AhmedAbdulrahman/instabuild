@@ -106,6 +106,10 @@ _Avoid_: Bot, assistant, AI
 One agent's attempt to implement a Feature, with its own outcome. Resuming or following up starts a new Run that continues from the last one, so a Feature's history is its sequence of Runs.
 _Avoid_: Running agent, job, execution, task
 
+**Run sandbox**:
+An optional limit, off by default, that lets a Run write only inside its Feature's Worktree, the temp dir and the tool caches it needs. A Run that cannot be sandboxed fails to start instead of running without one.
+_Avoid_: Docker, container (a Worktree is not a sandbox)
+
 **Chat**:
 A saved conversation between a person and an agent that is not implementing a Feature.
 _Avoid_: Session, agent session, conversation

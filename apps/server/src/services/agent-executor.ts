@@ -134,6 +134,7 @@ export class AgentExecutor {
       credentials,
       claudeCompatibleProvider,
       sdkSessionId,
+      ...(options.sandbox && { sandbox: options.sandbox }),
     };
     const featureDirForOutput = getFeatureDir(projectPath, featureId);
     const outputPath = path.join(featureDirForOutput, 'agent-output.md');
@@ -823,6 +824,7 @@ export class AgentExecutor {
       credentials: o.credentials,
       claudeCompatibleProvider: o.claudeCompatibleProvider,
       sdkSessionId: o.sdkSessionId,
+      ...(o.sandbox && { sandbox: o.sandbox }),
     };
   }
 

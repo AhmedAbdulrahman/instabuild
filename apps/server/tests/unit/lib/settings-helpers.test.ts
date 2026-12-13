@@ -5,6 +5,7 @@ import {
   getProviderByModelId,
   resolveProviderContext,
   getAllProviderModels,
+  getSandboxAgentRunsSetting,
 } from '@/lib/settings-helpers.js';
 import type { SettingsService } from '@/services/settings-service.js';
 
@@ -977,6 +978,37 @@ describe('settings-helpers.ts', () => {
       const result = await getAllProviderModels(mockSettingsService);
 
       expect(result).toEqual([]);
+    });
+  });
+
+  describe('getSandboxAgentRunsSetting', () => {
+    const service = (project: object, global: object) =>
+      ({
+        getProjectSettings: vi.fn().mockResolvedValue(project),
+        getGlobalSettings: vi.fn().mockResolvedValue(global),
+      }) as unknown as SettingsService;
+
+    it('is off when no settings service is available', async () => {
+      expect(await getSandboxAgentRunsSetting('/p', null)).toBe(false);
+    });
+
+    it('is off by default', async () => {
+      expect(await getSandboxAgentRunsSetting('/p', service({}, {}))).toBe(false);
+    });
+
+    it('uses the global setting', async () => {
+      expect(await getSandboxAgentRunsSetting('/p', service({}, { sandboxAgentRuns: true }))).toBe(
+        true
+      );
+    });
+
+    it('lets the project override the global setting', async () => {
+      expect(
+        await getSandboxAgentRunsSetting(
+          '/p',
+          service({ sandboxAgentRuns: false }, { sandboxAgentRuns: true })
+        )
+      ).toBe(false);
     });
   });
 });

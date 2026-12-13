@@ -2716,6 +2716,15 @@ export class HttpApiClient implements ElectronAPI {
 
   // Settings API - persistent file-based settings
   settings = {
+    // Which providers can run sandboxed on this machine (ADR 0006)
+    getRunSandboxSupport: (): Promise<{
+      success: boolean;
+      providers: Record<
+        string,
+        { supported: true; mechanism: string } | { supported: false; reason: string }
+      >;
+    }> => this.get('/api/settings/run-sandbox'),
+
     // Get settings status (check if migration needed)
     getStatus: (): Promise<{
       success: boolean;

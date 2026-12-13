@@ -241,6 +241,7 @@ export interface AppState {
   disabledProviders: ModelProvider[]; // Providers that are disabled and hidden from dropdowns
 
   // Claude Agent SDK Settings
+  sandboxAgentRuns: boolean; // Limit each Run's writes to its Worktree (ADR 0006)
   autoLoadClaudeMd: boolean; // Auto-load CLAUDE.md files using SDK's settingSources option
   useClaudeCodeSystemPrompt: boolean; // Use Claude Code's built-in system prompt as the base
 
@@ -652,6 +653,7 @@ export interface AppActions {
   isProviderDisabled: (provider: ModelProvider) => boolean;
 
   // Claude Agent SDK Settings actions
+  setSandboxAgentRuns: (enabled: boolean) => Promise<void>;
   setAutoLoadClaudeMd: (enabled: boolean) => Promise<void>;
   setUseClaudeCodeSystemPrompt: (enabled: boolean) => Promise<void>;
 
