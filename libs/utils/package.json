@@ -30,7 +30,7 @@
     "test:watch": "vitest"
   },
   "keywords": [
-    "automaker",
+    "instabuild",
     "utils"
   ],
   "author": "Instabuild Team",

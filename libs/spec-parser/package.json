@@ -18,7 +18,7 @@
     "test:watch": "vitest"
   },
   "keywords": [
-    "automaker",
+    "instabuild",
     "spec-parser",
     "xml"
   ],

@@ -64,7 +64,7 @@ export function createDownloadHandler() {
 
         // Create a temporary zip file
         const zipFileName = `${fileName}.zip`;
-        const tmpZipPath = path.join(tmpdir(), `automaker-download-${Date.now()}-${zipFileName}`);
+        const tmpZipPath = path.join(tmpdir(), `instabuild-download-${Date.now()}-${zipFileName}`);
 
         try {
           // Use system zip command (available on macOS and Linux)

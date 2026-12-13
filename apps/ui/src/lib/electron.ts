@@ -1082,9 +1082,9 @@ const mockFeatures: Feature[] = [
 
 // Local storage keys
 const STORAGE_KEYS = {
-  PROJECTS: 'automaker_projects',
-  CURRENT_PROJECT: 'automaker_current_project',
-  TRASHED_PROJECTS: 'automaker_trashed_projects',
+  PROJECTS: 'instabuild_projects',
+  CURRENT_PROJECT: 'instabuild_current_project',
+  TRASHED_PROJECTS: 'instabuild_trashed_projects',
 } as const;
 
 // Mock file system using localStorage
@@ -1412,7 +1412,7 @@ const _getMockElectronAPI = (): ElectronAPI => {
       const safeName = filename.replace(/[^a-zA-Z0-9.-]/g, '_');
       const tempFilePath = projectPath
         ? `${projectPath}/.instabuild/images/${timestamp}_${safeName}`
-        : `/tmp/automaker-images/${timestamp}_${safeName}`;
+        : `/tmp/instabuild-images/${timestamp}_${safeName}`;
 
       // Store the image data in mock file system for testing
       mockFileSystem[tempFilePath] = data;

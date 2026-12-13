@@ -232,7 +232,7 @@ export async function performSwitchBranch(
       targetBranch,
       action: 'push',
     });
-    const stashMessage = `automaker-branch-switch: ${previousBranch} → ${targetBranch}`;
+    const stashMessage = `instabuild-branch-switch: ${previousBranch} → ${targetBranch}`;
     try {
       didStash = await stashChanges(worktreePath, stashMessage, true);
     } catch (stashError) {

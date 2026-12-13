@@ -19,7 +19,7 @@
     "test:watch": "vitest"
   },
   "keywords": [
-    "automaker",
+    "instabuild",
     "dependency",
     "resolver"
   ],

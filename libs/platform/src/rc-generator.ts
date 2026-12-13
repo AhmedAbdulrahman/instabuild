@@ -199,9 +199,9 @@ function generateOhMyPoshInit(
   const themeVar = `$${OMP_THEME_ENV_VAR}`;
   const initCommand = `${OMP_BINARY} init ${shell} --config`;
   return `if [ -n "${themeVar}" ] && command -v ${OMP_BINARY} >/dev/null 2>&1; then
-    automaker_omp_theme="$(automaker_resolve_omp_theme)"
-    if [ -n "$automaker_omp_theme" ]; then
-        eval "$(${initCommand} "$automaker_omp_theme")"
+    instabuild_omp_theme="$(instabuild_resolve_omp_theme)"
+    if [ -n "$instabuild_omp_theme" ]; then
+        eval "$(${initCommand} "$instabuild_omp_theme")"
     else
         ${fallback}
     fi
@@ -216,7 +216,7 @@ fi`;
 export function generateCommonFunctions(config: TerminalConfig): string {
   const gitPrompt = config.showGitBranch
     ? `
-automaker_git_prompt() {
+instabuild_git_prompt() {
   local branch=""
   local dirty=""
 
@@ -243,7 +243,7 @@ automaker_git_prompt() {
 }
 `
     : `
-automaker_git_prompt() {
+instabuild_git_prompt() {
   # Git prompt disabled
   echo -n ""
 }
@@ -269,31 +269,31 @@ INSTABUILD_SHOW_USER_HOST="${config.showUserHost === false ? 'false' : 'true'}"
 INSTABUILD_SHOW_PATH="${config.showPath === false ? 'false' : 'true'}"
 INSTABUILD_PATH_STYLE="${normalizePathStyle(config.pathStyle)}"
 INSTABUILD_PATH_DEPTH=${normalizePathDepth(config.pathDepth)}
-automaker_default_themes_dir="\${XDG_DATA_HOME:-$HOME/.local/share}/oh-my-posh/themes"
+instabuild_default_themes_dir="\${XDG_DATA_HOME:-$HOME/.local/share}/oh-my-posh/themes"
 if [ -z "$POSH_THEMES_PATH" ] || [ ! -d "$POSH_THEMES_PATH" ]; then
-  POSH_THEMES_PATH="$automaker_default_themes_dir"
+  POSH_THEMES_PATH="$instabuild_default_themes_dir"
 fi
 export POSH_THEMES_PATH
 
-automaker_resolve_omp_theme() {
-  automaker_theme_name="$INSTABUILD_OMP_THEME"
-  if [ -z "$automaker_theme_name" ]; then
+instabuild_resolve_omp_theme() {
+  instabuild_theme_name="$INSTABUILD_OMP_THEME"
+  if [ -z "$instabuild_theme_name" ]; then
     return 1
   fi
 
-  if [ -f "$automaker_theme_name" ]; then
-    printf '%s' "$automaker_theme_name"
+  if [ -f "$instabuild_theme_name" ]; then
+    printf '%s' "$instabuild_theme_name"
     return 0
   fi
 
-  automaker_themes_base="\${POSH_THEMES_PATH%/}"
-  if [ -n "$automaker_themes_base" ]; then
-    if [ -f "$automaker_themes_base/$automaker_theme_name.omp.json" ]; then
-      printf '%s' "$automaker_themes_base/$automaker_theme_name.omp.json"
+  instabuild_themes_base="\${POSH_THEMES_PATH%/}"
+  if [ -n "$instabuild_themes_base" ]; then
+    if [ -f "$instabuild_themes_base/$instabuild_theme_name.omp.json" ]; then
+      printf '%s' "$instabuild_themes_base/$instabuild_theme_name.omp.json"
       return 0
     fi
-    if [ -f "$automaker_themes_base/$automaker_theme_name.omp.yaml" ]; then
-      printf '%s' "$automaker_themes_base/$automaker_theme_name.omp.yaml"
+    if [ -f "$instabuild_themes_base/$instabuild_theme_name.omp.yaml" ]; then
+      printf '%s' "$instabuild_themes_base/$instabuild_theme_name.omp.yaml"
       return 0
     fi
   fi
@@ -301,11 +301,11 @@ automaker_resolve_omp_theme() {
   return 1
 }
 
-automaker_command_exists() {
+instabuild_command_exists() {
   command -v "$1" >/dev/null 2>&1
 }
 
-automaker_get_os() {
+instabuild_get_os() {
   if [ -f /etc/os-release ]; then
     . /etc/os-release
     if [ -n "$PRETTY_NAME" ]; then
@@ -318,7 +318,7 @@ automaker_get_os() {
     fi
   fi
 
-  if automaker_command_exists sw_vers; then
+  if instabuild_command_exists sw_vers; then
     echo "$(sw_vers -productName) $(sw_vers -productVersion)"
     return
   fi
@@ -326,8 +326,8 @@ automaker_get_os() {
   uname -s 2>/dev/null || echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
-automaker_get_uptime() {
-  if automaker_command_exists uptime; then
+instabuild_get_uptime() {
+  if instabuild_command_exists uptime; then
     if uptime -p >/dev/null 2>&1; then
       uptime -p
       return
@@ -339,13 +339,13 @@ automaker_get_uptime() {
   echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
-automaker_get_cpu() {
-  if automaker_command_exists lscpu; then
+instabuild_get_cpu() {
+  if instabuild_command_exists lscpu; then
     lscpu | sed -n 's/Model name:[[:space:]]*//p' | head -n 1
     return
   fi
 
-  if automaker_command_exists sysctl; then
+  if instabuild_command_exists sysctl; then
     sysctl -n machdep.cpu.brand_string 2>/dev/null || sysctl -n hw.model 2>/dev/null
     return
   fi
@@ -353,13 +353,13 @@ automaker_get_cpu() {
   uname -m 2>/dev/null || echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
-automaker_get_memory() {
-  if automaker_command_exists free; then
+instabuild_get_memory() {
+  if instabuild_command_exists free; then
     free -h | awk '/Mem:/ {print $3 " / " $2}'
     return
   fi
 
-  if automaker_command_exists vm_stat; then
+  if instabuild_command_exists vm_stat; then
     local page_size
     local pages_free
     local pages_active
@@ -384,7 +384,7 @@ automaker_get_memory() {
     return
   fi
 
-  if automaker_command_exists sysctl; then
+  if instabuild_command_exists sysctl; then
     local total_bytes
     total_bytes=$(sysctl -n hw.memsize 2>/dev/null)
     if [ -n "$total_bytes" ]; then
@@ -400,8 +400,8 @@ automaker_get_memory() {
   echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
-automaker_get_disk() {
-  if automaker_command_exists df; then
+instabuild_get_disk() {
+  if instabuild_command_exists df; then
     df -h / 2>/dev/null | awk 'NR==2 {print $3 " / " $2}'
     return
   fi
@@ -409,8 +409,8 @@ automaker_get_disk() {
   echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
-automaker_get_ip() {
-  if automaker_command_exists hostname; then
+instabuild_get_ip() {
+  if instabuild_command_exists hostname; then
     local ip_addr
     ip_addr=$(hostname -I 2>/dev/null | awk '{print $1}')
     if [ -n "$ip_addr" ]; then
@@ -419,7 +419,7 @@ automaker_get_ip() {
     fi
   fi
 
-  if automaker_command_exists ipconfig; then
+  if instabuild_command_exists ipconfig; then
     local ip_addr
     ip_addr=$(ipconfig getifaddr en0 2>/dev/null)
     if [ -n "$ip_addr" ]; then
@@ -431,7 +431,7 @@ automaker_get_ip() {
   echo "$INSTABUILD_INFO_UNKNOWN"
 }
 
-automaker_trim_path_depth() {
+instabuild_trim_path_depth() {
   local path="$1"
   local depth="$2"
   if [ -z "$depth" ] || [ "$depth" -le 0 ]; then
@@ -467,7 +467,7 @@ automaker_trim_path_depth() {
   }'
 }
 
-automaker_shorten_path() {
+instabuild_shorten_path() {
   local path="$1"
   echo "$path" | awk -F/ '{
     prefix=""
@@ -493,7 +493,7 @@ automaker_shorten_path() {
   }'
 }
 
-automaker_prompt_path() {
+instabuild_prompt_path() {
   if [ "$INSTABUILD_SHOW_PATH" != "true" ]; then
     return
   fi
@@ -504,7 +504,7 @@ automaker_prompt_path() {
   fi
 
   if [ "$INSTABUILD_PATH_DEPTH" -gt 0 ]; then
-    current_path=$(automaker_trim_path_depth "$current_path" "$INSTABUILD_PATH_DEPTH")
+    current_path=$(instabuild_trim_path_depth "$current_path" "$INSTABUILD_PATH_DEPTH")
   fi
 
   case "$INSTABUILD_PATH_STYLE" in
@@ -516,7 +516,7 @@ automaker_prompt_path() {
       fi
       ;;
     short)
-      echo -n "$(automaker_shorten_path "$current_path")"
+      echo -n "$(instabuild_shorten_path "$current_path")"
       ;;
     full|*)
       echo -n "$current_path"
@@ -524,7 +524,7 @@ automaker_prompt_path() {
   esac
 }
 
-automaker_prompt_time() {
+instabuild_prompt_time() {
   if [ "$INSTABUILD_SHOW_TIME" != "true" ]; then
     return
   fi
@@ -532,20 +532,20 @@ automaker_prompt_time() {
   date +%H:%M
 }
 
-automaker_prompt_status() {
-  automaker_last_status=$?
+instabuild_prompt_status() {
+  instabuild_last_status=$?
   if [ "$INSTABUILD_SHOW_EXIT_STATUS" != "true" ]; then
     return
   fi
 
-  if [ "$automaker_last_status" -eq 0 ]; then
+  if [ "$instabuild_last_status" -eq 0 ]; then
     return
   fi
 
-  printf "✗ %s" "$automaker_last_status"
+  printf "✗ %s" "$instabuild_last_status"
 }
 
-automaker_show_banner() {
+instabuild_show_banner() {
   local label_width="$INSTABUILD_BANNER_LABEL_WIDTH"
   local logo_line_1="  █▀▀█ █  █ ▀▀█▀▀ █▀▀█ █▀▄▀█ █▀▀█ █ █ █▀▀ █▀▀█  "
   local logo_line_2="  █▄▄█ █  █   █   █  █ █ ▀ █ █▄▄█ █▀▄ █▀▀ █▄▄▀  "
@@ -568,18 +568,18 @@ automaker_show_banner() {
   local user_host="\${USER:-unknown}@$(hostname 2>/dev/null || echo unknown)"
   printf "%b%s%b\n" "$label_color" "$user_host" "$reset_color"
 
-  printf "%b%-\${label_width}s%b %s\n" "$label_color" "OS:" "$reset_color" "$(automaker_get_os)"
-  printf "%b%-\${label_width}s%b %s\n" "$label_color" "Uptime:" "$reset_color" "$(automaker_get_uptime)"
+  printf "%b%-\${label_width}s%b %s\n" "$label_color" "OS:" "$reset_color" "$(instabuild_get_os)"
+  printf "%b%-\${label_width}s%b %s\n" "$label_color" "Uptime:" "$reset_color" "$(instabuild_get_uptime)"
   printf "%b%-\${label_width}s%b %s\n" "$label_color" "Shell:" "$reset_color" "$shell_name"
   printf "%b%-\${label_width}s%b %s\n" "$label_color" "Terminal:" "$reset_color" "\${TERM_PROGRAM:-$TERM}"
-  printf "%b%-\${label_width}s%b %s\n" "$label_color" "CPU:" "$reset_color" "$(automaker_get_cpu)"
-  printf "%b%-\${label_width}s%b %s\n" "$label_color" "Memory:" "$reset_color" "$(automaker_get_memory)"
-  printf "%b%-\${label_width}s%b %s\n" "$label_color" "Disk:" "$reset_color" "$(automaker_get_disk)"
-  printf "%b%-\${label_width}s%b %s\n" "$label_color" "Local IP:" "$reset_color" "$(automaker_get_ip)"
+  printf "%b%-\${label_width}s%b %s\n" "$label_color" "CPU:" "$reset_color" "$(instabuild_get_cpu)"
+  printf "%b%-\${label_width}s%b %s\n" "$label_color" "Memory:" "$reset_color" "$(instabuild_get_memory)"
+  printf "%b%-\${label_width}s%b %s\n" "$label_color" "Disk:" "$reset_color" "$(instabuild_get_disk)"
+  printf "%b%-\${label_width}s%b %s\n" "$label_color" "Local IP:" "$reset_color" "$(instabuild_get_ip)"
   printf "\n"
 }
 
-automaker_show_banner_once() {
+instabuild_show_banner_once() {
   case "$-" in
     *i*) ;;
     *) return ;;
@@ -589,7 +589,7 @@ automaker_show_banner_once() {
     return
   fi
 
-  automaker_show_banner
+  instabuild_show_banner
   export INSTABUILD_BANNER_SHOWN="true"
 }
 `;
@@ -607,16 +607,16 @@ function generatePrompt(
     ? `${colors.user}\\u${colors.reset}@${colors.host}\\h${colors.reset}`
     : '';
   const pathSegment = config.showPath
-    ? `${colors.path}\\$(automaker_prompt_path)${colors.reset}`
+    ? `${colors.path}\\$(instabuild_prompt_path)${colors.reset}`
     : '';
   const gitSegment = config.showGitBranch
-    ? `${colors.gitBranch}\\$(automaker_git_prompt)${colors.reset}`
+    ? `${colors.gitBranch}\\$(instabuild_git_prompt)${colors.reset}`
     : '';
   const timeSegment = config.showTime
-    ? `${colors.gitBranch}[\\$(automaker_prompt_time)]${colors.reset}`
+    ? `${colors.gitBranch}[\\$(instabuild_prompt_time)]${colors.reset}`
     : '';
   const statusSegment = config.showExitStatus
-    ? `${colors.gitDirty}\\$(automaker_prompt_status)${colors.reset}`
+    ? `${colors.gitDirty}\\$(instabuild_prompt_status)${colors.reset}`
     : '';
 
   switch (format) {
@@ -721,16 +721,16 @@ function generateZshPrompt(
     ? `[${zshColors.user}%n${zshColors.reset}@${zshColors.host}%m${zshColors.reset}]`
     : '';
   const pathSegment = config.showPath
-    ? `${zshColors.path}$(automaker_prompt_path)${zshColors.reset}`
+    ? `${zshColors.path}$(instabuild_prompt_path)${zshColors.reset}`
     : '';
   const gitSegment = config.showGitBranch
-    ? `${zshColors.gitBranch}$(automaker_git_prompt)${zshColors.reset}`
+    ? `${zshColors.gitBranch}$(instabuild_git_prompt)${zshColors.reset}`
     : '';
   const timeSegment = config.showTime
-    ? `${zshColors.gitBranch}[$(automaker_prompt_time)]${zshColors.reset}`
+    ? `${zshColors.gitBranch}[$(instabuild_prompt_time)]${zshColors.reset}`
     : '';
   const statusSegment = config.showExitStatus
-    ? `${zshColors.gitDirty}$(automaker_prompt_status)${zshColors.reset}`
+    ? `${zshColors.gitDirty}$(instabuild_prompt_status)${zshColors.reset}`
     : '';
   const segments = [timeSegment, userHostSegment, pathSegment, gitSegment, statusSegment].filter(
     (segment) => segment.length > 0
@@ -858,8 +858,8 @@ if [ -f "\${BASH_SOURCE%/*}/common.sh" ]; then
 fi
 
 # Show Instabuild banner on shell start
-if command -v automaker_show_banner_once >/dev/null 2>&1; then
-    automaker_show_banner_once
+if command -v instabuild_show_banner_once >/dev/null 2>&1; then
+    instabuild_show_banner_once
 fi
 
 # Set custom prompt (only if enabled)
@@ -906,8 +906,8 @@ fi
 setopt PROMPT_SUBST
 
 # Show Instabuild banner on shell start
-if command -v automaker_show_banner_once >/dev/null 2>&1; then
-    automaker_show_banner_once
+if command -v instabuild_show_banner_once >/dev/null 2>&1; then
+    instabuild_show_banner_once
 fi
 
 # Set custom prompt (only if enabled)

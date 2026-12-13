@@ -2,19 +2,19 @@ import { Folder, LogOut } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { Project } from '@/lib/electron';
 
-interface RemoveFromAutomakerDialogProps {
+interface RemoveFromInstabuildDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   project: Project | null;
   onConfirm: (projectId: string) => void;
 }
 
-export function RemoveFromAutomakerDialog({
+export function RemoveFromInstabuildDialog({
   open,
   onOpenChange,
   project,
   onConfirm,
-}: RemoveFromAutomakerDialogProps) {
+}: RemoveFromInstabuildDialogProps) {
   const handleConfirm = () => {
     if (project) {
       onConfirm(project.id);

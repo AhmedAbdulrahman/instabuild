@@ -72,6 +72,6 @@ The version is centralized and synchronized in both `apps/ui/package.json` and `
 This ensures consistency across:
 
 - Build artifact names (e.g., `Instabuild-1.2.3-x64.zip`)
-- App UI display (shown as `v1.2.3` below the logo in `apps/ui/src/components/layout/sidebar/components/automaker-logo.tsx`)
+- App UI display (shown as `v1.2.3` below the logo in `apps/ui/src/components/layout/sidebar/components/instabuild-logo.tsx`)
 - Server health endpoints (`/` and `/detailed`)
 - Package metadata (both UI and server packages stay in sync)

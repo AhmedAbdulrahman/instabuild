@@ -1,3 +1,5 @@
+// Must stay first: renames old storage keys before any store reads them.
+import './lib/legacy-local-storage';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './app';

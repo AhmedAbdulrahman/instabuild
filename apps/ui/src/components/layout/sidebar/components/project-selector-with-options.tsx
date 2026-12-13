@@ -52,8 +52,8 @@ interface ProjectSelectorWithOptionsProps {
   setIsProjectPickerOpen: (value: boolean | ((prev: boolean) => boolean)) => void;
   /** Callback to show the delete project confirmation dialog */
   setShowDeleteProjectDialog: (show: boolean) => void;
-  /** Callback to show the remove from automaker confirmation dialog */
-  setShowRemoveFromAutomakerDialog: (show: boolean) => void;
+  /** Callback to show the remove from instabuild confirmation dialog */
+  setShowRemoveFromInstabuildDialog: (show: boolean) => void;
 }
 
 /**
@@ -77,7 +77,7 @@ export function ProjectSelectorWithOptions({
   isProjectPickerOpen,
   setIsProjectPickerOpen,
   setShowDeleteProjectDialog,
-  setShowRemoveFromAutomakerDialog,
+  setShowRemoveFromInstabuildDialog,
 }: ProjectSelectorWithOptionsProps) {
   const projects = useAppStore((s) => s.projects);
   const currentProject = useAppStore((s) => s.currentProject);
@@ -407,9 +407,9 @@ export function ProjectSelectorWithOptions({
             {/* Remove / Trash Section */}
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onClick={() => setShowRemoveFromAutomakerDialog(true)}
+              onClick={() => setShowRemoveFromInstabuildDialog(true)}
               className="text-muted-foreground focus:text-foreground"
-              data-testid="remove-from-automaker"
+              data-testid="remove-from-instabuild"
             >
               <LogOut className="w-4 h-4 mr-2" />
               <span>Remove from Instabuild</span>

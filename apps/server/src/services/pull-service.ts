@@ -106,7 +106,7 @@ export async function getLocalChanges(
  * @returns Promise<void> — resolves on success, throws on failure
  */
 export async function stashChanges(worktreePath: string, branchName: string): Promise<void> {
-  const stashMessage = `automaker-pull-stash: Pre-pull stash on ${branchName}`;
+  const stashMessage = `instabuild-pull-stash: Pre-pull stash on ${branchName}`;
   await execGitCommandWithLockRetry(
     ['stash', 'push', '--include-untracked', '-m', stashMessage],
     worktreePath

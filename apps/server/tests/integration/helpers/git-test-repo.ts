@@ -18,7 +18,7 @@ export interface TestRepo {
  * Create a temporary git repository for testing
  */
 export async function createTestGitRepo(): Promise<TestRepo> {
-  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'automaker-test-'));
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'instabuild-test-'));
 
   // Initialize git repo with 'main' as the default branch (matching GitHub's standard)
   await execAsync('git init --initial-branch=main', { cwd: tmpDir });

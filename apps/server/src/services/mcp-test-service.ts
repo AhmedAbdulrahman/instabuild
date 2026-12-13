@@ -53,7 +53,7 @@ export class MCPTestService {
 
     try {
       client = new Client({
-        name: 'automaker-mcp-test',
+        name: 'instabuild-mcp-test',
         version: '1.0.0',
       });
 

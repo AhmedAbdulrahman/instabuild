@@ -141,7 +141,7 @@ test.describe('Board Background Persistence', () => {
           },
           version: versions.APP_STORE,
         };
-        localStorage.setItem('automaker-storage', JSON.stringify(appState));
+        localStorage.setItem('instabuild-storage', JSON.stringify(appState));
 
         const setupState = {
           state: {
@@ -151,7 +151,7 @@ test.describe('Board Background Persistence', () => {
           },
           version: versions.SETUP_STORE,
         };
-        localStorage.setItem('automaker-setup', JSON.stringify(setupState));
+        localStorage.setItem('instabuild-setup', JSON.stringify(setupState));
 
         const settingsCache = {
           setupComplete: true,
@@ -168,7 +168,7 @@ test.describe('Board Background Persistence', () => {
           sidebarStyle: 'unified',
           maxConcurrency: 3,
         };
-        localStorage.setItem('automaker-settings-cache', JSON.stringify(settingsCache));
+        localStorage.setItem('instabuild-settings-cache', JSON.stringify(settingsCache));
 
         // Force unified sidebar (project-dropdown-trigger exists only in unified mode)
         const uiCache = {
@@ -182,9 +182,9 @@ test.describe('Board Background Persistence', () => {
           },
           version: 2,
         };
-        localStorage.setItem('automaker-ui-cache', JSON.stringify(uiCache));
+        localStorage.setItem('instabuild-ui-cache', JSON.stringify(uiCache));
 
-        localStorage.setItem('automaker-disable-splash', 'true');
+        localStorage.setItem('instabuild-disable-splash', 'true');
       },
       { projects: [projectA, projectB], versions: { APP_STORE: 2, SETUP_STORE: 1 } }
     );
@@ -507,7 +507,7 @@ test.describe('Board Background Persistence', () => {
           },
           version: 2,
         };
-        localStorage.setItem('automaker-storage', JSON.stringify(appState));
+        localStorage.setItem('instabuild-storage', JSON.stringify(appState));
 
         // Setup complete - use correct key name
         const setupState = {
@@ -518,7 +518,7 @@ test.describe('Board Background Persistence', () => {
           },
           version: 1,
         };
-        localStorage.setItem('automaker-setup', JSON.stringify(setupState));
+        localStorage.setItem('instabuild-setup', JSON.stringify(setupState));
 
         const settingsCache = {
           setupComplete: true,
@@ -536,10 +536,10 @@ test.describe('Board Background Persistence', () => {
           sidebarOpen: true,
           maxConcurrency: 3,
         };
-        localStorage.setItem('automaker-settings-cache', JSON.stringify(settingsCache));
+        localStorage.setItem('instabuild-settings-cache', JSON.stringify(settingsCache));
 
         // Disable splash screen in tests
-        localStorage.setItem('automaker-disable-splash', 'true');
+        localStorage.setItem('instabuild-disable-splash', 'true');
       },
       { project: [projectId, projectName, projectPath] }
     );

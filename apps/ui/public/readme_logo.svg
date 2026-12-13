@@ -33,6 +33,6 @@
 
   <!-- Text Section -->
   <text x="320" y="215" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="160" font-weight="800" letter-spacing="-4" fill="#FFFFFF">
-    automaker<tspan fill="#6B5BFF">.</tspan>
+    instabuild<tspan fill="#6B5BFF">.</tspan>
   </text>
 </svg>

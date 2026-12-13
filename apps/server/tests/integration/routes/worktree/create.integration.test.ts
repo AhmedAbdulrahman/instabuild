@@ -13,7 +13,7 @@ describe('worktree create route - repositories without commits', () => {
   let repoPath: string | null = null;
 
   async function initRepoWithoutCommit() {
-    repoPath = await fs.mkdtemp(path.join(os.tmpdir(), 'automaker-no-commit-'));
+    repoPath = await fs.mkdtemp(path.join(os.tmpdir(), 'instabuild-no-commit-'));
     // Initialize with 'main' as the default branch (matching GitHub's standard)
     await execAsync('git init --initial-branch=main', { cwd: repoPath });
     // Don't set git config - use environment variables in commit operations instead

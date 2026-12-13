@@ -315,7 +315,7 @@ export function useSpecGeneration({ loadSpec }: UseSpecGenerationOptions) {
         }
       } else if (event.type === 'spec_regeneration_tool') {
         const isFeatureTool =
-          event.tool === 'mcp__automaker-tools__UpdateFeatureStatus' ||
+          event.tool === 'mcp__instabuild-tools__UpdateFeatureStatus' ||
           event.tool === 'UpdateFeatureStatus' ||
           event.tool?.includes('Feature');
 

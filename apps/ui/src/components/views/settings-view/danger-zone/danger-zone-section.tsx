@@ -6,13 +6,13 @@ import type { Project } from '../shared/types';
 interface DangerZoneSectionProps {
   project: Project | null;
   onDeleteClick: () => void;
-  onRemoveFromAutomakerClick?: () => void;
+  onRemoveFromInstabuildClick?: () => void;
 }
 
 export function DangerZoneSection({
   project,
   onDeleteClick,
-  onRemoveFromAutomakerClick,
+  onRemoveFromInstabuildClick,
 }: DangerZoneSectionProps) {
   return (
     <div
@@ -36,7 +36,7 @@ export function DangerZoneSection({
         {project ? (
           <>
             {/* Remove from Instabuild */}
-            {onRemoveFromAutomakerClick && (
+            {onRemoveFromInstabuildClick && (
               <div className="flex items-start justify-between gap-4 p-4 rounded-xl bg-muted/30 border border-border">
                 <div className="min-w-0">
                   <p className="font-medium text-foreground">Remove from Instabuild</p>
@@ -47,8 +47,8 @@ export function DangerZoneSection({
                 </div>
                 <Button
                   variant="secondary"
-                  onClick={onRemoveFromAutomakerClick}
-                  data-testid="remove-from-automaker-button"
+                  onClick={onRemoveFromInstabuildClick}
+                  data-testid="remove-from-instabuild-button"
                   className="shrink-0 transition-all duration-200 ease-out hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <LogOut className="w-4 h-4 mr-2" />

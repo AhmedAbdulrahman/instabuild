@@ -12,7 +12,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --comment "..."`
 
-Issues live in **`AhmedAbdulrahman/instabuild`**. This clone has `gh repo set-default AhmedAbdulrahman/instabuild` configured, so plain `gh` commands target it. Never file issues on `AutoMaker-Org/automaker`, the unmaintained project Instabuild was originally forked from.
+Issues live in **`AhmedAbdulrahman/instabuild`**. This clone has `gh repo set-default AhmedAbdulrahman/instabuild` configured, so plain `gh` commands target it. Never file issues on the original project's tracker; that project is unmaintained and Instabuild is independent of it.
 
 ## Pull requests as a triage surface
 

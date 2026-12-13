@@ -39,7 +39,7 @@ import { EditProjectDialog } from '../project-switcher/components/edit-project-d
 
 // Import shared dialogs
 import { DeleteProjectDialog } from '@/components/views/settings-view/components/delete-project-dialog';
-import { RemoveFromAutomakerDialog } from '@/components/views/settings-view/components/remove-from-automaker-dialog';
+import { RemoveFromInstabuildDialog } from '@/components/views/settings-view/components/remove-from-instabuild-dialog';
 import { NewProjectModal } from '@/components/dialogs/new-project-modal';
 import { CreateSpecDialog } from '@/components/views/spec-view/dialogs';
 
@@ -93,8 +93,8 @@ export function Sidebar() {
 
   // State for delete project confirmation dialog
   const [showDeleteProjectDialog, setShowDeleteProjectDialog] = useState(false);
-  // State for remove from automaker confirmation dialog
-  const [showRemoveFromAutomakerDialog, setShowRemoveFromAutomakerDialog] = useState(false);
+  // State for remove from instabuild confirmation dialog
+  const [showRemoveFromInstabuildDialog, setShowRemoveFromInstabuildDialog] = useState(false);
 
   // State for trash dialog
   const [showTrashDialog, setShowTrashDialog] = useState(false);
@@ -414,7 +414,7 @@ export function Sidebar() {
               onNewProject={handleNewProject}
               onOpenFolder={handleOpenFolder}
               onProjectContextMenu={handleContextMenu}
-              setShowRemoveFromAutomakerDialog={setShowRemoveFromAutomakerDialog}
+              setShowRemoveFromInstabuildDialog={setShowRemoveFromInstabuildDialog}
             />
           )}
 
@@ -514,9 +514,9 @@ export function Sidebar() {
         />
 
         {/* Remove from Instabuild Confirmation Dialog */}
-        <RemoveFromAutomakerDialog
-          open={showRemoveFromAutomakerDialog}
-          onOpenChange={setShowRemoveFromAutomakerDialog}
+        <RemoveFromInstabuildDialog
+          open={showRemoveFromInstabuildDialog}
+          onOpenChange={setShowRemoveFromInstabuildDialog}
           project={currentProject}
           onConfirm={removeProject}
         />

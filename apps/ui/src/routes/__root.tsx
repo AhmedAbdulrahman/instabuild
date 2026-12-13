@@ -322,15 +322,15 @@ function RootLayoutContent() {
   // Works for ALL modes (unified flow)
   useEffect(() => {
     const handleLoggedOut = () => {
-      logger.warn('automaker:logged-out event received!');
+      logger.warn('instabuild:logged-out event received!');
       // Only update auth state — the centralized routing effect will handle
       // navigation to /logged-out when it detects isAuthenticated is false
       useAuthStore.getState().setAuthState({ isAuthenticated: false, authChecked: true });
     };
 
-    window.addEventListener('automaker:logged-out', handleLoggedOut);
+    window.addEventListener('instabuild:logged-out', handleLoggedOut);
     return () => {
-      window.removeEventListener('automaker:logged-out', handleLoggedOut);
+      window.removeEventListener('instabuild:logged-out', handleLoggedOut);
     };
   }, []);
 
@@ -339,7 +339,7 @@ function RootLayoutContent() {
   // Redirects to login page which will detect server is offline and show error UI.
   useEffect(() => {
     const handleServerOffline = () => {
-      logger.warn('automaker:server-offline event received!');
+      logger.warn('instabuild:server-offline event received!');
       useAuthStore.getState().setAuthState({ isAuthenticated: false, authChecked: true });
 
       // Navigate to login - the login page will detect server is offline and show appropriate UI
@@ -348,9 +348,9 @@ function RootLayoutContent() {
       }
     };
 
-    window.addEventListener('automaker:server-offline', handleServerOffline);
+    window.addEventListener('instabuild:server-offline', handleServerOffline);
     return () => {
-      window.removeEventListener('automaker:server-offline', handleServerOffline);
+      window.removeEventListener('instabuild:server-offline', handleServerOffline);
     };
   }, [location.pathname, navigate]);
 
@@ -499,7 +499,7 @@ function RootLayoutContent() {
                     >[0]
                   );
                   // Persist fresh server data to localStorage for the next cold start
-                  setItem('automaker-settings-cache', JSON.stringify(finalSettings));
+                  setItem('instabuild-settings-cache', JSON.stringify(finalSettings));
                   logger.info(
                     '[FAST_HYDRATE] Background reconcile: cache updated (store untouched)'
                   );

@@ -134,7 +134,7 @@ export function AgentToolsView() {
         ls: 'app_spec.txt\nfeatures\nnode_modules\npackage.json\nsrc\ntests\ntsconfig.json',
         pwd: currentProject?.path || '/Users/demo/project',
         'echo hello': 'hello',
-        whoami: 'automaker-agent',
+        whoami: 'instabuild-agent',
         date: new Date().toString(),
         'cat package.json': '{\n  "name": "demo-project",\n  "version": "1.0.0"\n}',
       };

@@ -56,7 +56,7 @@ export type FeatureStatusWithPipeline =
   | PipelineStatus;
 
 /**
- * Statuses inherited from Automaker that ADR 0001 retired, mapped to their replacements.
+ * Statuses inherited from the original project that ADR 0001 retired, mapped to their replacements.
  * Old feature.json files may still contain these.
  */
 const LEGACY_FEATURE_STATUSES: Readonly<Record<string, FeatureStatusWithPipeline>> = {

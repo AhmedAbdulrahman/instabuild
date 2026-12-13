@@ -100,7 +100,7 @@ test.describe('Feature Manual Review Flow', () => {
 
         if (!testProject) {
           // Project not in server response yet — use the same deterministic TEST_PROJECT_ID
-          // that was seeded in automaker-settings-cache.currentProjectId via setupRealProject.
+          // that was seeded in instabuild-settings-cache.currentProjectId via setupRealProject.
           testProject = {
             id: TEST_PROJECT_ID,
             name: projectName,

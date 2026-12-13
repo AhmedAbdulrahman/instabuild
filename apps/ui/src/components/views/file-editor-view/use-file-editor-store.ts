@@ -189,7 +189,7 @@ interface PersistedFileEditorState {
   markdownViewMode: MarkdownViewMode;
 }
 
-const STORE_NAME = 'automaker-file-editor';
+const STORE_NAME = 'instabuild-file-editor';
 
 export const useFileEditorStore = create<FileEditorState>()(
   persist(

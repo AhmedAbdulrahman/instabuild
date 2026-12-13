@@ -99,7 +99,7 @@ The UI (`apps/ui/src/`) uses:
 
 ### Per-Project Data (`.instabuild/`)
 
-Older versions stored this in `.automaker/`. The first access of a Project moves it (see `libs/platform/src/legacy-data-dir.ts`, the only code that names the old folder).
+Older versions stored this in a differently named folder. The first access of a Project moves it (see `libs/platform/src/legacy-data-dir.ts`, the only code that names the old folder).
 
 ```
 .instabuild/

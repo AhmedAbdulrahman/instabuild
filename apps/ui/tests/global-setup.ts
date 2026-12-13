@@ -111,7 +111,7 @@ async function authenticateAndSaveState(_config: FullConfig) {
     // Set the session cookie
     await context.addCookies([
       {
-        name: 'automaker_session',
+        name: 'instabuild_session',
         value: response.token,
         domain: '127.0.0.1',
         path: '/',

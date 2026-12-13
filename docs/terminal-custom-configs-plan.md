@@ -77,7 +77,7 @@ export function getThemeANSIColors(terminalTheme: TerminalTheme): ANSIColors;
 - Source user's original ~/.bashrc or ~/.zshrc first
 - Load theme colors from `themes/${INSTABUILD_THEME}.sh`
 - Set custom PS1/PROMPT only if `INSTABUILD_CUSTOM_PROMPT=true`
-- Include git prompt function: `automaker_git_prompt()`
+- Include git prompt function: `instabuild_git_prompt()`
 
 **Example bashrc.sh template**:
 
@@ -103,7 +103,7 @@ source "${BASH_SOURCE%/*}/common.sh"
 if [ "$INSTABUILD_CUSTOM_PROMPT" = "true" ]; then
     PS1="\[$COLOR_USER\]\u@\h\[$COLOR_RESET\] "
     PS1="$PS1\[$COLOR_PATH\]\w\[$COLOR_RESET\]"
-    PS1="$PS1\$(automaker_git_prompt) "
+    PS1="$PS1\$(instabuild_git_prompt) "
     PS1="$PS1\[$COLOR_PROMPT\]\$\[$COLOR_RESET\] "
 fi
 
@@ -394,7 +394,7 @@ export function TerminalConfigSection() {
 ```
 
 **Preview Component**:
-Shows example prompt like: `[user@host] ~/projects/automaker (main*) $`
+Shows example prompt like: `[user@host] ~/projects/instabuild (main*) $`
 Updates instantly when theme or format changes.
 
 ### Step 6: Theme Change Hook
@@ -496,20 +496,20 @@ user@host in ~/path on main*
 
 ### Files to Modify
 
-1. `/home/dhanush/Projects/automaker/apps/server/src/services/terminal-service.ts` - Add env var injection logic at line ~335-344
-2. `/home/dhanush/Projects/automaker/libs/types/src/settings.ts` - Add terminalConfig to GlobalSettings (~line 842) and ProjectSettings
-3. `/home/dhanush/Projects/automaker/apps/server/src/routes/settings.ts` - Add theme change hook
+1. `/apps/server/src/services/terminal-service.ts` - Add env var injection logic at line ~335-344
+2. `/libs/types/src/settings.ts` - Add terminalConfig to GlobalSettings (~line 842) and ProjectSettings
+3. `/apps/server/src/routes/settings.ts` - Add theme change hook
 
 ### Files to Create
 
-1. `/home/dhanush/Projects/automaker/libs/platform/src/rc-generator.ts` - RC file generation logic
-2. `/home/dhanush/Projects/automaker/libs/platform/src/rc-file-manager.ts` - File I/O and path resolution
-3. `/home/dhanush/Projects/automaker/apps/ui/src/components/views/settings-view/terminal/terminal-config-section.tsx` - Settings UI
-4. `/home/dhanush/Projects/automaker/apps/ui/src/components/views/settings-view/terminal/prompt-preview.tsx` - Live preview component
+1. `/libs/platform/src/rc-generator.ts` - RC file generation logic
+2. `/libs/platform/src/rc-file-manager.ts` - File I/O and path resolution
+3. `/apps/ui/src/components/views/settings-view/terminal/terminal-config-section.tsx` - Settings UI
+4. `/apps/ui/src/components/views/settings-view/terminal/prompt-preview.tsx` - Live preview component
 
 ### Files to Read
 
-1. `/home/dhanush/Projects/automaker/apps/ui/src/config/terminal-themes.ts` - Source of theme hex colors for ANSI mapping
+1. `/apps/ui/src/config/terminal-themes.ts` - Source of theme hex colors for ANSI mapping
 
 ## Testing Approach
 
@@ -609,7 +609,7 @@ Per PR workflow in DEVELOPMENT_WORKFLOW.md:
 ## Documentation
 
 After implementation, create comprehensive documentation at:
-`/home/dhanush/Projects/automaker/docs/terminal-custom-configs.md`
+`/docs/terminal-custom-configs.md`
 
 **Documentation should cover**:
 

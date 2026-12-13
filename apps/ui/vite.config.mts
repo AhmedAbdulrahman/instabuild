@@ -46,7 +46,7 @@ const buildHash = getBuildHash();
  */
 function swCacheBuster(): Plugin {
   // Single constant for the cache name prefix — bump this when changing the SW cache version.
-  const CACHE_NAME_BASE = 'automaker-v5';
+  const CACHE_NAME_BASE = 'instabuild-v5';
   const CACHE_NAME_PATTERN = new RegExp(`const CACHE_NAME = '${CACHE_NAME_BASE}';`);
   const CRITICAL_ASSETS_PATTERN = /const CRITICAL_ASSETS = \[\];/;
   return {

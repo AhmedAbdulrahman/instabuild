@@ -639,7 +639,7 @@ function NtfyEndpointDialog({
               id="endpoint-topic"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="my-automaker-notifications"
+              placeholder="my-instabuild-notifications"
             />
             <p className="text-xs text-muted-foreground">
               Topic name (no spaces). This acts like a channel for your notifications.

@@ -549,7 +549,7 @@ export function DashboardView() {
             </svg>
             <div className="flex flex-col">
               <span className="font-bold text-foreground text-xl sm:text-2xl tracking-tight leading-none">
-                automaker<span className="text-brand-500">.</span>
+                instabuild<span className="text-brand-500">.</span>
               </span>
               <span className="text-xs text-muted-foreground leading-none font-medium mt-1">
                 v{appVersion} {versionSuffix}

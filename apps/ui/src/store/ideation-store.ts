@@ -351,7 +351,7 @@ export const useIdeationStore = create<IdeationState & IdeationActions>()(
         }),
     }),
     {
-      name: 'automaker-ideation-store',
+      name: 'instabuild-ideation-store',
       version: 5,
       partialize: (state) => ({
         // Only persist these fields

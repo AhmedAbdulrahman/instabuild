@@ -8,7 +8,7 @@
 >
 > Instabuild itself was built by a group of engineers using AI and agentic coding techniques to build features faster than ever. By leveraging tools like Cursor IDE and Claude Code CLI, the team orchestrated AI agents to implement complex functionality in days instead of weeks.
 >
-> **Learn how:** Master these same techniques and workflows in the [Agentic Jumpstart course](https://agenticjumpstart.com/?utm=automaker-gh).
+> **Learn how:** Master these same techniques and workflows in the [Agentic Jumpstart course](https://agenticjumpstart.com/?utm=instabuild-gh).
 
 # Instabuild
 
@@ -184,19 +184,19 @@ For a user-friendly interactive menu, use the built-in TUI launcher script:
 
 ```bash
 # Show interactive menu with all launch options
-./start-automaker.sh
+./start-instabuild.sh
 
 # Or launch directly without menu
-./start-automaker.sh web          # Web browser
-./start-automaker.sh electron     # Desktop app
-./start-automaker.sh electron-debug  # Desktop + DevTools
+./start-instabuild.sh web          # Web browser
+./start-instabuild.sh electron     # Desktop app
+./start-instabuild.sh electron-debug  # Desktop + DevTools
 
 # Additional options
-./start-automaker.sh --help       # Show all available options
-./start-automaker.sh --version    # Show version information
-./start-automaker.sh --check-deps # Verify project dependencies
-./start-automaker.sh --no-colors  # Disable colored output
-./start-automaker.sh --no-history # Don't remember last choice
+./start-instabuild.sh --help       # Show all available options
+./start-instabuild.sh --version    # Show version information
+./start-instabuild.sh --check-deps # Verify project dependencies
+./start-instabuild.sh --no-colors  # Disable colored output
+./start-instabuild.sh --no-history # Don't remember last choice
 ```
 
 **Features:**
@@ -210,7 +210,7 @@ For a user-friendly interactive menu, use the built-in TUI launcher script:
 - 🌐 Cross-shell compatible (bash/zsh)
 
 **History File:**
-Your last selected mode is saved in `~/.automaker_launcher_history` for quick re-runs.
+Your last selected mode is saved in `~/.instabuild_launcher_history` for quick re-runs.
 
 ### Building for Production
 

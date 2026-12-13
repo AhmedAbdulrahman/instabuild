@@ -128,10 +128,10 @@ function findBashOnWindows() {
  * Run the bash script
  */
 function runBashScript() {
-  const scriptPath = join(__dirname, 'start-automaker.sh');
+  const scriptPath = join(__dirname, 'start-instabuild.sh');
 
   if (!existsSync(scriptPath)) {
-    console.error('Error: start-automaker.sh not found');
+    console.error('Error: start-instabuild.sh not found');
     process.exit(1);
   }
 

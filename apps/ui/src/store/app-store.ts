@@ -232,7 +232,7 @@ function getInitialUIState(): {
   collapsedNavSections: Record<string, boolean>;
 } {
   try {
-    const raw = localStorage.getItem('automaker-ui-cache');
+    const raw = localStorage.getItem('instabuild-ui-cache');
     if (raw) {
       const wrapper = JSON.parse(raw);
       // zustand/persist wraps state under a "state" key

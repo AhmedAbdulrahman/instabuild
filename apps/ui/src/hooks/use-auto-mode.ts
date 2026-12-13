@@ -10,7 +10,7 @@ import { getGlobalEventsRecent } from '@/hooks/use-event-recency';
 
 const logger = createLogger('AutoMode');
 
-const AUTO_MODE_SESSION_KEY = 'automaker:autoModeRunningByWorktreeKey';
+const AUTO_MODE_SESSION_KEY = 'instabuild:autoModeRunningByWorktreeKey';
 // Session key delimiter for parsing stored worktree keys
 const SESSION_KEY_DELIMITER = '::';
 // Marker for main worktree in session storage keys

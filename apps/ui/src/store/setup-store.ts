@@ -286,7 +286,7 @@ const shouldSkipSetup = import.meta.env.VITE_SKIP_SETUP === 'true';
 function getInitialSetupComplete(): boolean {
   if (shouldSkipSetup) return true;
   try {
-    const raw = localStorage.getItem('automaker-settings-cache');
+    const raw = localStorage.getItem('instabuild-settings-cache');
     if (raw) {
       const parsed = JSON.parse(raw) as { setupComplete?: boolean };
       if (parsed?.setupComplete === true) return true;

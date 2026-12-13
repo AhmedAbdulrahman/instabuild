@@ -334,10 +334,10 @@ export async function authenticateWithApiKey(page: Page, apiKey: string): Promis
 
     if (response?.success && response.token) {
       // Manually set the cookie in the browser context
-      // The server sets a cookie named 'automaker_session' (see SESSION_COOKIE_NAME in auth.ts)
+      // The server sets a cookie named 'instabuild_session' (see SESSION_COOKIE_NAME in auth.ts)
       await page.context().addCookies([
         {
-          name: 'automaker_session',
+          name: 'instabuild_session',
           value: response.token,
           domain: '127.0.0.1',
           path: '/',

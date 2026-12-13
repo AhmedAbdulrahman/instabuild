@@ -936,7 +936,7 @@ export class AutoModeServiceFacade {
       const feature = await this.featureStateManager.loadFeature(this.projectPath, featureId);
       const title =
         feature?.description?.split('\n')[0]?.substring(0, 60) || `Feature ${featureId}`;
-      const commitMessage = `feat: ${title}\n\nImplemented by Automaker auto-mode`;
+      const commitMessage = `feat: ${title}\n\nImplemented by Instabuild auto-mode`;
 
       await execGitCommand(['add', '-A'], workDir);
       await execGitCommand(['commit', '-m', stripAiAttribution(commitMessage)], workDir);

@@ -78,7 +78,7 @@ export async function isGhCliAvailable(): Promise<boolean> {
   }
 }
 
-export const INSTABUILD_INITIAL_COMMIT_MESSAGE = 'chore: automaker initial commit';
+export const INSTABUILD_INITIAL_COMMIT_MESSAGE = 'chore: instabuild initial commit';
 
 /**
  * Normalize path separators to forward slashes for cross-platform consistency.

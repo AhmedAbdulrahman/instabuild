@@ -412,9 +412,9 @@ export async function ensureEventHistoryDir(projectPath: string): Promise<string
  * Located in the platform-specific userData directory.
  *
  * Default locations:
- * - macOS: ~/Library/Application Support/automaker
- * - Windows: %APPDATA%\automaker
- * - Linux: ~/.config/automaker
+ * - macOS: ~/Library/Application Support/instabuild
+ * - Windows: %APPDATA%\instabuild
+ * - Linux: ~/.config/instabuild
  *
  * @param dataDir - User data directory (from app.getPath('userData'))
  * @returns Absolute path to {dataDir}/settings.json

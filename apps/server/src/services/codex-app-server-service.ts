@@ -182,8 +182,8 @@ export class CodexAppServerService {
       // 1. Initialize the app-server
       await sendRequest('initialize', {
         clientInfo: {
-          name: 'automaker',
-          title: 'AutoMaker',
+          name: 'instabuild',
+          title: 'Instabuild',
           version: '1.0.0',
         },
       });

@@ -992,11 +992,11 @@ export class SettingsService {
    * @returns Promise resolving to migration result with success status and error list
    */
   async migrateFromLocalStorage(localStorageData: {
-    'automaker-storage'?: string;
-    'automaker-setup'?: string;
+    'instabuild-storage'?: string;
+    'instabuild-setup'?: string;
     'worktree-panel-collapsed'?: string;
     'file-browser-recent-folders'?: string;
-    'automaker:lastProjectDir'?: string;
+    'instabuild:lastProjectDir'?: string;
   }): Promise<{
     success: boolean;
     migratedGlobalSettings: boolean;
@@ -1010,25 +1010,25 @@ export class SettingsService {
     let migratedProjectCount = 0;
 
     try {
-      // Parse the main automaker-storage
+      // Parse the main instabuild-storage
       let appState: Record<string, unknown> = {};
-      if (localStorageData['automaker-storage']) {
+      if (localStorageData['instabuild-storage']) {
         try {
-          const parsed = JSON.parse(localStorageData['automaker-storage']);
+          const parsed = JSON.parse(localStorageData['instabuild-storage']);
           appState = parsed.state || parsed;
         } catch (e) {
-          errors.push(`Failed to parse automaker-storage: ${e}`);
+          errors.push(`Failed to parse instabuild-storage: ${e}`);
         }
       }
 
       // Parse setup wizard state (previously stored in localStorage)
       let setupState: Record<string, unknown> = {};
-      if (localStorageData['automaker-setup']) {
+      if (localStorageData['instabuild-setup']) {
         try {
-          const parsed = JSON.parse(localStorageData['automaker-setup']);
+          const parsed = JSON.parse(localStorageData['instabuild-setup']);
           setupState = parsed.state || parsed;
         } catch (e) {
-          errors.push(`Failed to parse automaker-setup: ${e}`);
+          errors.push(`Failed to parse instabuild-setup: ${e}`);
         }
       }
 
@@ -1073,8 +1073,8 @@ export class SettingsService {
       };
 
       // Add direct localStorage values
-      if (localStorageData['automaker:lastProjectDir']) {
-        globalSettings.lastProjectDir = localStorageData['automaker:lastProjectDir'];
+      if (localStorageData['instabuild:lastProjectDir']) {
+        globalSettings.lastProjectDir = localStorageData['instabuild:lastProjectDir'];
       }
 
       if (localStorageData['file-browser-recent-folders']) {

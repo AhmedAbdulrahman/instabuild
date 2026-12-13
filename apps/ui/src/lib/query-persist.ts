@@ -15,7 +15,7 @@ import { createLogger } from '@instabuild/utils/logger';
 
 const logger = createLogger('QueryPersist');
 
-const IDB_KEY = 'automaker-react-query-cache';
+const IDB_KEY = 'instabuild-react-query-cache';
 
 /**
  * Maximum age of persisted cache before it's discarded (24 hours).

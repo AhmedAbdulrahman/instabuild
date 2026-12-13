@@ -1,6 +1,6 @@
 # One Worktree per Feature, and Done means merged
 
-Every Feature gets its own Worktree on its own branch. No two Features share one, and agents never write to the Project's main copy. Isolation cannot be turned off. A Feature is Done only once it has been Merged, so dependents always start from code that really contains their dependencies. We chose this because isolation was the safety promise that Automaker made but did not keep: `useWorktrees` could be turned off, a null `branchName` ran agents in the main checkout, and `skipVerificationInAutoMode` let dependents start before their dependencies existed.
+Every Feature gets its own Worktree on its own branch. No two Features share one, and agents never write to the Project's main copy. Isolation cannot be turned off. A Feature is Done only once it has been Merged, so dependents always start from code that really contains their dependencies. We chose this because isolation was the safety promise that the original project made but did not keep: `useWorktrees` could be turned off, a null `branchName` ran agents in the main checkout, and `skipVerificationInAutoMode` let dependents start before their dependencies existed.
 
 ## Considered Options
 

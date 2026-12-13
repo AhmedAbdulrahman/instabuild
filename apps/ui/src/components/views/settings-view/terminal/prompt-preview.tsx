@@ -97,8 +97,8 @@ export function PromptPreview({
     }
 
     const user = 'user';
-    const host = 'automaker';
-    const path = formatPath('~/projects/automaker');
+    const host = 'instabuild';
+    const path = formatPath('~/projects/instabuild');
     const branch = showGitBranch ? 'main' : null;
     const dirty = showGitStatus && showGitBranch ? '*' : '';
     const time = showTime ? '[14:32]' : '';

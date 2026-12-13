@@ -16,7 +16,12 @@ if [ -f .env ]; then
 fi
 APP_NAME="Instabuild"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HISTORY_FILE="${HOME}/.automaker_launcher_history"
+HISTORY_FILE="${HOME}/.instabuild_launcher_history"
+# shellcheck source=scripts/legacy-launcher-history.sh
+if [ -f "$SCRIPT_DIR/scripts/legacy-launcher-history.sh" ]; then
+    . "$SCRIPT_DIR/scripts/legacy-launcher-history.sh"
+    migrate_legacy_launcher_history "$HISTORY_FILE"
+fi
 MIN_TERM_WIDTH=70
 MIN_TERM_HEIGHT=20
 MENU_BOX_WIDTH=66
@@ -129,7 +134,7 @@ show_help() {
 Instabuild TUI Launcher - Interactive development environment starter
 
 USAGE:
-  start-automaker.sh [MODE] [OPTIONS]
+  start-instabuild.sh [MODE] [OPTIONS]
 
 MODES:
   web              Launch in web browser (localhost:3007)
@@ -144,14 +149,14 @@ OPTIONS:
   --production     Run in production mode (builds first, faster React)
 
 EXAMPLES:
-  start-automaker.sh              # Interactive menu (development)
-  start-automaker.sh --production # Interactive menu (production)
-  start-automaker.sh web          # Launch web mode directly (dev)
-  start-automaker.sh web --production  # Launch web mode (production)
-  start-automaker.sh electron     # Launch desktop app directly
-  start-automaker.sh --version    # Show version
+  start-instabuild.sh              # Interactive menu (development)
+  start-instabuild.sh --production # Interactive menu (production)
+  start-instabuild.sh web          # Launch web mode directly (dev)
+  start-instabuild.sh web --production  # Launch web mode (production)
+  start-instabuild.sh electron     # Launch desktop app directly
+  start-instabuild.sh --version    # Show version
 
-  INSTABUILD_WEB_PORT=4000 INSTABUILD_SERVER_PORT=4001 start-automaker.sh web
+  INSTABUILD_WEB_PORT=4000 INSTABUILD_SERVER_PORT=4001 start-instabuild.sh web
                                   # Launch web mode on custom ports
 
 KEYBOARD SHORTCUTS (in menu):
@@ -161,7 +166,7 @@ KEYBOARD SHORTCUTS (in menu):
   Q                Exit
 
 HISTORY:
-  Your last selected mode is remembered in: ~/.automaker_launcher_history
+  Your last selected mode is remembered in: ~/.instabuild_launcher_history
   Use --no-history to disable this feature
 
 ENVIRONMENT VARIABLES:
@@ -262,11 +267,11 @@ check_running_electron() {
     local electron_pids=""
 
     if [ "$IS_WINDOWS" = true ]; then
-        # Windows: look for electron.exe or Automaker.exe
-        electron_pids=$(tasklist 2>/dev/null | grep -iE "electron|automaker" | awk '{print $2}' | tr '\n' ' ' || true)
+        # Windows: look for electron.exe or Instabuild.exe
+        electron_pids=$(tasklist 2>/dev/null | grep -iE "electron|instabuild" | awk '{print $2}' | tr '\n' ' ' || true)
     else
         # Unix: look for electron or Instabuild processes
-        electron_pids=$(pgrep -f "electron.*automaker|Instabuild" 2>/dev/null | tr '\n' ' ' || true)
+        electron_pids=$(pgrep -f "electron.*instabuild|Instabuild" 2>/dev/null | tr '\n' ' ' || true)
     fi
 
     if [ -n "$electron_pids" ] && [ "$electron_pids" != " " ]; then
@@ -296,9 +301,9 @@ check_running_electron() {
                     center_print "Killing Electron processes..." "$C_YELLOW"
                     if [ "$IS_WINDOWS" = true ]; then
                         taskkill //F //IM "electron.exe" 2>/dev/null || true
-                        taskkill //F //IM "Automaker.exe" 2>/dev/null || true
+                        taskkill //F //IM "Instabuild.exe" 2>/dev/null || true
                     else
-                        pkill -f "electron.*automaker" 2>/dev/null || true
+                        pkill -f "electron.*instabuild" 2>/dev/null || true
                         pkill -f "Instabuild" 2>/dev/null || true
                     fi
                     sleep 1

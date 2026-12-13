@@ -389,7 +389,7 @@ export async function setupProjectWithPath(page: Page, projectPath: string): Pro
       version: 2, // Must match app-store.ts persist version
     };
 
-    localStorage.setItem('automaker-storage', JSON.stringify(mockState));
+    localStorage.setItem('instabuild-storage', JSON.stringify(mockState));
 
     // Mark setup as complete to skip the setup wizard
     const setupState = {
@@ -401,10 +401,10 @@ export async function setupProjectWithPath(page: Page, projectPath: string): Pro
       },
       version: 0, // setup-store.ts doesn't specify a version, so zustand defaults to 0
     };
-    localStorage.setItem('automaker-setup', JSON.stringify(setupState));
+    localStorage.setItem('instabuild-setup', JSON.stringify(setupState));
 
     // Disable splash screen in tests
-    localStorage.setItem('automaker-disable-splash', 'true');
+    localStorage.setItem('instabuild-disable-splash', 'true');
   }, projectPath);
 }
 
@@ -442,7 +442,7 @@ export async function setupProjectWithPathNoWorktrees(
       version: 2, // Must match app-store.ts persist version
     };
 
-    localStorage.setItem('automaker-storage', JSON.stringify(mockState));
+    localStorage.setItem('instabuild-storage', JSON.stringify(mockState));
 
     // Mark setup as complete to skip the setup wizard
     const setupState = {
@@ -454,10 +454,10 @@ export async function setupProjectWithPathNoWorktrees(
       },
       version: 0, // setup-store.ts doesn't specify a version, so zustand defaults to 0
     };
-    localStorage.setItem('automaker-setup', JSON.stringify(setupState));
+    localStorage.setItem('instabuild-setup', JSON.stringify(setupState));
 
     // Disable splash screen in tests
-    localStorage.setItem('automaker-disable-splash', 'true');
+    localStorage.setItem('instabuild-disable-splash', 'true');
   }, projectPath);
 }
 
@@ -499,7 +499,7 @@ export async function setupProjectWithStaleWorktree(
       version: 2, // Must match app-store.ts persist version
     };
 
-    localStorage.setItem('automaker-storage', JSON.stringify(mockState));
+    localStorage.setItem('instabuild-storage', JSON.stringify(mockState));
 
     // Mark setup as complete to skip the setup wizard
     const setupState = {
@@ -511,10 +511,10 @@ export async function setupProjectWithStaleWorktree(
       },
       version: 0, // setup-store.ts doesn't specify a version, so zustand defaults to 0
     };
-    localStorage.setItem('automaker-setup', JSON.stringify(setupState));
+    localStorage.setItem('instabuild-setup', JSON.stringify(setupState));
 
     // Disable splash screen in tests
-    localStorage.setItem('automaker-disable-splash', 'true');
+    localStorage.setItem('instabuild-disable-splash', 'true');
   }, projectPath);
 }
 

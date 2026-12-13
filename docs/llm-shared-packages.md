@@ -116,7 +116,7 @@ if (isValidEnhancementMode('improve')) {
 import { getFeatureDir, ensureInstabuildDir } from '@instabuild/platform';
 ```
 
-**Never import from:** `lib/automaker-paths`, `lib/subprocess-manager`, `lib/security`
+**Never import from:** `lib/instabuild-paths`, `lib/subprocess-manager`, `lib/security`
 
 ### @instabuild/model-resolver
 
@@ -356,7 +356,7 @@ import { resolveDependencies } from '../lib/dependency-resolver'; // ❌
 import { getEnhancementPrompt } from '../lib/enhancement-prompts'; // ❌
 
 // DON'T import from old lib/ paths
-import { getFeatureDir } from '../lib/automaker-paths';         // ❌
+import { getFeatureDir } from '../lib/instabuild-paths';         // ❌
 import { classifyError } from '../lib/error-handler';           // ❌
 
 // DON'T define types that exist in @instabuild/types

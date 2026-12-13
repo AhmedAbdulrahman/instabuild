@@ -11,7 +11,7 @@ describe('rc-generator.ts', () => {
   const EMPTY_ENV_VARS = {};
   const PATH_STYLE_FULL: TerminalConfig['pathStyle'] = 'full';
   const PATH_DEPTH_DEFAULT = 0;
-  const EXPECTED_BANNER_FUNCTION = 'automaker_show_banner_once';
+  const EXPECTED_BANNER_FUNCTION = 'instabuild_show_banner_once';
   const RAW_COLOR_PREFIX = 'export COLOR_USER_RAW=';
   const RAW_COLOR_ESCAPE_START = '\\\\[';
   const RAW_COLOR_ESCAPE_END = '\\\\]';

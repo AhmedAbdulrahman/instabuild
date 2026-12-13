@@ -14,7 +14,7 @@ import {
  * Process tree modelled on the incident in issue #15 (`npm run dev`, web mode):
  *
  *   zsh (50)
- *   └─ node start-automaker.mjs (100)
+ *   └─ node start-instabuild.mjs (100)
  *      ├─ npm run dev:web (200) ─ sh (201) ─ node vite  [Instabuild UI, :3007]  (202)
  *      │                                     └─ esbuild (203)
  *      └─ npm run _dev:server (300) ─ node tsx watch (301) ─ node src/index.ts  [server, :3008] (302)
@@ -35,7 +35,7 @@ const proc = (pid: number, ppid: number, name: string, args: string, pgid = pid)
 const PROCESSES: ProcessInfo[] = [
   proc(1, 0, 'launchd', '/sbin/launchd'),
   proc(50, 1, 'zsh', '-zsh'),
-  proc(100, 50, 'node', 'node start-automaker.mjs', 100),
+  proc(100, 50, 'node', 'node start-instabuild.mjs', 100),
   proc(200, 100, 'npm', 'npm run dev:web', 100),
   proc(201, 200, 'sh', 'sh -c cross-env VITE_SKIP_ELECTRON=true vite', 100),
   proc(202, 201, 'node', 'node /repo/apps/ui/node_modules/.bin/vite', 100),

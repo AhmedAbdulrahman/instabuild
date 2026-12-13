@@ -336,7 +336,7 @@ export function WikiView() {
         <div>
           <p className="mb-3">The Instabuild codebase is organized as follows:</p>
           <CodeBlock title="Directory Structure">
-            {`automaker/
+            {`instabuild/
 ├─ apps/
 │  ├─ ui/                                    Frontend (React + Electron)
 │  │  └─ src/

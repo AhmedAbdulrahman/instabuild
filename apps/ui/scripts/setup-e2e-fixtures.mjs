@@ -22,7 +22,7 @@ const CONTEXT_DIR = path.join(FIXTURE_PATH, '.instabuild/context');
 const CONTEXT_METADATA_PATH = path.join(CONTEXT_DIR, 'context-metadata.json');
 const SERVER_SETTINGS_PATH = path.join(WORKSPACE_ROOT, 'apps/server/data/settings.json');
 // Create a shared test workspace directory that will be used as default for project creation
-const TEST_WORKSPACE_DIR = path.join(os.tmpdir(), 'automaker-e2e-workspace');
+const TEST_WORKSPACE_DIR = path.join(os.tmpdir(), 'instabuild-e2e-workspace');
 
 const SPEC_CONTENT = `<app_spec>
   <name>Test Project A</name>

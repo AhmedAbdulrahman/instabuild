@@ -23,7 +23,7 @@
       "purpose": "maskable"
     },
     {
-      "src": "/automaker.svg",
+      "src": "/instabuild.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

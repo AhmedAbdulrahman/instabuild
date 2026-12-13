@@ -202,7 +202,7 @@ export function ProjectContextMenu({
     setPreviewTheme,
   } = useAppStore();
   const [showRemoveDialog, setShowRemoveDialog] = useState(false);
-  const [showRemoveFromAutomakerDialog, setShowRemoveFromAutomakerDialog] = useState(false);
+  const [showRemoveFromInstabuildDialog, setShowRemoveFromInstabuildDialog] = useState(false);
   const [showThemeSubmenu, setShowThemeSubmenu] = useState(false);
   const themeSubmenuRef = useRef<HTMLDivElement>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -284,7 +284,7 @@ export function ProjectContextMenu({
   useEffect(() => {
     const handleClickOutside = (event: globalThis.MouseEvent) => {
       // Don't close if a confirmation dialog is open (dialog is in a portal)
-      if (showRemoveDialog || showRemoveFromAutomakerDialog) return;
+      if (showRemoveDialog || showRemoveFromInstabuildDialog) return;
 
       if (menuRef.current && !menuRef.current.contains(event.target as globalThis.Node)) {
         setPreviewTheme(null);
@@ -294,7 +294,7 @@ export function ProjectContextMenu({
 
     const handleEscape = (event: globalThis.KeyboardEvent) => {
       // Don't close if a confirmation dialog is open (let the dialog handle escape)
-      if (showRemoveDialog || showRemoveFromAutomakerDialog) return;
+      if (showRemoveDialog || showRemoveFromInstabuildDialog) return;
 
       if (event.key === 'Escape') {
         setPreviewTheme(null);
@@ -309,7 +309,7 @@ export function ProjectContextMenu({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleEscape);
     };
-  }, [onClose, setPreviewTheme, showRemoveDialog, showRemoveFromAutomakerDialog]);
+  }, [onClose, setPreviewTheme, showRemoveDialog, showRemoveFromInstabuildDialog]);
 
   const handleEdit = () => {
     onEdit(project);
@@ -361,20 +361,20 @@ export function ProjectContextMenu({
     [onClose]
   );
 
-  const handleRemoveFromAutomaker = () => {
-    setShowRemoveFromAutomakerDialog(true);
+  const handleRemoveFromInstabuild = () => {
+    setShowRemoveFromInstabuildDialog(true);
   };
 
-  const handleConfirmRemoveFromAutomaker = useCallback(() => {
+  const handleConfirmRemoveFromInstabuild = useCallback(() => {
     removeProject(project.id);
     toast.success('Project removed from Instabuild', {
       description: `${project.name} has been removed. The folder remains on disk.`,
     });
   }, [removeProject, project.id, project.name]);
 
-  const handleRemoveFromAutomakerDialogClose = useCallback(
+  const handleRemoveFromInstabuildDialogClose = useCallback(
     (isOpen: boolean) => {
-      setShowRemoveFromAutomakerDialog(isOpen);
+      setShowRemoveFromInstabuildDialog(isOpen);
       if (!isOpen) {
         onClose();
       }
@@ -385,7 +385,7 @@ export function ProjectContextMenu({
   return (
     <>
       {/* Hide context menu when confirm dialog is open */}
-      {!showRemoveDialog && !showRemoveFromAutomakerDialog && (
+      {!showRemoveDialog && !showRemoveFromInstabuildDialog && (
         <div
           ref={menuRef}
           className={cn(
@@ -536,7 +536,7 @@ export function ProjectContextMenu({
             </button>
 
             <button
-              onClick={handleRemoveFromAutomaker}
+              onClick={handleRemoveFromInstabuild}
               className={cn(
                 'w-full flex items-center gap-2 px-3 py-2 rounded-md',
                 'text-sm font-medium text-left',
@@ -544,7 +544,7 @@ export function ProjectContextMenu({
                 'transition-colors',
                 'focus:outline-none focus:bg-accent'
               )}
-              data-testid="remove-from-automaker-button"
+              data-testid="remove-from-instabuild-button"
             >
               <LogOut className="w-4 h-4" />
               <span>Remove from Instabuild</span>
@@ -566,9 +566,9 @@ export function ProjectContextMenu({
       />
 
       <ConfirmDialog
-        open={showRemoveFromAutomakerDialog}
-        onOpenChange={handleRemoveFromAutomakerDialogClose}
-        onConfirm={handleConfirmRemoveFromAutomaker}
+        open={showRemoveFromInstabuildDialog}
+        onOpenChange={handleRemoveFromInstabuildDialogClose}
+        onConfirm={handleConfirmRemoveFromInstabuild}
         title="Remove from Instabuild"
         description={`Remove "${project.name}" from Instabuild? The folder will remain on disk and can be re-added later by opening it.`}
         icon={LogOut}

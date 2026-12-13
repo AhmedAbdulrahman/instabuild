@@ -454,7 +454,7 @@ export class TerminalService extends EventEmitter {
     // These settings ensure consistent terminal behavior across platforms
     // First, create a clean copy of process.env excluding Instabuild-specific variables
     // that could pollute user shells (e.g., PORT would affect Next.js/other dev servers)
-    const automakerEnvVars = [
+    const instabuildEnvVars = [
       'PORT',
       'DATA_DIR',
       'INSTABUILD_API_KEY',
@@ -463,7 +463,7 @@ export class TerminalService extends EventEmitter {
     ];
     const cleanEnv: Record<string, string> = {};
     for (const [key, value] of Object.entries(process.env)) {
-      if (value !== undefined && !automakerEnvVars.includes(key)) {
+      if (value !== undefined && !instabuildEnvVars.includes(key)) {
         cleanEnv[key] = value;
       }
     }
@@ -555,7 +555,7 @@ export class TerminalService extends EventEmitter {
       ...cleanEnv,
       TERM: 'xterm-256color',
       COLORTERM: 'truecolor',
-      TERM_PROGRAM: 'automaker-terminal',
+      TERM_PROGRAM: 'instabuild-terminal',
       // Ensure proper locale for character handling
       LANG: process.env.LANG || 'en_US.UTF-8',
       LC_ALL: process.env.LC_ALL || process.env.LANG || 'en_US.UTF-8',

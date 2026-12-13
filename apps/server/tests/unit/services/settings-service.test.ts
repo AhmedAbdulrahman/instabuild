@@ -694,7 +694,7 @@ describe('settings-service.ts', () => {
   describe('migrateFromLocalStorage', () => {
     it('should migrate global settings from localStorage data', async () => {
       const localStorageData = {
-        'automaker-storage': JSON.stringify({
+        'instabuild-storage': JSON.stringify({
           state: {
             theme: 'light',
             sidebarOpen: false,
@@ -718,7 +718,7 @@ describe('settings-service.ts', () => {
 
     it('should migrate credentials from localStorage data', async () => {
       const localStorageData = {
-        'automaker-storage': JSON.stringify({
+        'instabuild-storage': JSON.stringify({
           state: {
             apiKeys: {
               anthropic: 'sk-test-key',
@@ -738,7 +738,7 @@ describe('settings-service.ts', () => {
 
     it('should migrate project settings from localStorage data', async () => {
       const localStorageData = {
-        'automaker-storage': JSON.stringify({
+        'instabuild-storage': JSON.stringify({
           state: {
             projects: [
               {
@@ -776,7 +776,7 @@ describe('settings-service.ts', () => {
 
     it('should migrate ntfyEndpoints from localStorage data', async () => {
       const localStorageData = {
-        'automaker-storage': JSON.stringify({
+        'instabuild-storage': JSON.stringify({
           state: {
             ntfyEndpoints: [
               {
@@ -806,7 +806,7 @@ describe('settings-service.ts', () => {
 
     it('should migrate eventHooks and ntfyEndpoints together from localStorage data', async () => {
       const localStorageData = {
-        'automaker-storage': JSON.stringify({
+        'instabuild-storage': JSON.stringify({
           state: {
             eventHooks: [
               {
@@ -843,7 +843,7 @@ describe('settings-service.ts', () => {
 
     it('should handle direct localStorage values', async () => {
       const localStorageData = {
-        'automaker:lastProjectDir': '/path/to/project',
+        'instabuild:lastProjectDir': '/path/to/project',
         'file-browser-recent-folders': JSON.stringify(['/path1', '/path2']),
         'worktree-panel-collapsed': 'true',
       };
@@ -859,7 +859,7 @@ describe('settings-service.ts', () => {
 
     it('should handle invalid JSON gracefully', async () => {
       const localStorageData = {
-        'automaker-storage': 'invalid json',
+        'instabuild-storage': 'invalid json',
         'file-browser-recent-folders': 'invalid json',
       };
 
@@ -880,7 +880,7 @@ describe('settings-service.ts', () => {
 
         const readOnlyService = new SettingsService(readOnlyDir);
         const localStorageData = {
-          'automaker-storage': JSON.stringify({
+          'instabuild-storage': JSON.stringify({
             state: { theme: 'light' },
           }),
         };

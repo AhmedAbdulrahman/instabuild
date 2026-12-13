@@ -79,7 +79,7 @@ let cachedServerUrl: string | null = null;
 const notifyLoggedOut = (): void => {
   if (typeof window === 'undefined') return;
   try {
-    window.dispatchEvent(new CustomEvent('automaker:logged-out'));
+    window.dispatchEvent(new CustomEvent('instabuild:logged-out'));
   } catch {
     // Ignore - navigation will still be handled by failed requests in most cases
   }
@@ -110,7 +110,7 @@ const handleUnauthorized = (): void => {
 const notifyServerOffline = (): void => {
   if (typeof window === 'undefined') return;
   try {
-    window.dispatchEvent(new CustomEvent('automaker:server-offline'));
+    window.dispatchEvent(new CustomEvent('instabuild:server-offline'));
   } catch {
     // Ignore
   }
@@ -232,7 +232,7 @@ let apiKeyInitPromise: Promise<void> | null = null;
 // Cached session token for authentication (Web mode - explicit header auth)
 // Persisted to localStorage to survive page reloads
 let cachedSessionToken: string | null = null;
-const SESSION_TOKEN_KEY = 'automaker:sessionToken';
+const SESSION_TOKEN_KEY = 'instabuild:sessionToken';
 
 // Initialize cached session token from localStorage on module load
 // This ensures web mode survives page reloads with valid authentication
@@ -2870,11 +2870,11 @@ export class HttpApiClient implements ElectronAPI {
 
     // Migration from localStorage
     migrate: (data: {
-      'automaker-storage'?: string;
-      'automaker-setup'?: string;
+      'instabuild-storage'?: string;
+      'instabuild-setup'?: string;
       'worktree-panel-collapsed'?: string;
       'file-browser-recent-folders'?: string;
-      'automaker:lastProjectDir'?: string;
+      'instabuild:lastProjectDir'?: string;
     }): Promise<{
       success: boolean;
       migratedGlobalSettings: boolean;

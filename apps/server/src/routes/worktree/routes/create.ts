@@ -141,10 +141,10 @@ export function createCreateHandler(events: EventEmitter, settingsService?: Sett
       // Ensure the repository has at least one commit so worktree commands referencing HEAD succeed
       // Pass git identity env vars so commits work without global git config
       const gitEnv = {
-        GIT_AUTHOR_NAME: 'Automaker',
-        GIT_AUTHOR_EMAIL: 'automaker@localhost',
-        GIT_COMMITTER_NAME: 'Automaker',
-        GIT_COMMITTER_EMAIL: 'automaker@localhost',
+        GIT_AUTHOR_NAME: 'Instabuild',
+        GIT_AUTHOR_EMAIL: 'instabuild@localhost',
+        GIT_COMMITTER_NAME: 'Instabuild',
+        GIT_COMMITTER_EMAIL: 'instabuild@localhost',
       };
       await ensureInitialCommit(projectPath, gitEnv);
 

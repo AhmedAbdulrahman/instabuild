@@ -21,7 +21,7 @@
     <link rel="preload" href="/logo.png" as="image" fetchpriority="high" />
     <link
       rel="preload"
-      href="/automaker.svg"
+      href="/instabuild.svg"
       as="image"
       type="image/svg+xml"
       fetchpriority="high"
@@ -142,11 +142,11 @@
       (function () {
         try {
           // Primary key used by current builds for pre-React theme persistence.
-          var theme = localStorage.getItem('automaker:theme');
+          var theme = localStorage.getItem('instabuild:theme');
 
           // Backward compatibility: older builds stored theme in the Zustand blob.
           if (!theme) {
-            var stored = localStorage.getItem('automaker-storage');
+            var stored = localStorage.getItem('instabuild-storage');
             if (stored) {
               var data = JSON.parse(stored);
               theme = data?.state?.theme || data?.theme || null;

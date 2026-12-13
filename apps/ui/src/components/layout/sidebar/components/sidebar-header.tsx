@@ -25,7 +25,7 @@ interface SidebarHeaderProps {
   onNewProject: () => void;
   onOpenFolder: () => void;
   onProjectContextMenu: (project: Project, event: React.MouseEvent) => void;
-  setShowRemoveFromAutomakerDialog: (show: boolean) => void;
+  setShowRemoveFromInstabuildDialog: (show: boolean) => void;
 }
 
 export function SidebarHeader({
@@ -34,7 +34,7 @@ export function SidebarHeader({
   onNewProject,
   onOpenFolder,
   onProjectContextMenu,
-  setShowRemoveFromAutomakerDialog,
+  setShowRemoveFromInstabuildDialog,
 }: SidebarHeaderProps) {
   const navigate = useNavigate();
   const projects = useAppStore((s) => s.projects);
@@ -255,10 +255,10 @@ export function SidebarHeader({
                     <DropdownMenuItem
                       onClick={() => {
                         setDropdownOpen(false);
-                        setShowRemoveFromAutomakerDialog(true);
+                        setShowRemoveFromInstabuildDialog(true);
                       }}
                       className="cursor-pointer text-muted-foreground focus:text-foreground"
-                      data-testid="collapsed-remove-from-automaker-dropdown-item"
+                      data-testid="collapsed-remove-from-instabuild-dropdown-item"
                     >
                       <LogOut className="w-4 h-4 mr-2" />
                       <span>Remove from Instabuild</span>
@@ -413,10 +413,10 @@ export function SidebarHeader({
               <DropdownMenuItem
                 onClick={() => {
                   setDropdownOpen(false);
-                  setShowRemoveFromAutomakerDialog(true);
+                  setShowRemoveFromInstabuildDialog(true);
                 }}
                 className="cursor-pointer text-muted-foreground focus:text-foreground"
-                data-testid="remove-from-automaker-dropdown-item"
+                data-testid="remove-from-instabuild-dropdown-item"
               >
                 <LogOut className="w-4 h-4 mr-2" />
                 <span>Remove from Instabuild</span>

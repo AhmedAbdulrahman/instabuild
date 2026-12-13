@@ -99,7 +99,7 @@ describe('instabuild-paths.ts', () => {
     let testDir: string;
 
     beforeEach(async () => {
-      testDir = path.join(os.tmpdir(), `automaker-paths-test-${Date.now()}`);
+      testDir = path.join(os.tmpdir(), `instabuild-paths-test-${Date.now()}`);
       await fs.mkdir(testDir, { recursive: true });
     });
 

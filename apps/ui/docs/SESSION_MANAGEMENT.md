@@ -125,19 +125,19 @@ Sessions are stored in your user data directory:
 **macOS:**
 
 ```
-~/Library/Application Support/automaker/agent-sessions/
+~/Library/Application Support/instabuild/agent-sessions/
 ```
 
 **Windows:**
 
 ```
-%APPDATA%/automaker/agent-sessions/
+%APPDATA%/instabuild/agent-sessions/
 ```
 
 **Linux:**
 
 ```
-~/.config/automaker/agent-sessions/
+~/.config/instabuild/agent-sessions/
 ```
 
 ### File Structure
@@ -304,10 +304,10 @@ _(Coming soon)_
 
 ```bash
 # macOS - Check permissions
-ls -la ~/Library/Application\ Support/automaker/
+ls -la ~/Library/Application\ Support/instabuild/
 
 # Fix permissions if needed
-chmod -R u+w ~/Library/Application\ Support/automaker/
+chmod -R u+w ~/Library/Application\ Support/instabuild/
 ```
 
 ### Can't Switch Sessions

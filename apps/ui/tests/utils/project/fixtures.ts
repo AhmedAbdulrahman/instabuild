@@ -219,7 +219,7 @@ export async function setupProjectWithFixture(
       version: 2, // Must match app-store.ts persist version
     };
 
-    localStorage.setItem('automaker-storage', JSON.stringify(mockState));
+    localStorage.setItem('instabuild-storage', JSON.stringify(mockState));
 
     // Also mark setup as complete (fallback for when NEXT_PUBLIC_SKIP_SETUP isn't set)
     const setupState = {
@@ -231,11 +231,11 @@ export async function setupProjectWithFixture(
       },
       version: 0, // setup-store.ts doesn't specify a version, so zustand defaults to 0
     };
-    localStorage.setItem('automaker-setup', JSON.stringify(setupState));
+    localStorage.setItem('instabuild-setup', JSON.stringify(setupState));
 
     // Set settings cache so the fast-hydrate path uses our fixture project.
     // Without this, a stale settings cache from a previous test can override
-    // the project we just set in automaker-storage.
+    // the project we just set in instabuild-storage.
     const settingsCache = {
       setupComplete: true,
       isFirstRun: false,
@@ -252,10 +252,10 @@ export async function setupProjectWithFixture(
       sidebarOpen: true,
       maxConcurrency: 3,
     };
-    localStorage.setItem('automaker-settings-cache', JSON.stringify(settingsCache));
+    localStorage.setItem('instabuild-settings-cache', JSON.stringify(settingsCache));
 
     // Disable splash screen in tests
-    localStorage.setItem('automaker-disable-splash', 'true');
+    localStorage.setItem('instabuild-disable-splash', 'true');
   }, projectPath);
 }
 
