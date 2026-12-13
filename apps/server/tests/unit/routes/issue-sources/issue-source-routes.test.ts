@@ -33,6 +33,8 @@ describe('issue-sources routes', () => {
       created: [],
       updated: [],
       unchanged: [],
+      leftSprint: [],
+      returnedToSprint: [],
     };
     vi.spyOn(service, 'importIssues').mockResolvedValue(result as never);
     const res = mockRes();

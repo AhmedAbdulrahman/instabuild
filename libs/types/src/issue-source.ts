@@ -214,6 +214,10 @@ export interface IssueImportResult {
   updated: string[];
   /** Feature IDs that already matched their Issue */
   unchanged: string[];
+  /** Feature IDs newly flagged because their Issue is no longer in the active sprint */
+  leftSprint: string[];
+  /** Feature IDs whose flag was cleared because their Issue is back in the active sprint */
+  returnedToSprint: string[];
 }
 
 /**

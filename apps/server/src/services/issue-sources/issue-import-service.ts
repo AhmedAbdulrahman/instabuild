@@ -61,6 +61,11 @@ function issueFields(issue: Issue): Partial<Feature> {
   };
 }
 
+/** A finished Feature (`completed` is the legacy name of `done`); a closed sprint drops these Issues naturally */
+function isDone(feature: Feature): boolean {
+  return feature.status === 'done' || feature.status === 'completed';
+}
+
 /** Link fields are always kept current; content only when the tracker changed it */
 const LINK_KEYS = ['issueKey', 'issueUrl', 'issueType'] as const;
 const CONTENT_KEYS = ['title', 'description', 'acceptanceCriteria', 'issueUpdatedAt'] as const;
@@ -148,6 +153,8 @@ export class IssueImportService {
       created: [],
       updated: [],
       unchanged: [],
+      leftSprint: [],
+      returnedToSprint: [],
     };
 
     const ctx = { projectPath };
@@ -167,6 +174,8 @@ export class IssueImportService {
     }
     const existingIds = new Set(existing.map((f) => f.id));
 
+    const seenIssueIds = new Set(issues.map((issue) => issue.id));
+
     for (const issue of issues) {
       const linked =
         byIssue.get(issue.id) ??
@@ -178,6 +187,12 @@ export class IssueImportService {
         if (!linked.branchName?.trim()) {
           const branchName = await this.branchFor(projectPath, issue);
           if (branchName) patch.branchName = branchName;
+        }
+        if (linked.issueLeftSprint || linked.issueLeftSprintAt) {
+          // The Issue is back in the active sprint
+          patch.issueLeftSprint = undefined;
+          patch.issueLeftSprintAt = undefined;
+          result.returnedToSprint.push(linked.id);
         }
         if (Object.keys(patch).length === 0) {
           result.unchanged.push(linked.id);
@@ -206,6 +221,34 @@ export class IssueImportService {
       });
       existingIds.add(id);
       result.created.push(id);
+    }
+
+    // An Issue the tracker no longer lists is out of the active sprint: flag its Feature, never
+    // move or remove it. Features not linked to this source are not touched.
+    for (const feature of existing) {
+      if (
+        feature.issueSource !== sourceId ||
+        typeof feature.issueId !== 'string' ||
+        seenIssueIds.has(feature.issueId)
+      ) {
+        continue;
+      }
+      if (isDone(feature)) {
+        // Never flag a Done Feature; clear a flag it already carries
+        if (feature.issueLeftSprint || feature.issueLeftSprintAt) {
+          await this.features.update(projectPath, feature.id, {
+            issueLeftSprint: undefined,
+            issueLeftSprintAt: undefined,
+          });
+        }
+        continue;
+      }
+      if (feature.issueLeftSprint) continue;
+      await this.features.update(projectPath, feature.id, {
+        issueLeftSprint: true,
+        issueLeftSprintAt: new Date().toISOString(),
+      });
+      result.leftSprint.push(feature.id);
     }
 
     logger.info(

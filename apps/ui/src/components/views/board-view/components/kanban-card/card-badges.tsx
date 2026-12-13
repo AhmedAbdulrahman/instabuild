@@ -12,6 +12,7 @@ import {
   SkipForward,
   FileCheck,
   PauseCircle,
+  LogOut,
 } from 'lucide-react';
 import { getBlockingDependencies } from '@instabuild/dependency-resolver';
 import { useShallow } from 'zustand/react/shallow';
@@ -55,7 +56,8 @@ export const CardBadges = memo(function CardBadges({ feature }: CardBadgesProps)
   const mergeConflictOffsetClass = feature.priority ? 'left-9' : 'left-2';
   const runOutcome = RUN_OUTCOME_BADGES[feature.status as keyof typeof RUN_OUTCOME_BADGES];
   const syncError = feature.issueSync?.error;
-  if (!feature.error && !showMergeConflict && !runOutcome && !syncError) {
+  const leftSprint = feature.issueLeftSprint === true;
+  if (!feature.error && !showMergeConflict && !runOutcome && !syncError && !leftSprint) {
     return null;
   }
 
@@ -83,7 +85,7 @@ export const CardBadges = memo(function CardBadges({ feature }: CardBadgesProps)
         </div>
       )}
 
-      {(runOutcome || feature.error || syncError) && (
+      {(runOutcome || feature.error || syncError || leftSprint) && (
         <div className="flex flex-wrap items-center gap-1.5 px-3 pt-1.5 min-h-[24px]">
           {/* Run outcome badge (Failed / Interrupted) */}
           {runOutcome && (
@@ -123,6 +125,30 @@ export const CardBadges = memo(function CardBadges({ feature }: CardBadgesProps)
               </TooltipTrigger>
               <TooltipContent side="bottom" className="text-xs max-w-[280px]">
                 <p>{syncError.message}</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
+
+          {/* The Jira Issue is no longer in the active sprint; the Feature stays where it is */}
+          {leftSprint && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div
+                  className={cn(
+                    'inline-flex items-center gap-1 h-6 px-2 rounded-md border-[1.5px] text-[11px] font-medium',
+                    'bg-[var(--status-warning-bg)] border-[var(--status-warning)]/40 text-[var(--status-warning)]'
+                  )}
+                  data-testid={`left-sprint-badge-${feature.id}`}
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Left sprint
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs max-w-[250px]">
+                <p>
+                  {feature.issueKey ? `${feature.issueKey} is` : 'The Jira Issue is'} no longer in
+                  the active sprint. This Feature was kept as it is.
+                </p>
               </TooltipContent>
             </Tooltip>
           )}

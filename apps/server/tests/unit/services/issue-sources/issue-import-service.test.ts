@@ -180,12 +180,108 @@ describe('IssueImportService', () => {
     expect(store.features.get('issue-jira-1')!.description).toBe('edited in Instabuild');
   });
 
-  it('leaves Features alone when their Issue leaves the sprint', async () => {
-    await service.importIssues(projectPath, 'jira');
-    issues = [jiraIssue('2')];
-    const result = await service.importIssues(projectPath, 'jira');
-    expect(result.total).toBe(1);
-    expect(store.features.has('issue-jira-1')).toBe(true);
+  describe('Issues that left the sprint', () => {
+    it('flags the Feature without moving, changing or removing it', async () => {
+      await service.importIssues(projectPath, 'jira');
+      await store.update(projectPath, 'issue-jira-1', { status: 'in_progress' });
+      issues = [jiraIssue('2')];
+
+      const result = await service.importIssues(projectPath, 'jira');
+
+      expect(result.total).toBe(1);
+      expect(result.leftSprint).toEqual(['issue-jira-1']);
+      expect(result.unchanged).toEqual(['issue-jira-2']);
+      const feature = store.features.get('issue-jira-1')!;
+      expect(feature).toMatchObject({
+        status: 'in_progress',
+        title: 'Story 1',
+        issueLeftSprint: true,
+      });
+      expect(Date.parse(feature.issueLeftSprintAt as string)).not.toBeNaN();
+      expect(store.features.get('issue-jira-2')!.issueLeftSprint).toBeUndefined();
+    });
+
+    it('keeps the first timestamp and writes nothing when synced again', async () => {
+      await service.importIssues(projectPath, 'jira');
+      issues = [jiraIssue('2')];
+      await service.importIssues(projectPath, 'jira');
+      const flaggedAt = store.features.get('issue-jira-1')!.issueLeftSprintAt;
+      store.update.mockClear();
+
+      const again = await service.importIssues(projectPath, 'jira');
+
+      expect(again.leftSprint).toEqual([]);
+      expect(store.update).not.toHaveBeenCalled();
+      expect(store.features.get('issue-jira-1')!.issueLeftSprintAt).toBe(flaggedAt);
+    });
+
+    it('clears the flag when the Issue is back in the sprint', async () => {
+      await service.importIssues(projectPath, 'jira');
+      issues = [jiraIssue('2')];
+      await service.importIssues(projectPath, 'jira');
+      issues = [jiraIssue('1'), jiraIssue('2')];
+
+      const result = await service.importIssues(projectPath, 'jira');
+
+      expect(result.returnedToSprint).toEqual(['issue-jira-1']);
+      expect(result.leftSprint).toEqual([]);
+      const feature = store.features.get('issue-jira-1')!;
+      expect(feature.issueLeftSprint).toBeUndefined();
+      expect(feature.issueLeftSprintAt).toBeUndefined();
+    });
+
+    it('flags every linked Feature when the sprint is empty', async () => {
+      await service.importIssues(projectPath, 'jira');
+      issues = [];
+      const result = await service.importIssues(projectPath, 'jira');
+      expect(result.leftSprint).toEqual(['issue-jira-1', 'issue-jira-2']);
+    });
+
+    it('never flags Features that are not linked to Jira', async () => {
+      store.features.set('manual', { id: 'manual', category: 'Mine', description: 'By hand' });
+      store.features.set('gh', {
+        id: 'gh',
+        category: 'Mine',
+        description: 'From GitHub',
+        issueSource: 'github',
+        issueId: '7',
+        issueKey: '7',
+      });
+      issues = [];
+
+      const result = await service.importIssues(projectPath, 'jira');
+
+      expect(result.leftSprint).toEqual([]);
+      expect(store.features.get('manual')!.issueLeftSprint).toBeUndefined();
+      expect(store.features.get('gh')!.issueLeftSprint).toBeUndefined();
+    });
+
+    it('never flags a Done Feature and clears a flag it already has', async () => {
+      await service.importIssues(projectPath, 'jira');
+      await store.update(projectPath, 'issue-jira-1', { status: 'done' });
+      await store.update(projectPath, 'issue-jira-2', {
+        status: 'completed',
+        issueLeftSprint: true,
+        issueLeftSprintAt: '2026-12-01T00:00:00.000Z',
+      });
+      issues = [];
+
+      const result = await service.importIssues(projectPath, 'jira');
+
+      expect(result.leftSprint).toEqual([]);
+      expect(store.features.get('issue-jira-1')!.issueLeftSprint).toBeUndefined();
+      const cleared = store.features.get('issue-jira-2')!;
+      expect(cleared.issueLeftSprint).toBeUndefined();
+      expect(cleared.issueLeftSprintAt).toBeUndefined();
+    });
+
+    it('flags nothing when the source is not set up', async () => {
+      await service.importIssues(projectPath, 'jira');
+      service = new IssueImportService(store, [fakeSource(() => [], false)]);
+      const result = await service.importIssues(projectPath, 'jira');
+      expect(result.skipped).toBe(true);
+      expect(store.features.get('issue-jira-1')!.issueLeftSprint).toBeUndefined();
+    });
   });
 
   it('skips a source that is not set up for the Project', async () => {
@@ -198,6 +294,8 @@ describe('IssueImportService', () => {
       created: [],
       updated: [],
       unchanged: [],
+      leftSprint: [],
+      returnedToSprint: [],
     });
     expect(store.features.size).toBe(0);
   });

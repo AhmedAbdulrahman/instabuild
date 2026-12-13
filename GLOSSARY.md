@@ -34,6 +34,10 @@ _Avoid_: Analysis suggestion, AI feature
 A work item from an outside tracker (such as GitHub Issues or Jira) that a Feature can be created from and stays linked to. The tracker stays the source of the Issue's content; Instabuild only reports progress back to it.
 _Avoid_: Ticket, using "issue" for a Feature
 
+**Left sprint**:
+A flag on a Feature whose Issue is no longer in the tracker's active sprint. It only informs: the Feature stays where it is, and the flag goes away if the Issue returns to the sprint.
+_Avoid_: Orphaned, removed, dropped, stale
+
 **Backlog Plan**:
 A batch of proposed additions, edits and removals to the Backlog, which a person accepts or rejects as a whole or in part. It is a set of changes, not a kind of work item.
 _Avoid_: Using "plan" alone; that word means a Feature's Plan
