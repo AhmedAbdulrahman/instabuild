@@ -10,7 +10,7 @@ import { exec, execFile } from 'child_process';
 import { promisify } from 'util';
 import { getErrorMessage, logError } from '../common.js';
 import { stripAiAttribution } from '../../../lib/ai-attribution.js';
-import { STAGE_ALL_ARGS, STATUS_ARGS, isInstabuildPath } from '../../../lib/commit-pathspec.js';
+import { STAGE_ALL_ARGS, STATUS_ARGS } from '../../../lib/commit-pathspec.js';
 
 const execAsync = promisify(exec);
 const execFileAsync = promisify(execFile);
@@ -32,25 +32,10 @@ export function createCommitHandler() {
         return;
       }
 
-      // Check for uncommitted changes
-      // Instabuild's own data (.instabuild/) never counts as a change to commit
-      const { stdout: status } = await execFileAsync('git', STATUS_ARGS, {
-        cwd: worktreePath,
-      });
-
-      if (!status.trim()) {
-        res.json({
-          success: true,
-          result: {
-            committed: false,
-            message: 'No changes to commit',
-          },
-        });
-        return;
-      }
-
-      // Stage changes - either specific files or all changes
-      const selectedFiles = (files ?? []).filter((file) => !isInstabuildPath(file));
+      // A person who picks files commits exactly those files, `.instabuild/` ones included: that
+      // is their choice. Only the "commit everything" path, which nobody reviewed file by file,
+      // leaves Instabuild's own data (.instabuild/) out.
+      const selectedFiles = files ?? [];
       if (selectedFiles.length > 0) {
         // Reset any previously staged changes first
         await execFileAsync('git', ['reset', 'HEAD'], { cwd: worktreePath }).catch(() => {
@@ -59,8 +44,28 @@ export function createCommitHandler() {
         // Stage only the selected files (args array avoids shell injection)
         await execFileAsync('git', ['add', '--', ...selectedFiles], { cwd: worktreePath });
       } else {
-        // Stage all changes (original behavior)
-        await execFileAsync('git', STAGE_ALL_ARGS, { cwd: worktreePath });
+        // Nothing picked: commit every change except Instabuild's own data
+        const { stdout: status } = await execFileAsync('git', STATUS_ARGS, {
+          cwd: worktreePath,
+        });
+        if (status.trim()) {
+          await execFileAsync('git', STAGE_ALL_ARGS, { cwd: worktreePath });
+        }
+      }
+
+      // Nothing staged means nothing to commit
+      const { stdout: staged } = await execFileAsync('git', ['diff', '--cached', '--name-only'], {
+        cwd: worktreePath,
+      });
+      if (!staged.trim()) {
+        res.json({
+          success: true,
+          result: {
+            committed: false,
+            message: 'No changes to commit',
+          },
+        });
+        return;
       }
 
       // Create commit (pass message as arg to avoid shell injection)
