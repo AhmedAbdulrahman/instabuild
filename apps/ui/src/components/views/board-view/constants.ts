@@ -47,7 +47,13 @@ export const EMPTY_STATE_CONFIGS: Record<string, EmptyStateConfig> = {
   verified: {
     title: 'No Verified Features',
     description:
-      'Features that passed automated verification appear here. They can then be marked done and archived.',
+      'Features that passed automated verification appear here. They become Done when their pull request is merged.',
+    icon: 'check',
+  },
+  done: {
+    title: 'Nothing Done Yet',
+    description:
+      'Features appear here once their pull request is merged. Instabuild never merges: a person does.',
     icon: 'check',
   },
   // Pipeline step default configuration
@@ -98,6 +104,11 @@ const END_COLUMNS: Column[] = [
     title: 'Verified',
     colorClass: 'bg-[var(--status-success)]',
   },
+  {
+    id: 'done',
+    title: 'Done',
+    colorClass: 'bg-[var(--status-success)]',
+  },
 ];
 
 // Static COLUMNS for backwards compatibility (no pipeline)
@@ -141,10 +152,9 @@ export function getPipelineInsertIndex(): number {
 /**
  * Statuses that display in the backlog column because they don't have dedicated columns:
  * - 'backlog': Default state for new features
- * - 'ready': Feature has an approved plan, waiting for execution
  * - 'interrupted': Run stopped from outside (user stopped it, server restart)
  * - 'failed': Run ended without a trustworthy result; partial work kept
- * - 'merge_conflict': the feature's pull request cannot be merged (conflicts), user must resolve them
+ * - 'conflicted': the feature's pull request cannot be merged (conflicts), user must resolve them
  *
  * Used to determine row click behavior and menu actions when a feature is running
  * but its status hasn't updated yet (race condition during WebSocket/cache sync).
@@ -153,10 +163,9 @@ export function getPipelineInsertIndex(): number {
 export function isBacklogLikeStatus(status: string): boolean {
   return (
     status === 'backlog' ||
-    status === 'ready' ||
     status === 'interrupted' ||
     status === 'failed' ||
-    status === 'merge_conflict'
+    status === 'conflicted'
   );
 }
 

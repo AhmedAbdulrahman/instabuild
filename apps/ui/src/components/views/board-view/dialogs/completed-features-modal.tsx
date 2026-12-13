@@ -35,20 +35,20 @@ export function CompletedFeaturesModal({
         data-testid="completed-features-modal"
       >
         <DialogHeader>
-          <DialogTitle>Done Features</DialogTitle>
+          <DialogTitle>Archived Features</DialogTitle>
           <DialogDescription>
             {completedFeatures.length === 0
-              ? 'No done features yet.'
-              : `${completedFeatures.length} done feature${
+              ? 'No archived features yet.'
+              : `${completedFeatures.length} archived feature${
                   completedFeatures.length > 1 ? 's' : ''
-                }`}
+                }. Restoring one puts it back on the board in the state it was in.`}
           </DialogDescription>
         </DialogHeader>
         <div className="flex-1 overflow-y-auto py-4">
           {completedFeatures.length === 0 ? (
             <div className="text-center text-muted-foreground py-8">
               <ArchiveRestore className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>No completed features</p>
+              <p>No archived features</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -72,7 +72,8 @@ export function CompletedFeaturesModal({
                         {displayText ?? feature.id}
                       </CardTitle>
                       <CardDescription className="text-xs mt-1 truncate">
-                        {feature.category || 'Uncategorized'}
+                        {feature.category || 'Uncategorized'} ·{' '}
+                        {String(feature.status).replace(/_/g, ' ')}
                       </CardDescription>
                     </CardHeader>
                     <div className="p-3 pt-0 flex gap-2">

@@ -115,7 +115,7 @@ export class RunPullRequestService {
           logger.info(
             `Pull request ${prUrl} has conflicts; marking Feature ${featureId} Conflicted`
           );
-          await this.deps.setStatus(projectPath, featureId, 'merge_conflict');
+          await this.deps.setStatus(projectPath, featureId, 'conflicted');
           return;
         }
         if (state === 'MERGEABLE') return;

@@ -16,6 +16,9 @@ import { queryKeys } from '@/lib/query-keys';
 
 const logger = createLogger('BoardFeatures');
 
+/** How often the board checks whether pull requests were merged */
+const PULL_REQUEST_SYNC_INTERVAL_MS = 60_000;
+
 interface UseBoardFeaturesProps {
   currentProject: { path: string; id: string } | null;
 }
@@ -135,24 +138,34 @@ export function useBoardFeatures({ currentProject }: UseBoardFeaturesProps) {
     return unsubscribe;
   }, [currentProject]);
 
-  // Check for interrupted features on mount
+  // Interrupted Features are never resumed automatically: they wait for a person (ADR 0001).
+  // What the board does check, on mount and every minute, is whether a Feature's pull request
+  // was merged: that is what makes it Done (ADR 0004; Instabuild never merges itself).
   useEffect(() => {
     if (!currentProject) return;
+    const projectPath = currentProject.path;
+    let cancelled = false;
 
-    const checkInterrupted = async () => {
+    const syncPullRequests = async () => {
       const api = getElectronAPI();
-      if (api.autoMode?.resumeInterrupted) {
-        try {
-          await api.autoMode.resumeInterrupted(currentProject.path);
-          logger.info('Checked for interrupted features');
-        } catch (error) {
-          logger.warn('Failed to check for interrupted features:', error);
+      if (!api.features?.syncPullRequests) return;
+      try {
+        const result = await api.features.syncPullRequests(projectPath);
+        if (!cancelled && result.success && (result.features?.length ?? 0) > 0) {
+          await queryClient.invalidateQueries({ queryKey: queryKeys.features.all(projectPath) });
         }
+      } catch (error) {
+        logger.warn('Failed to check pull requests:', error);
       }
     };
 
-    checkInterrupted();
-  }, [currentProject]);
+    void syncPullRequests();
+    const interval = setInterval(() => void syncPullRequests(), PULL_REQUEST_SYNC_INTERVAL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [currentProject, queryClient]);
 
   // Load persisted categories on mount/project change
   useEffect(() => {

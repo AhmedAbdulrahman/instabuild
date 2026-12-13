@@ -8,6 +8,7 @@ import {
   wouldCreateCircularDependency,
   dependencyExists,
   isDone,
+  isReady,
 } from '../src/resolver';
 import type { Feature } from '@instabuild/types';
 
@@ -618,4 +619,32 @@ describe('resolver.ts', () => {
       expect(dependencyExists(features, 'A', 'B')).toBe(false);
     });
   });
+});
+
+describe('isReady (derived, never stored)', () => {
+  it('is Ready when a Backlog Feature has no dependencies', () => {
+    expect(isReady(createFeature('a', { status: 'backlog' }), [])).toBe(true);
+  });
+
+  it('is Ready when every dependency is Done', () => {
+    const dep = createFeature('dep', { status: 'done' });
+    const feature = createFeature('a', { status: 'backlog', dependencies: ['dep'] });
+    expect(isReady(feature, [dep, feature])).toBe(true);
+  });
+
+  it.each(['verified', 'needs_review', 'in_progress', 'failed', 'backlog'])(
+    'is Blocked while a dependency is %s (not Done)',
+    (status) => {
+      const dep = createFeature('dep', { status });
+      const feature = createFeature('a', { status: 'backlog', dependencies: ['dep'] });
+      expect(isReady(feature, [dep, feature])).toBe(false);
+    }
+  );
+
+  it.each(['in_progress', 'verified', 'interrupted', 'failed', 'conflicted', 'done'])(
+    'is never Ready once the Feature is %s',
+    (status) => {
+      expect(isReady(createFeature('a', { status }), [])).toBe(false);
+    }
+  );
 });

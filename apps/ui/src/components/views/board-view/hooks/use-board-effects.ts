@@ -91,8 +91,7 @@ export function useBoardEffects({
       const featuresWithPotentialContext = currentFeatures.filter(
         (f) =>
           f.status === 'backlog' ||
-          f.status === 'merge_conflict' ||
-          f.status === 'ready' ||
+          f.status === 'conflicted' ||
           f.status === 'interrupted' ||
           f.status === 'failed' ||
           f.status === 'in_progress' ||

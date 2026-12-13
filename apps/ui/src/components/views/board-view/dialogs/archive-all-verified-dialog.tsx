@@ -30,8 +30,8 @@ export function ArchiveAllVerifiedDialog({
         <DialogHeader>
           <DialogTitle>Archive All Verified Features</DialogTitle>
           <DialogDescription>
-            Are you sure you want to archive all verified features? They will be moved to the
-            archive box.
+            Are you sure you want to archive all verified features? They will be hidden in the
+            archive box and stay Verified.
             {verifiedCount > 0 && (
               <span className="block mt-2 text-yellow-500">
                 {verifiedCount} feature(s) will be archived.

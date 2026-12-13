@@ -211,8 +211,8 @@ export function SelectionActionBar({
               Are you sure you want to accept {selectedCount} feature
               {selectedCount !== 1 ? 's' : ''}?
               <span className="block mt-2 text-muted-foreground">
-                Accepted features move to Done (shown in the archive). Only features that pass
-                automated verification are marked Verified.
+                Accepted features become Done once their pull request is merged. Accepting never
+                marks a feature Verified: only automated verification does that.
               </span>
             </DialogDescription>
           </DialogHeader>

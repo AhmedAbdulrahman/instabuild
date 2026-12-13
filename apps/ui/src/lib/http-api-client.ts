@@ -2033,6 +2033,10 @@ export class HttpApiClient implements ElectronAPI {
       this.post('/api/features/agent-output', { projectPath, featureId }),
     generateTitle: (description: string, projectPath?: string) =>
       this.post('/api/features/generate-title', { description, projectPath }),
+    accept: (projectPath: string, featureId: string) =>
+      this.post('/api/features/accept', { projectPath, featureId }),
+    syncPullRequests: (projectPath: string, featureIds?: string[]) =>
+      this.post('/api/features/sync-pull-requests', { projectPath, featureIds }),
     bulkUpdate: (projectPath: string, featureIds: string[], updates: Partial<Feature>) =>
       this.post('/api/features/bulk-update', { projectPath, featureIds, updates }),
     bulkDelete: (projectPath: string, featureIds: string[]) =>

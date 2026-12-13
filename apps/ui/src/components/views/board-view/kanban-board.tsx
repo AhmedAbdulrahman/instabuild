@@ -52,6 +52,7 @@ interface KanbanBoardProps {
   onMoveBackToInProgress: (feature: Feature) => void;
   onFollowUp: (feature: Feature) => void;
   onComplete: (feature: Feature) => void;
+  onArchive: (feature: Feature) => void;
   onImplement: (feature: Feature) => void;
   onViewPlan: (feature: Feature) => void;
   onApprovePlan: (feature: Feature) => void;
@@ -300,6 +301,7 @@ export const KanbanBoard = memo(function KanbanBoard({
   onMoveBackToInProgress,
   onFollowUp,
   onComplete,
+  onArchive,
   onImplement,
   onViewPlan,
   onApprovePlan,
@@ -403,7 +405,7 @@ export const KanbanBoard = memo(function KanbanBoard({
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>
-                              <p>Complete All</p>
+                              <p>Archive all verified</p>
                             </TooltipContent>
                           </Tooltip>
                         )}
@@ -425,7 +427,7 @@ export const KanbanBoard = memo(function KanbanBoard({
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent>
-                            <p>Completed Features ({completedCount})</p>
+                            <p>Archived Features ({completedCount})</p>
                           </TooltipContent>
                         </Tooltip>
                       </div>
@@ -601,6 +603,7 @@ export const KanbanBoard = memo(function KanbanBoard({
                                       onMoveBackToInProgress={() => onMoveBackToInProgress(feature)}
                                       onFollowUp={() => onFollowUp(feature)}
                                       onComplete={() => onComplete(feature)}
+                                      onArchive={() => onArchive(feature)}
                                       onImplement={() => onImplement(feature)}
                                       onViewPlan={() => onViewPlan(feature)}
                                       onApprovePlan={() => onApprovePlan(feature)}
@@ -650,6 +653,7 @@ export const KanbanBoard = memo(function KanbanBoard({
                                 onMoveBackToInProgress={() => onMoveBackToInProgress(feature)}
                                 onFollowUp={() => onFollowUp(feature)}
                                 onComplete={() => onComplete(feature)}
+                                onArchive={() => onArchive(feature)}
                                 onImplement={() => onImplement(feature)}
                                 onViewPlan={() => onViewPlan(feature)}
                                 onApprovePlan={() => onApprovePlan(feature)}
@@ -709,6 +713,7 @@ export const KanbanBoard = memo(function KanbanBoard({
               onFollowUp={() => {}}
               onImplement={() => {}}
               onComplete={() => {}}
+              onArchive={() => {}}
               onViewPlan={() => {}}
               onApprovePlan={() => {}}
               onSpawnTask={() => {}}

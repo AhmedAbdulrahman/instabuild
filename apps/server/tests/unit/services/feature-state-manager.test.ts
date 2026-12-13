@@ -140,6 +140,52 @@ describe('FeatureStateManager', () => {
       expect(savedFeature.updatedAt).toBeDefined();
     });
 
+    it('should store the error on a Failed Feature and clear it in any other state', async () => {
+      (readJsonWithRecovery as Mock).mockResolvedValue({
+        data: { ...mockFeature },
+        recovered: false,
+        source: 'main',
+      });
+      await manager.updateFeatureStatus('/project', 'feature-123', 'failed', 'Provider crashed');
+      expect(((atomicWriteJson as Mock).mock.calls[0][1] as Feature).error).toBe(
+        'Provider crashed'
+      );
+
+      (atomicWriteJson as Mock).mockClear();
+      (readJsonWithRecovery as Mock).mockResolvedValue({
+        data: { ...mockFeature, status: 'failed', error: 'Provider crashed' },
+        recovered: false,
+        source: 'main',
+      });
+      await manager.updateFeatureStatus('/project', 'feature-123', 'in_progress');
+      expect(((atomicWriteJson as Mock).mock.calls[0][1] as Feature).error).toBeUndefined();
+    });
+
+    it('should save an explicit archived flag when a Feature becomes Done by a Merge', async () => {
+      (readJsonWithRecovery as Mock).mockResolvedValue({
+        data: { ...mockFeature, status: 'verified' },
+        recovered: false,
+        source: 'main',
+      });
+      await manager.updateFeatureStatus('/project', 'feature-123', 'done');
+      expect((atomicWriteJson as Mock).mock.calls[0][1]).toMatchObject({
+        status: 'done',
+        archived: false,
+      });
+    });
+
+    it('should forget a person acceptance when a new Run starts', async () => {
+      (readJsonWithRecovery as Mock).mockResolvedValue({
+        data: { ...mockFeature, status: 'needs_review', accepted: true, acceptedAt: 'x' },
+        recovered: false,
+        source: 'main',
+      });
+      await manager.updateFeatureStatus('/project', 'feature-123', 'in_progress');
+      const saved = (atomicWriteJson as Mock).mock.calls[0][1] as Feature;
+      expect(saved.accepted).toBeUndefined();
+      expect(saved.acceptedAt).toBeUndefined();
+    });
+
     it('should set justFinishedAt when status is needs_review', async () => {
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...mockFeature },
@@ -747,6 +793,7 @@ describe('FeatureStateManager', () => {
       const normalFeature: Feature = {
         ...mockFeature,
         status: 'done',
+        archived: false,
         planSpec: { status: 'approved', version: 1, reviewedByUser: true },
       };
 

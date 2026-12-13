@@ -115,11 +115,7 @@ export class AutoModeServiceFacade {
     branchName: string | null,
     primaryBranch: string | null
   ): boolean {
-    const isEligibleStatus =
-      feature.status === 'backlog' ||
-      feature.status === 'ready' ||
-      feature.status === 'interrupted' ||
-      isPipelineStatus(feature.status);
+    const isEligibleStatus = feature.status === 'backlog' || isPipelineStatus(feature.status);
 
     if (!isEligibleStatus) return false;
 
@@ -529,8 +525,8 @@ export class AutoModeServiceFacade {
       settingsService,
       createRunAgentFn(),
       (context) => pipelineOrchestrator.executePipeline(context),
-      async (pPath, featureId, status) => {
-        await featureStateManager.updateFeatureStatus(pPath, featureId, status);
+      async (pPath, featureId, status, error) => {
+        await featureStateManager.updateFeatureStatus(pPath, featureId, status, error);
         // A Run starting moves the linked Jira Issue to In Progress. Fire and forget: the sync
         // records its own failures on the Feature and must never fail or slow the Run.
         if (status === 'in_progress' && jiraStatusSync) {

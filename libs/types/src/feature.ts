@@ -154,6 +154,17 @@ export interface Feature {
   issueSync?: FeatureIssueSync;
   /** The pull request Instabuild opened when the Run finished, or why it could not (ADR 0004) */
   pullRequest?: FeaturePullRequest;
+  /**
+   * Archived is a condition, not a state: the Feature is hidden from the board and keeps
+   * whatever state it had. Restoring clears it and changes nothing else.
+   */
+  archived?: boolean;
+  /** ISO timestamp when the Feature was archived */
+  archivedAt?: string;
+  /** A person accepted this Needs Review Feature's Run (never sets Verified). It becomes Done once its pull request is merged. */
+  accepted?: boolean;
+  /** ISO timestamp when a person accepted the Run */
+  acceptedAt?: string;
   [key: string]: unknown; // Keep catch-all for extensibility
 }
 
@@ -165,6 +176,12 @@ export interface FeaturePullRequest {
   error?: string;
   /** ISO timestamp of the attempt */
   at: string;
+  /** The pull request's state on the host, as last checked (ADR 0004: only a person merges) */
+  state?: 'open' | 'merged' | 'closed';
+  /** ISO timestamp when the host last reported the pull request's state */
+  stateCheckedAt?: string;
+  /** ISO timestamp when the pull request was merged */
+  mergedAt?: string;
 }
 
 /**

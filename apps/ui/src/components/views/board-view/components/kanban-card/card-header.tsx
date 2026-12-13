@@ -237,14 +237,13 @@ export const CardHeaderSection = memo(function CardHeaderSection({
         </div>
       )}
 
-      {/* Backlog header (also handles 'interrupted' and 'ready' statuses that display in backlog column) */}
+      {/* Backlog header (also handles 'interrupted' statuses that display in backlog column) */}
       {!isCurrentAutoTask &&
         !isSelectionMode &&
         (feature.status === 'backlog' ||
-          feature.status === 'merge_conflict' ||
+          feature.status === 'conflicted' ||
           feature.status === 'interrupted' ||
-          feature.status === 'failed' ||
-          feature.status === 'ready') && (
+          feature.status === 'failed') && (
           <div className="absolute top-2 right-2 flex items-center gap-1">
             <Button
               variant="ghost"

@@ -23,7 +23,7 @@ const BASE_STATUS_DISPLAY: Record<string, StatusDisplay> = {
     bgClass: 'bg-[var(--status-backlog)]/15',
     borderClass: 'border-[var(--status-backlog)]/30',
   },
-  merge_conflict: {
+  conflicted: {
     label: 'Merge Conflict',
     colorClass: 'text-[var(--status-warning)]',
     bgClass: 'bg-[var(--status-warning)]/15',
@@ -235,7 +235,7 @@ export function getStatusOrder(status: FeatureStatusWithPipeline): number {
   const baseOrder: Record<string, number> = {
     backlog: 0,
     ready: 0,
-    merge_conflict: 0,
+    conflicted: 0,
     failed: 0,
     interrupted: 0,
     in_progress: 1,

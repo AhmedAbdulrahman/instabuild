@@ -1,7 +1,7 @@
 /**
- * Tests for AgentInfoPanel merge_conflict status handling
- * Verifies that merge_conflict status is treated like backlog for:
- * - shouldFetchData (no polling for merge_conflict features)
+ * Tests for AgentInfoPanel conflicted status handling
+ * Verifies that conflicted status is treated like backlog for:
+ * - shouldFetchData (no polling for conflicted features)
  * - Rendering path (shows model/preset info like backlog)
  */
 
@@ -38,12 +38,12 @@ function createWrapper() {
   };
 }
 
-describe('AgentInfoPanel - merge_conflict status', () => {
+describe('AgentInfoPanel - conflicted status', () => {
   const createMockFeature = (overrides = {}) => ({
     id: 'feature-merge-test',
     title: 'Test Feature',
     description: 'Test feature',
-    status: 'merge_conflict',
+    status: 'conflicted',
     model: 'claude-sonnet-4-5',
     providerId: undefined,
     ...overrides,
@@ -72,14 +72,14 @@ describe('AgentInfoPanel - merge_conflict status', () => {
     mockGetElectronAPI.mockReturnValue(null);
   });
 
-  it('should render model info for merge_conflict features (like backlog)', () => {
-    const feature = createMockFeature({ status: 'merge_conflict' });
+  it('should render model info for conflicted features (like backlog)', () => {
+    const feature = createMockFeature({ status: 'conflicted' });
 
     render(<AgentInfoPanel feature={feature} projectPath="/test/project" />, {
       wrapper: createWrapper(),
     });
 
-    // merge_conflict features should show model name like backlog
+    // conflicted features should show model name like backlog
     expect(screen.getByText('Sonnet 4.5')).toBeInTheDocument();
   });
 
@@ -93,7 +93,7 @@ describe('AgentInfoPanel - merge_conflict status', () => {
     expect(screen.getByText('Sonnet 4.5')).toBeInTheDocument();
   });
 
-  it('should show provider-aware model name for merge_conflict features', () => {
+  it('should show provider-aware model name for conflicted features', () => {
     mockUseAppStore.mockImplementation((selector) => {
       const state = {
         claudeCompatibleProviders: [
@@ -108,7 +108,7 @@ describe('AgentInfoPanel - merge_conflict status', () => {
     });
 
     const feature = createMockFeature({
-      status: 'merge_conflict',
+      status: 'conflicted',
       model: 'claude-sonnet-4-5',
       providerId: 'moonshot-ai',
     });
@@ -120,10 +120,10 @@ describe('AgentInfoPanel - merge_conflict status', () => {
     expect(screen.getByText('Moonshot v1.8')).toBeInTheDocument();
   });
 
-  it('should not pass isActivelyRunning polling for merge_conflict features', () => {
-    const feature = createMockFeature({ status: 'merge_conflict' });
+  it('should not pass isActivelyRunning polling for conflicted features', () => {
+    const feature = createMockFeature({ status: 'conflicted' });
 
-    // Render without isActivelyRunning (merge_conflict features should not be polled)
+    // Render without isActivelyRunning (conflicted features should not be polled)
     render(<AgentInfoPanel feature={feature} projectPath="/test/project" />, {
       wrapper: createWrapper(),
     });
@@ -133,9 +133,9 @@ describe('AgentInfoPanel - merge_conflict status', () => {
     expect(screen.getByText('Sonnet 4.5')).toBeInTheDocument();
   });
 
-  it('should show thinking level for merge_conflict Claude features', () => {
+  it('should show thinking level for conflicted Claude features', () => {
     const feature = createMockFeature({
-      status: 'merge_conflict',
+      status: 'conflicted',
       model: 'claude-sonnet-4-5',
       thinkingLevel: 'high',
     });

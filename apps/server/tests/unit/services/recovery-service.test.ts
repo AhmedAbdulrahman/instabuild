@@ -493,7 +493,7 @@ describe('recovery-service.ts', () => {
       );
     });
 
-    it('finds features with interrupted status', async () => {
+    it('does not resume Interrupted features: they wait for a person (ADR 0001)', async () => {
       vi.mocked(secureFs.readdir).mockResolvedValueOnce([
         { name: 'feature-1', isDirectory: () => true } as any,
       ]);
@@ -511,11 +511,13 @@ describe('recovery-service.ts', () => {
 
       await service.resumeInterruptedFeatures('/test/project');
 
-      expect(mockEventBus.emitAutoModeEvent).toHaveBeenCalledWith(
+      expect(mockEventBus.emitAutoModeEvent).not.toHaveBeenCalledWith(
         'auto_mode_resuming_features',
-        expect.objectContaining({
-          featureIds: ['feature-1'],
-        })
+        expect.anything()
+      );
+      expect(mockEventBus.emitAutoModeEvent).not.toHaveBeenCalledWith(
+        'auto_mode_feature_resuming',
+        expect.anything()
       );
     });
 
@@ -547,7 +549,7 @@ describe('recovery-service.ts', () => {
       );
     });
 
-    it('finds reconciled features using execution state (ready/backlog from previously running)', async () => {
+    it('finds reconciled features using execution state (backlog from previously running)', async () => {
       // Simulate execution state with previously running feature IDs
       const executionState = {
         version: 1,
@@ -570,7 +572,7 @@ describe('recovery-service.ts', () => {
       // feature-3 is in backlog but was NOT previously running
       vi.mocked(utils.readJsonWithRecovery)
         .mockResolvedValueOnce({
-          data: { id: 'feature-1', title: 'Feature 1', status: 'ready' },
+          data: { id: 'feature-1', title: 'Feature 1', status: 'backlog' },
           wasRecovered: false,
         })
         .mockResolvedValueOnce({
@@ -586,7 +588,7 @@ describe('recovery-service.ts', () => {
         .mockResolvedValueOnce({
           id: 'feature-1',
           title: 'Feature 1',
-          status: 'ready',
+          status: 'backlog',
           description: 'Test',
         })
         .mockResolvedValueOnce({
@@ -624,14 +626,14 @@ describe('recovery-service.ts', () => {
         { name: 'feature-1', isDirectory: () => true } as any,
       ]);
       vi.mocked(utils.readJsonWithRecovery).mockResolvedValueOnce({
-        data: { id: 'feature-1', title: 'Feature 1', status: 'ready' },
+        data: { id: 'feature-1', title: 'Feature 1', status: 'backlog' },
         wasRecovered: false,
       });
 
       mockLoadFeature.mockResolvedValue({
         id: 'feature-1',
         title: 'Feature 1',
-        status: 'ready',
+        status: 'backlog',
         description: 'Test',
       });
 

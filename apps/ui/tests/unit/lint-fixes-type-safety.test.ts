@@ -23,14 +23,14 @@ describe('Lint fix type safety - Feature casting patterns', () => {
     expect(feature.error).toBeUndefined();
   });
 
-  it('should allow merge_conflict status via unknown cast', () => {
+  it('should allow conflicted status via unknown cast', () => {
     const feature = {
       id: 'test-2',
-      status: 'merge_conflict',
+      status: 'conflicted',
       error: 'Merge conflict detected',
     } as unknown as Feature;
 
-    expect(feature.status).toBe('merge_conflict');
+    expect(feature.status).toBe('conflicted');
     expect(feature.error).toBe('Merge conflict detected');
   });
 

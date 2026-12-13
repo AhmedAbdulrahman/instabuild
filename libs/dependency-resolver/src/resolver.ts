@@ -211,6 +211,14 @@ export function areDependenciesSatisfied(feature: Feature, allFeatures: Feature[
 }
 
 /**
+ * Whether a Feature is Ready: not started (Backlog) and not Blocked, so Auto Mode may start
+ * it now. Ready and Blocked are worked out from dependencies and never stored on the Feature.
+ */
+export function isReady(feature: Feature, allFeatures: Feature[]): boolean {
+  return feature.status === 'backlog' && areDependenciesSatisfied(feature, allFeatures);
+}
+
+/**
  * Gets the blocking dependencies for a feature (dependencies that are not Done)
  *
  * @param feature - Feature to check

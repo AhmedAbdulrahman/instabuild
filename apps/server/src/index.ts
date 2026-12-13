@@ -453,18 +453,8 @@ eventHookService.initialize(events, settingsService, eventHistoryService, featur
           logger.info('[STARTUP] Feature state reconciliation complete - no stale states found');
         }
 
-        // Resume interrupted features in the background for all projects.
-        // This handles features stuck in transient states (in_progress, pipeline_*)
-        // or explicitly marked as interrupted. Running in background so it doesn't block startup.
-        for (const project of globalSettings.projects) {
-          autoModeService.resumeInterruptedFeatures(project.path).catch((err) => {
-            logger.warn(
-              `[STARTUP] Failed to resume interrupted features for ${project.path}:`,
-              err
-            );
-          });
-        }
-        logger.info('[STARTUP] Initiated background resume of interrupted features');
+        // Interrupted Features are not resumed here: they stay Interrupted until a person
+        // resumes them or returns them to the Backlog (ADR 0001).
       }
     } catch (err) {
       logger.warn('[STARTUP] Failed to reconcile feature states:', err);

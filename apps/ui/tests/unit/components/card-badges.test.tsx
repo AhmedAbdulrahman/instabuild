@@ -5,10 +5,10 @@ import { TooltipProvider } from '../../../src/components/ui/tooltip';
 import type { Feature } from '@instabuild/types';
 
 describe('CardBadges', () => {
-  it('renders merge conflict warning badge when status is merge_conflict', () => {
+  it('renders merge conflict warning badge when status is conflicted', () => {
     const feature = {
       id: 'feature-1',
-      status: 'merge_conflict',
+      status: 'conflicted',
       error: undefined,
     } as unknown as Feature;
 
@@ -35,5 +35,23 @@ describe('CardBadges', () => {
     );
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('shows the error on a Failed card, not only in a tooltip', () => {
+    const feature = {
+      id: 'feature-3',
+      status: 'failed',
+      error: 'Provider returned 500 and the Run was cut short',
+    } as unknown as Feature;
+
+    render(
+      <TooltipProvider>
+        <CardBadges feature={feature} />
+      </TooltipProvider>
+    );
+
+    expect(screen.getByTestId('failed-error-feature-3')).toHaveTextContent(
+      'Provider returned 500 and the Run was cut short'
+    );
   });
 });

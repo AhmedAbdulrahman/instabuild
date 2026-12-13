@@ -1,13 +1,12 @@
 /**
  * Feature Manual Review Flow E2E Test
  *
- * Happy path: Manually verify a feature in the needs_review column
+ * Happy path: a person accepts a Feature in the needs_review column
  *
  * This test verifies that:
- * 1. A feature in needs_review column shows the mark as verified button
- * 2. Clicking mark as verified moves the feature to the verified column
- *
- * Note: For needs_review features, the button is "mark-as-verified-{id}" not "manual-verify-{id}"
+ * 1. A Feature in the needs_review column shows the Accept button ("accept-{id}")
+ * 2. Accepting marks it accepted and keeps it in Needs Review until its pull request merges;
+ *    it never becomes Verified (ADR 0001)
  */
 
 import { test, expect } from '@playwright/test';
@@ -75,7 +74,7 @@ test.describe('Feature Manual Review Flow', () => {
     cleanupTempDir(TEST_TEMP_DIR);
   });
 
-  test('accepting a needs_review feature sends it to done', async ({ page }) => {
+  test('accepting a needs_review feature keeps it waiting for the merge', async ({ page }) => {
     // Set up the project in localStorage with a deterministic projectId
     await setupRealProject(page, projectPath, projectName, {
       setAsCurrent: true,
@@ -185,34 +184,33 @@ test.describe('Feature Manual Review Flow', () => {
     const cardInColumn = waitingApprovalColumn.locator(`[data-testid="kanban-card-${featureId}"]`);
     await expect(cardInColumn).toBeVisible({ timeout: 5000 });
 
-    // For needs_review features, the button is "mark-as-verified-{id}"
-    const markAsVerifiedButton = page.locator(`[data-testid="mark-as-verified-${featureId}"]`);
-    await expect(markAsVerifiedButton).toBeVisible({ timeout: 5000 });
+    // A person accepts a Needs Review Feature with the Accept button
+    const acceptButton = page.locator(`[data-testid="accept-${featureId}"]`);
+    await expect(acceptButton).toBeVisible({ timeout: 5000 });
+    await acceptButton.click();
 
-    // Click the mark as verified button
-    await markAsVerifiedButton.click();
-
-    // Accepting a Needs Review Feature sends it to Done, never to Verified (ADR 0001)
+    // Accepting never makes it Verified, and without a merged pull request it is not Done
+    // either: it stays in Needs Review, accepted, until its pull request merges (ADR 0001)
     await expect(async () => {
       const res = await page.request.post(`${API_BASE_URL}/api/features/get`, {
         data: { projectPath, featureId },
         headers: { 'Content-Type': 'application/json' },
       });
       const body = await res.json();
-      expect(body.feature?.status).toBe('done');
+      expect(body.feature?.status).toBe('needs_review');
+      expect(body.feature?.accepted).toBe(true);
     }).toPass({ timeout: 15000 });
+
+    // The card says it is waiting for the merge
+    await expect(page.locator(`[data-testid="accepted-${featureId}"]`)).toBeVisible({
+      timeout: 5000,
+    });
+    await expect(acceptButton).toHaveCount(0);
 
     // It must not appear in the Verified column
     const verifiedColumn = await getKanbanColumn(page, 'verified');
     expect(await verifiedColumn.locator(`[data-testid="kanban-card-${featureId}"]`).count()).toBe(
       0
     );
-
-    // Verify the feature is no longer in needs_review column
-    await expect(async () => {
-      const waitingColumn = await getKanbanColumn(page, 'needs_review');
-      const cardInWaiting = waitingColumn.locator(`[data-testid="kanban-card-${featureId}"]`);
-      expect(await cardInWaiting.count()).toBe(0);
-    }).toPass({ timeout: 5000 });
   });
 });

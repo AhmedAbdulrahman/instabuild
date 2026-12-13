@@ -1205,7 +1205,8 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'failed'
+        'failed',
+        expect.any(String)
       );
       expect(mockUpdateFeatureStatusFn).not.toHaveBeenCalledWith(
         '/test/project',
@@ -1612,7 +1613,8 @@ describe('execution-service.ts', () => {
       expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'failed'
+        'failed',
+        expect.any(String)
       );
       expect(mockEventBus.emitAutoModeEvent).toHaveBeenCalledWith(
         'auto_mode_error',
@@ -1701,16 +1703,36 @@ describe('execution-service.ts', () => {
       );
     });
 
-    it('records learnings from agent output', async () => {
+    it('records learnings from a Verified Run', async () => {
+      const output =
+        '🔧 Tool: Edit\nInput: {"file_path": "/src/App.tsx"}\n\n' +
+        "I've made the change and it works as the feature describes, with proper types. ".repeat(
+          4
+        ) +
+        VERIFICATION_PASSED;
+      vi.mocked(secureFs.readFile).mockResolvedValue(output);
+
+      await service.executeFeature('/test/project', 'feature-1');
+
+      expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
+        '/test/project',
+        'feature-1',
+        'verified'
+      );
+      expect(mockRecordLearningsFn).toHaveBeenCalledWith('/test/project', testFeature, output);
+    });
+
+    it('does not learn from a Run that ended in Needs Review (unchecked work)', async () => {
       vi.mocked(secureFs.readFile).mockResolvedValue('Agent output');
 
       await service.executeFeature('/test/project', 'feature-1');
 
-      expect(mockRecordLearningsFn).toHaveBeenCalledWith(
+      expect(mockUpdateFeatureStatusFn).toHaveBeenCalledWith(
         '/test/project',
-        testFeature,
-        'Agent output'
+        'feature-1',
+        'needs_review'
       );
+      expect(mockRecordLearningsFn).not.toHaveBeenCalled();
     });
 
     it('handles missing agent output gracefully', async () => {

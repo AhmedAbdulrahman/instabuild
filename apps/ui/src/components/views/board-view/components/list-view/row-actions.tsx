@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { Feature } from '@/store/app-store';
 import { isBacklogLikeStatus } from '../../constants';
+import { getMarkDoneBlockedReason } from '@/lib/feature-done';
 
 /**
  * Action handler types for row actions
@@ -46,6 +47,7 @@ export interface RowActionHandlers {
   onFollowUp?: () => void;
   onImplement?: () => void;
   onComplete?: () => void;
+  onArchive?: () => void;
   onViewPlan?: () => void;
   onApprovePlan?: () => void;
   onSpawnTask?: () => void;
@@ -80,12 +82,14 @@ const MenuItem = memo(function MenuItem({
   onClick,
   variant = 'default',
   disabled = false,
+  title,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   onClick: () => void;
   variant?: 'default' | 'destructive' | 'primary' | 'success' | 'warning';
   disabled?: boolean;
+  title?: string;
 }) {
   const variantClasses = {
     default: '',
@@ -104,6 +108,7 @@ const MenuItem = memo(function MenuItem({
         onClick();
       }}
       disabled={disabled}
+      title={title}
       className={cn('gap-2', variantClasses[variant])}
     >
       <Icon className="w-4 h-4" />
@@ -145,8 +150,7 @@ function getPrimaryAction(
   if (
     isRunningTask &&
     (feature.status === 'backlog' ||
-      feature.status === 'merge_conflict' ||
-      feature.status === 'ready' ||
+      feature.status === 'conflicted' ||
       feature.status === 'interrupted' ||
       feature.status === 'failed') &&
     handlers.onForceStop
@@ -160,13 +164,10 @@ function getPrimaryAction(
   }
 
   // Backlog-like statuses - implement/restart is primary
-  if (
-    (feature.status === 'backlog' || feature.status === 'merge_conflict') &&
-    handlers.onImplement
-  ) {
+  if ((feature.status === 'backlog' || feature.status === 'conflicted') && handlers.onImplement) {
     return {
-      icon: feature.status === 'merge_conflict' ? RotateCcw : PlayCircle,
-      label: feature.status === 'merge_conflict' ? 'Restart' : 'Make',
+      icon: feature.status === 'conflicted' ? RotateCcw : PlayCircle,
+      label: feature.status === 'conflicted' ? 'Restart' : 'Make',
       onClick: handlers.onImplement,
       variant: 'primary',
     };
@@ -207,23 +208,13 @@ function getPrimaryAction(
     };
   }
 
-  // Needs Review - accepting (to Done) is primary
-  if (feature.status === 'needs_review' && handlers.onManualVerify) {
+  // Needs Review - accepting is primary (it never makes the Feature Verified; Done follows the Merge)
+  if (feature.status === 'needs_review' && handlers.onManualVerify && !feature.accepted) {
     return {
       icon: CheckCircle2,
       label: 'Accept',
       onClick: handlers.onManualVerify,
       variant: 'success',
-    };
-  }
-
-  // Verified - complete is primary
-  if (feature.status === 'verified' && handlers.onComplete) {
-    return {
-      icon: Archive,
-      label: 'Complete',
-      onClick: handlers.onComplete,
-      variant: 'primary',
     };
   }
 
@@ -269,7 +260,7 @@ function getSecondaryActions(
  * - Backlog: Edit, Delete, Make (implement), View Plan, Spawn Sub-Task
  * - In Progress: View Logs, Resume, Approve Plan, Accept, Edit, Spawn Sub-Task, Delete
  * - Needs Review: Refine (inline secondary), Accept, View Logs, View PR, Edit, Spawn Sub-Task, Delete
- * - Verified: View Logs, View PR, View Branch, Complete, Edit, Spawn Sub-Task, Delete
+ * - Verified: View Logs, View PR, View Branch, Mark done (only once merged), Archive, Edit, Spawn Sub-Task, Delete
  * - Running (auto task): View Logs, Approve Plan, Edit, Spawn Sub-Task, Force Stop
  * - Pipeline statuses: View Logs, Edit, Spawn Sub-Task, Delete
  *
@@ -318,6 +309,7 @@ export const RowActions = memo(function RowActions({
   );
 
   const primaryAction = getPrimaryAction(feature, handlers, isCurrentAutoTask, isRunningTask);
+  const markDoneBlockedReason = getMarkDoneBlockedReason(feature);
   const secondaryActions = getSecondaryActions(feature, handlers);
 
   // Helper to close menu after action
@@ -472,7 +464,7 @@ export const RowActions = memo(function RowActions({
           {/* Backlog actions */}
           {!isCurrentAutoTask &&
             !isRunningTask &&
-            (feature.status === 'backlog' || feature.status === 'merge_conflict') && (
+            (feature.status === 'backlog' || feature.status === 'conflicted') && (
               <>
                 <MenuItem icon={Edit} label="Edit" onClick={withClose(handlers.onEdit)} />
                 {handlers.onViewOutput && (
@@ -487,8 +479,8 @@ export const RowActions = memo(function RowActions({
                 )}
                 {handlers.onImplement && (
                   <MenuItem
-                    icon={feature.status === 'merge_conflict' ? RotateCcw : PlayCircle}
-                    label={feature.status === 'merge_conflict' ? 'Restart' : 'Make'}
+                    icon={feature.status === 'conflicted' ? RotateCcw : PlayCircle}
+                    label={feature.status === 'conflicted' ? 'Restart' : 'Make'}
                     onClick={withClose(handlers.onImplement)}
                     variant="primary"
                   />
@@ -605,7 +597,7 @@ export const RowActions = memo(function RowActions({
                     variant="warning"
                   />
                 )}
-                {feature.skipTests && handlers.onManualVerify ? (
+                {handlers.onManualVerify && !feature.accepted ? (
                   <MenuItem
                     icon={CheckCircle2}
                     label="Accept"
@@ -690,10 +682,10 @@ export const RowActions = memo(function RowActions({
                   onClick={withClose(() => window.open(feature.prUrl, '_blank'))}
                 />
               )}
-              {handlers.onManualVerify && (
+              {handlers.onManualVerify && !feature.accepted && (
                 <MenuItem
                   icon={CheckCircle2}
-                  label={feature.prUrl ? 'Accept' : 'Mark as Done'}
+                  label="Accept"
                   onClick={withClose(handlers.onManualVerify)}
                   variant="success"
                 />
@@ -749,7 +741,7 @@ export const RowActions = memo(function RowActions({
           )}
 
           {/* Verified actions */}
-          {!isCurrentAutoTask && feature.status === 'verified' && (
+          {!isCurrentAutoTask && (feature.status === 'verified' || feature.status === 'done') && (
             <>
               {handlers.onViewOutput && (
                 <MenuItem
@@ -773,13 +765,18 @@ export const RowActions = memo(function RowActions({
                   disabled
                 />
               )}
-              {handlers.onComplete && (
+              {handlers.onComplete && feature.status === 'verified' && (
                 <MenuItem
-                  icon={Archive}
-                  label="Complete"
+                  icon={CheckCircle2}
+                  label="Mark done"
                   onClick={withClose(handlers.onComplete)}
                   variant="primary"
+                  disabled={!!markDoneBlockedReason}
+                  title={markDoneBlockedReason ?? undefined}
                 />
+              )}
+              {handlers.onArchive && (
+                <MenuItem icon={Archive} label="Archive" onClick={withClose(handlers.onArchive)} />
               )}
               <DropdownMenuSeparator />
               <MenuItem icon={Edit} label="Edit" onClick={withClose(handlers.onEdit)} />
@@ -912,6 +909,7 @@ export function createRowActionHandlers(
     followUp?: (id: string) => void;
     implement?: (id: string) => void;
     complete?: (id: string) => void;
+    archive?: (id: string) => void;
     viewPlan?: (id: string) => void;
     approvePlan?: (id: string) => void;
     spawnTask?: (id: string) => void;
@@ -931,6 +929,7 @@ export function createRowActionHandlers(
     onFollowUp: actions.followUp ? () => actions.followUp!(featureId) : undefined,
     onImplement: actions.implement ? () => actions.implement!(featureId) : undefined,
     onComplete: actions.complete ? () => actions.complete!(featureId) : undefined,
+    onArchive: actions.archive ? () => actions.archive!(featureId) : undefined,
     onViewPlan: actions.viewPlan ? () => actions.viewPlan!(featureId) : undefined,
     onApprovePlan: actions.approvePlan ? () => actions.approvePlan!(featureId) : undefined,
     onSpawnTask: actions.spawnTask ? () => actions.spawnTask!(featureId) : undefined,

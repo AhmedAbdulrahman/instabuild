@@ -153,7 +153,7 @@ export const AgentInfoPanel = memo(function AgentInfoPanel({
   const [lastWsEventTimestamp, setLastWsEventTimestamp] = useState<number | null>(null);
 
   // Determine if we should poll for updates
-  const shouldFetchData = feature.status !== 'backlog' && feature.status !== 'merge_conflict';
+  const shouldFetchData = feature.status !== 'backlog' && feature.status !== 'conflicted';
 
   // On mobile, stagger initial per-card queries to prevent a mount storm.
   // When a worktree loads with many cards, all AgentInfoPanel instances mount
@@ -468,7 +468,7 @@ export const AgentInfoPanel = memo(function AgentInfoPanel({
   }, [feature.id, shouldListenToEvents]);
 
   // Model/Preset Info for Backlog Cards
-  if (feature.status === 'backlog' || feature.status === 'merge_conflict') {
+  if (feature.status === 'backlog' || feature.status === 'conflicted') {
     const provider = getProviderFromModel(feature.model);
     const isCodex = provider === 'codex';
     const isClaude = provider === 'claude';

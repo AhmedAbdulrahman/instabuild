@@ -41,6 +41,7 @@ export interface ListViewActionHandlers {
   onFollowUp?: (feature: Feature) => void;
   onImplement?: (feature: Feature) => void;
   onComplete?: (feature: Feature) => void;
+  onArchive?: (feature: Feature) => void;
   onViewPlan?: (feature: Feature) => void;
   onApprovePlan?: (feature: Feature) => void;
   onSpawnTask?: (feature: Feature) => void;
@@ -353,6 +354,12 @@ export const ListView = memo(function ListView({
           ? (id) => {
               const f = allFeatures.find((f) => f.id === id);
               if (f) actionHandlers.onComplete?.(f);
+            }
+          : undefined,
+        archive: actionHandlers.onArchive
+          ? (id) => {
+              const f = allFeatures.find((f) => f.id === id);
+              if (f) actionHandlers.onArchive?.(f);
             }
           : undefined,
         viewPlan: actionHandlers.onViewPlan

@@ -12,6 +12,10 @@ import { createListHandler } from './routes/list.js';
 import { createGetHandler } from './routes/get.js';
 import { createCreateHandler } from './routes/create.js';
 import { createUpdateHandler } from './routes/update.js';
+import { createAcceptHandler } from './routes/accept.js';
+import { createSyncPullRequestsHandler } from './routes/sync-pull-requests.js';
+import { PullRequestMergeService } from '../../services/pull-request-merge-service.js';
+import { createLogger } from '@instabuild/utils';
 import { createBulkUpdateHandler } from './routes/bulk-update.js';
 import { createBulkDeleteHandler } from './routes/bulk-delete.js';
 import { createDeleteHandler } from './routes/delete.js';
@@ -33,6 +37,27 @@ export function createFeaturesRoutes(
 ): Router {
   const router = Router();
 
+  const mergeService = new PullRequestMergeService({
+    getAll: (projectPath) => featureLoader.getAll(projectPath),
+    update: (projectPath, featureId, updates) =>
+      featureLoader.update(projectPath, featureId, updates),
+    onDone: async (projectPath, feature) => {
+      events?.emit('feature:completed', {
+        featureId: feature.id,
+        featureName: feature.title,
+        projectPath,
+        passes: true,
+        message: 'Pull request merged',
+        executionMode: 'manual',
+      });
+      try {
+        await featureLoader.syncFeatureToAppSpec(projectPath, feature);
+      } catch (error) {
+        createLogger('features/merge').warn('Failed to sync feature to app_spec.txt:', error);
+      }
+    },
+  });
+
   router.post(
     '/list',
     validatePathParams('projectPath'),
@@ -53,6 +78,16 @@ export function createFeaturesRoutes(
     '/update',
     validatePathParams('projectPath'),
     createUpdateHandler(featureLoader, events)
+  );
+  router.post(
+    '/accept',
+    validatePathParams('projectPath'),
+    createAcceptHandler(featureLoader, mergeService)
+  );
+  router.post(
+    '/sync-pull-requests',
+    validatePathParams('projectPath'),
+    createSyncPullRequestsHandler(mergeService)
   );
   router.post(
     '/bulk-update',

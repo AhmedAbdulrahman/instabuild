@@ -19,6 +19,8 @@ interface UseBoardDragDropProps {
   runningAutoTasks: string[];
   persistFeatureUpdate: (featureId: string, updates: Partial<Feature>) => Promise<void>;
   handleStartImplementation: (feature: Feature) => Promise<boolean>;
+  /** A person accepting a Needs Review feature (never Verified; Done once merged) */
+  handleManualVerify: (feature: Feature) => Promise<void>;
   stopFeature: (featureId: string) => Promise<boolean>;
 }
 
@@ -28,6 +30,7 @@ export function useBoardDragDrop({
   runningAutoTasks,
   persistFeatureUpdate,
   handleStartImplementation,
+  handleManualVerify,
   stopFeature,
 }: UseBoardDragDropProps) {
   const [activeFeature, setActiveFeature] = useState<Feature | null>(null);
@@ -210,7 +213,7 @@ export function useBoardDragDrop({
       // so no separate moveFeature() call is needed.
       if (
         draggedFeature.status === 'backlog' ||
-        draggedFeature.status === 'merge_conflict' ||
+        draggedFeature.status === 'conflicted' ||
         draggedFeature.status === 'interrupted' ||
         draggedFeature.status === 'failed'
       ) {
@@ -219,27 +222,22 @@ export function useBoardDragDrop({
           // Use helper function to handle concurrency check and start implementation
           // Server will derive workDir from feature.branchName
           await handleStartImplementation(draggedFeature);
+        } else if (targetStatus === 'verified' || targetStatus === 'done') {
+          toast.error('Cannot move this feature there', {
+            description:
+              'Verified comes from automated verification and Done from a merged pull request.',
+          });
         } else {
           persistFeatureUpdate(featureId, { status: targetStatus });
         }
       } else if (draggedFeature.status === 'needs_review') {
-        // Dropping a needs_review feature on the Verified column means a human accepts it.
-        // Accepted work goes to Done, never Verified: Verified always means automated
-        // checks passed (ADR 0001).
+        // Dropping a needs_review feature on the Verified or Done column means a human accepts
+        // it. Accepting never makes it Verified (ADR 0001); it becomes Done once its pull
+        // request is merged (ADR 0004), so it stays in Needs Review until then.
         // NOTE: This check must come BEFORE skipTests check because needs_review
         // features often have skipTests=true, and we want status-based handling first
-        if (targetStatus === 'verified') {
-          // Clear justFinishedAt timestamp when accepting via drag
-          persistFeatureUpdate(featureId, {
-            status: 'done',
-            justFinishedAt: undefined,
-          });
-          toast.success('Feature accepted', {
-            description: `Moved to Done: ${draggedFeature.description.slice(
-              0,
-              50
-            )}${draggedFeature.description.length > 50 ? '...' : ''}`,
-          });
+        if (targetStatus === 'verified' || targetStatus === 'done') {
+          await handleManualVerify(draggedFeature);
         } else if (targetStatus === 'backlog') {
           // Allow moving needs_review cards back to backlog
           // Clear justFinishedAt timestamp when moving back to backlog
@@ -292,14 +290,10 @@ export function useBoardDragDrop({
             description: 'Stop the agent first or drag to Backlog to stop and move.',
           });
           return;
-        } else if (targetStatus === 'verified' && draggedFeature.skipTests) {
-          // Human acceptance via drag (only for skipTests features): Done, never Verified
-          persistFeatureUpdate(featureId, { status: 'done' });
-          toast.success('Feature accepted', {
-            description: `Moved to Done: ${draggedFeature.description.slice(
-              0,
-              50
-            )}${draggedFeature.description.length > 50 ? '...' : ''}`,
+        } else if (targetStatus === 'verified' || targetStatus === 'done') {
+          toast.error('Cannot move this feature there', {
+            description:
+              'Verified comes from automated verification and Done from a merged pull request.',
           });
         }
       } else if (draggedFeature.skipTests) {

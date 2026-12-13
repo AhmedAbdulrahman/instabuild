@@ -291,12 +291,53 @@ describe('feature-loader.ts', () => {
 
     it('should not rewrite a feature whose status is already current', async () => {
       vi.mocked(fs.readFile).mockResolvedValue(
-        JSON.stringify({ id: 'feature-123', category: 'ui', description: 'New', status: 'done' })
+        JSON.stringify({
+          id: 'feature-123',
+          category: 'ui',
+          description: 'New',
+          status: 'done',
+          archived: false,
+        })
       );
 
       await loader.get(testProjectPath, 'feature-123');
 
       expect(fs.writeFile).not.toHaveBeenCalled();
+    });
+
+    it('renames merge_conflict to conflicted and persists it', async () => {
+      vi.mocked(fs.readFile).mockResolvedValue(
+        JSON.stringify({
+          id: 'feature-123',
+          category: 'ui',
+          description: 'New',
+          status: 'merge_conflict',
+        })
+      );
+
+      const feature = await loader.get(testProjectPath, 'feature-123');
+
+      expect(feature?.status).toBe('conflicted');
+      const written = vi
+        .mocked(fs.writeFile)
+        .mock.calls.map((call) => String(call[1]))
+        .find((content) => content.includes('feature-123'));
+      expect(JSON.parse(written!).status).toBe('conflicted');
+    });
+
+    it('turns an old archived record (status done) into Done + archived and persists it', async () => {
+      vi.mocked(fs.readFile).mockResolvedValue(
+        JSON.stringify({ id: 'feature-123', category: 'ui', description: 'New', status: 'done' })
+      );
+
+      const feature = await loader.get(testProjectPath, 'feature-123');
+
+      expect(feature).toMatchObject({ status: 'done', archived: true });
+      const written = vi
+        .mocked(fs.writeFile)
+        .mock.calls.map((call) => String(call[1]))
+        .find((content) => content.includes('feature-123'));
+      expect(JSON.parse(written!)).toMatchObject({ status: 'done', archived: true });
     });
 
     it("should return null when feature doesn't exist", async () => {

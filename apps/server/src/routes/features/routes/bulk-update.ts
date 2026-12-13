@@ -6,6 +6,7 @@ import type { Request, Response } from 'express';
 import { FeatureLoader } from '../../../services/feature-loader.js';
 import type { Feature } from '@instabuild/types';
 import { getBlockedInfo } from '../../../lib/blocked-feature.js';
+import { findForbiddenTransition } from '../../../lib/feature-transitions.js';
 import { getErrorMessage, logError } from '../common.js';
 
 interface BulkUpdateRequest {
@@ -43,7 +44,16 @@ export function createBulkUpdateHandler(featureLoader: FeatureLoader) {
 
       // Moving a Blocked Feature into In Progress would start it early; skip those.
       const allFeatures =
-        updates.status === 'in_progress' ? await featureLoader.getAll(projectPath) : [];
+        updates.status === 'in_progress' ||
+        updates.status === 'verified' ||
+        updates.accepted === true
+          ? await featureLoader.getAll(projectPath)
+          : [];
+      if (updates.status === 'done') {
+        const forbidden = findForbiddenTransition(undefined, updates);
+        res.status(409).json({ success: false, error: forbidden?.message, code: forbidden?.code });
+        return;
+      }
 
       const results: BulkUpdateResult[] = [];
       const updatedFeatures: Feature[] = [];
@@ -56,6 +66,10 @@ export function createBulkUpdateHandler(featureLoader: FeatureLoader) {
           batch.map(async (featureId) => {
             try {
               const current = allFeatures.find((f) => f.id === featureId);
+              const forbidden = findForbiddenTransition(current, updates);
+              if (forbidden) {
+                return { featureId, success: false as const, error: forbidden.message };
+              }
               const blocked =
                 current && current.status !== 'in_progress'
                   ? getBlockedInfo(current, allFeatures)

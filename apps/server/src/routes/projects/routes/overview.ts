@@ -44,7 +44,6 @@ function computeFeatureCounts(features: Feature[]): FeatureStatusCounts {
   for (const feature of features) {
     switch (feature.status) {
       case 'backlog':
-      case 'ready':
         counts.pending++;
         break;
       case 'in_progress':

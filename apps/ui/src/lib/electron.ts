@@ -525,6 +525,19 @@ export interface FeaturesAPI {
     description: string,
     projectPath?: string
   ) => Promise<{ success: boolean; title?: string; error?: string }>;
+  /**
+   * A person accepts a Needs Review Feature's Run. Never makes it Verified; it becomes Done
+   * once its pull request is merged (immediately if it already is).
+   */
+  accept: (
+    projectPath: string,
+    featureId: string
+  ) => Promise<{ success: boolean; feature?: Feature; done?: boolean; error?: string }>;
+  /** Check the pull requests and move merged, confirmed Features to Done (Instabuild never merges) */
+  syncPullRequests: (
+    projectPath: string,
+    featureIds?: string[]
+  ) => Promise<{ success: boolean; features?: Feature[]; doneCount?: number; error?: string }>;
   getOrphaned: (projectPath: string) => Promise<{
     success: boolean;
     orphanedFeatures?: Array<{ feature: Feature; missingBranch: string }>;
@@ -3987,6 +4000,12 @@ function createMockFeaturesAPI(): FeaturesAPI {
       const words = description.split(/\s+/).slice(0, 6).join(' ');
       const title = words.length > 40 ? words.substring(0, 40) + '...' : words;
       return { success: true, title: `Add ${title}` };
+    },
+    accept: async (_projectPath: string, _featureId: string) => {
+      return { success: false, error: 'Accepting a Feature is not available in mock mode' };
+    },
+    syncPullRequests: async (_projectPath: string, _featureIds?: string[]) => {
+      return { success: true, features: [], doneCount: 0 };
     },
     getOrphaned: async (_projectPath: string) => {
       return { success: true, orphanedFeatures: [] };

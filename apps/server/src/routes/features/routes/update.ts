@@ -9,6 +9,7 @@ import type { EventEmitter } from '../../../lib/events.js';
 import { getErrorMessage, logError } from '../common.js';
 import { createLogger } from '@instabuild/utils';
 import { rejectIfBlocked, startsRun } from '../../../lib/blocked-feature.js';
+import { findForbiddenTransition } from '../../../lib/feature-transitions.js';
 
 const logger = createLogger('features/update');
 
@@ -51,6 +52,14 @@ export function createUpdateHandler(featureLoader: FeatureLoader, events?: Event
       const previousStatus = currentFeature.status as FeatureStatusWithPipeline;
       const newStatus = updates.status as FeatureStatusWithPipeline | undefined;
 
+      // Done comes only from a merged pull request, and a person accepting Needs Review is not
+      // automated Verify (the accept route is the human action).
+      const forbidden = findForbiddenTransition(currentFeature, updates);
+      if (forbidden) {
+        res.status(409).json({ success: false, error: forbidden.message, code: forbidden.code });
+        return;
+      }
+
       // Moving a Blocked Feature into In Progress would start it early.
       if (
         startsRun(updates, previousStatus) &&
@@ -75,8 +84,7 @@ export function createUpdateHandler(featureLoader: FeatureLoader, events?: Event
           featureName: updated.title,
           projectPath,
           passes: true,
-          message:
-            newStatus === 'verified' ? 'Feature verified manually' : 'Feature marked done manually',
+          message: 'Feature verified',
           executionMode: 'manual',
         });
 

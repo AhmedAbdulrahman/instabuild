@@ -50,7 +50,9 @@ export type ExecutePipelineFn = (context: PipelineContext) => Promise<void>;
 export type UpdateFeatureStatusFn = (
   projectPath: string,
   featureId: string,
-  status: string
+  status: string,
+  /** Why the Run Failed; shown on the Feature's card. Only stored with `failed`. */
+  error?: string
 ) => Promise<void>;
 
 /**

@@ -2,6 +2,7 @@
 import { memo } from 'react';
 import { Feature } from '@/store/app-store';
 import { Button } from '@/components/ui/button';
+import { DONE_NEEDS_MERGE_REASON, getMarkDoneBlockedReason } from '@/lib/feature-done';
 import {
   Edit,
   PlayCircle,
@@ -31,6 +32,7 @@ interface CardActionsProps {
   onFollowUp?: () => void;
   onImplement?: () => void;
   onComplete?: () => void;
+  onArchive?: () => void;
   onViewPlan?: () => void;
   onApprovePlan?: () => void;
 }
@@ -51,10 +53,12 @@ export const CardActions = memo(function CardActions({
   onFollowUp,
   onImplement,
   onComplete,
+  onArchive,
   onViewPlan,
   onApprovePlan,
 }: CardActionsProps) {
   const showBacklogLogsButton = hasContext && !!onViewOutput;
+  const markDoneBlockedReason = getMarkDoneBlockedReason(feature);
 
   // Hide all actions when in selection mode
   if (isSelectionMode) {
@@ -273,21 +277,79 @@ export const CardActions = memo(function CardActions({
               <span className="truncate">Logs</span>
             </Button>
           )}
-          {/* Complete button */}
+          {/* Mark done: only once the pull request is merged. Instabuild never merges. */}
           {onComplete && (
+            <span
+              className="flex-1 min-w-0 flex"
+              title={markDoneBlockedReason ?? 'The pull request is merged'}
+            >
+              <Button
+                variant="default"
+                size="sm"
+                className="flex-1 h-7 text-xs min-w-0 bg-brand-500 hover:bg-brand-600"
+                disabled={!!markDoneBlockedReason}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onComplete();
+                }}
+                onPointerDown={(e) => e.stopPropagation()}
+                data-testid={`complete-${feature.id}`}
+              >
+                <CheckCircle2 className="w-3 h-3 mr-1 shrink-0" />
+                <span className="truncate">Mark done</span>
+              </Button>
+            </span>
+          )}
+          {onArchive && (
             <Button
-              variant="default"
+              variant="secondary"
               size="sm"
-              className="flex-1 h-7 text-xs min-w-0 bg-brand-500 hover:bg-brand-600"
+              className="h-7 text-xs px-2 shrink-0"
+              title="Archive: hide from the board; its state stays the same"
               onClick={(e) => {
                 e.stopPropagation();
-                onComplete();
+                onArchive();
               }}
               onPointerDown={(e) => e.stopPropagation()}
-              data-testid={`complete-${feature.id}`}
+              data-testid={`archive-${feature.id}`}
+            >
+              <Archive className="w-3 h-3" />
+            </Button>
+          )}
+        </>
+      )}
+      {!isCurrentAutoTask && feature.status === 'done' && (
+        <>
+          {onViewOutput && (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1 h-7 text-xs min-w-0"
+              onClick={(e) => {
+                e.stopPropagation();
+                onViewOutput();
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+              data-testid={`view-output-done-${feature.id}`}
+            >
+              <FileText className="w-3 h-3 mr-1 shrink-0" />
+              <span className="truncate">Logs</span>
+            </Button>
+          )}
+          {onArchive && (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="flex-1 h-7 text-xs min-w-0"
+              onClick={(e) => {
+                e.stopPropagation();
+                onArchive();
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+              data-testid={`archive-${feature.id}`}
             >
               <Archive className="w-3 h-3 mr-1 shrink-0" />
-              <span className="truncate">Complete</span>
+              <span className="truncate">Archive</span>
             </Button>
           )}
         </>
@@ -311,22 +373,17 @@ export const CardActions = memo(function CardActions({
               <span className="truncate">Refine</span>
             </Button>
           )}
-          {/* A human accepting the work sends it to Done, never Verified (ADR 0001). Show Accept if a PR was created, otherwise Mark as Done */}
-          {feature.prUrl && onManualVerify ? (
-            <Button
-              variant="default"
-              size="sm"
-              className="flex-1 h-7 text-[11px]"
-              onClick={(e) => {
-                e.stopPropagation();
-                onManualVerify();
-              }}
-              onPointerDown={(e) => e.stopPropagation()}
-              data-testid={`verify-${feature.id}`}
+          {/* A person accepting is not automated Verify: it never makes the Feature Verified
+              (ADR 0001). It becomes Done once its pull request is merged (ADR 0004). */}
+          {feature.accepted ? (
+            <span
+              className="flex-1 h-7 text-[11px] flex items-center justify-center rounded-md border border-border text-muted-foreground"
+              title={DONE_NEEDS_MERGE_REASON}
+              data-testid={`accepted-${feature.id}`}
             >
               <CheckCircle2 className="w-3 h-3 mr-1" />
-              Accept
-            </Button>
+              Accepted, awaiting merge
+            </span>
           ) : onManualVerify ? (
             <Button
               variant="default"
@@ -337,10 +394,10 @@ export const CardActions = memo(function CardActions({
                 onManualVerify();
               }}
               onPointerDown={(e) => e.stopPropagation()}
-              data-testid={`mark-as-verified-${feature.id}`}
+              data-testid={`accept-${feature.id}`}
             >
               <CheckCircle2 className="w-3 h-3 mr-1" />
-              Mark as Done
+              Accept
             </Button>
           ) : null}
         </>
@@ -350,10 +407,9 @@ export const CardActions = memo(function CardActions({
       {!isCurrentAutoTask &&
         isRunningTask &&
         (feature.status === 'backlog' ||
-          feature.status === 'merge_conflict' ||
+          feature.status === 'conflicted' ||
           feature.status === 'interrupted' ||
-          feature.status === 'failed' ||
-          feature.status === 'ready') && (
+          feature.status === 'failed') && (
           <>
             {onViewOutput && (
               <Button
@@ -399,10 +455,9 @@ export const CardActions = memo(function CardActions({
       {!isCurrentAutoTask &&
         !isRunningTask &&
         (feature.status === 'backlog' ||
-          feature.status === 'merge_conflict' ||
+          feature.status === 'conflicted' ||
           feature.status === 'interrupted' ||
-          feature.status === 'failed' ||
-          feature.status === 'ready') && (
+          feature.status === 'failed') && (
           <>
             <Button
               variant="secondary"
@@ -462,12 +517,12 @@ export const CardActions = memo(function CardActions({
                 onPointerDown={(e) => e.stopPropagation()}
                 data-testid={`make-${feature.id}`}
               >
-                {feature.status === 'merge_conflict' ? (
+                {feature.status === 'conflicted' ? (
                   <RotateCcw className="w-3 h-3 mr-1" />
                 ) : (
                   <PlayCircle className="w-3 h-3 mr-1" />
                 )}
-                {feature.status === 'merge_conflict' ? 'Restart' : 'Make'}
+                {feature.status === 'conflicted' ? 'Restart' : 'Make'}
               </Button>
             )}
           </>

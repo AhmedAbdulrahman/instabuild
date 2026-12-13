@@ -18,6 +18,7 @@ import { useVerifyFeature, useResumeFeature } from '@/hooks/mutations';
 import { truncateDescription } from '@/lib/utils';
 import { getBlockingDependencies } from '@instabuild/dependency-resolver';
 import { getBlockedFeatureInfo } from '@/lib/blocked-feature';
+import { DONE_NEEDS_MERGE_REASON, getMarkDoneBlockedReason } from '@/lib/feature-done';
 import { createLogger } from '@instabuild/utils/logger';
 import {
   markFeatureTransitioning,
@@ -753,19 +754,36 @@ export function useBoardActions({
     [currentProject, resumeFeatureMutation, worktreesEnabled, refuseIfBlocked]
   );
 
-  // A human accepting a Needs Review feature sends it to Done, never Verified:
-  // Verified always means automated checks passed (ADR 0001).
+  // A person accepting a Needs Review feature is not automated Verify: the accept route marks it
+  // accepted and never makes it Verified (ADR 0001). It becomes Done once its pull request is
+  // merged (ADR 0004), at once if it already is.
   const handleManualVerify = useCallback(
-    (feature: Feature) => {
-      persistFeatureUpdate(feature.id, {
-        status: 'done',
-        justFinishedAt: undefined,
-      });
-      toast.success('Feature accepted', {
-        description: `Moved to Done: ${truncateDescription(feature.description)}`,
-      });
+    async (feature: Feature) => {
+      if (!currentProject) return;
+      try {
+        const api = getElectronAPI();
+        const result = await api.features.accept(currentProject.path, feature.id);
+        if (!result.success) {
+          toast.error('Could not accept the feature', {
+            description: result.error || 'An error occurred',
+          });
+          return;
+        }
+        toast.success('Feature accepted', {
+          description: result.done
+            ? `Pull request merged, moved to Done: ${truncateDescription(feature.description)}`
+            : `Done once its pull request is merged: ${truncateDescription(feature.description)}`,
+        });
+      } catch (error) {
+        logger.error('Error accepting feature:', error);
+        toast.error('Could not accept the feature', {
+          description: error instanceof Error ? error.message : 'An error occurred',
+        });
+      } finally {
+        await loadFeatures();
+      }
     },
-    [persistFeatureUpdate]
+    [currentProject, loadFeatures]
   );
 
   const handleMoveBackToInProgress = useCallback(
@@ -902,11 +920,12 @@ export function useBoardActions({
         );
 
         if (result.success) {
-          // Committing is a human accepting the work, not automated verification
-          persistFeatureUpdate(feature.id, { status: 'done' });
+          // Committing saves the work in the branch; it does not change the Feature's state.
+          // Done comes only from a merged pull request (ADR 0004).
           toast.success('Feature committed', {
-            description: `Committed and moved to Done: ${truncateDescription(feature.description)}`,
+            description: `Committed: ${truncateDescription(feature.description)}`,
           });
+          await loadFeatures();
           // Refresh worktree selector to update commit counts
           onWorktreeCreated?.();
         } else {
@@ -927,10 +946,47 @@ export function useBoardActions({
     [currentProject, persistFeatureUpdate, loadFeatures, onWorktreeCreated]
   );
 
+  // "Mark done" only asks the server to check the pull request. It is available only when the
+  // pull request is merged (the card disables it otherwise); the server decides.
   const handleCompleteFeature = useCallback(
+    async (feature: Feature) => {
+      if (!currentProject) return;
+      const blockedReason = getMarkDoneBlockedReason(feature);
+      if (blockedReason) {
+        toast.info('Not done yet', { description: blockedReason });
+        return;
+      }
+      try {
+        const api = getElectronAPI();
+        const result = await api.features.syncPullRequests(currentProject.path, [feature.id]);
+        const isDone = result.features?.some((f) => f.id === feature.id && f.status === 'done');
+        if (isDone) {
+          toast.success('Feature done', {
+            description: `Pull request merged: ${truncateDescription(feature.description)}`,
+          });
+        } else {
+          toast.info('Not done yet', { description: DONE_NEEDS_MERGE_REASON });
+        }
+      } catch (error) {
+        logger.error('Error checking the pull request:', error);
+        toast.error('Could not check the pull request', {
+          description: error instanceof Error ? error.message : 'An error occurred',
+        });
+      } finally {
+        await loadFeatures();
+      }
+    },
+    [currentProject, loadFeatures]
+  );
+
+  // Archiving hides a Feature from the board and changes nothing else about it
+  const handleArchiveFeature = useCallback(
     (feature: Feature) => {
-      persistFeatureUpdate(feature.id, { status: 'done' as const });
-      toast.success('Feature done', {
+      persistFeatureUpdate(feature.id, {
+        archived: true,
+        archivedAt: new Date().toISOString(),
+      });
+      toast.success('Feature archived', {
         description: `Archived: ${truncateDescription(feature.description)}`,
       });
     },
@@ -939,9 +995,8 @@ export function useBoardActions({
 
   const handleUnarchiveFeature = useCallback(
     (feature: Feature) => {
-      // Determine the branch to restore to:
-      // - If the feature had a branch assigned, keep it (preserves worktree context)
-      // - If no branch was assigned, it will show on the primary worktree
+      // Restoring only clears the archive condition: the Feature keeps the state it had
+      // (it is never made Verified by restoring).
       const featureBranch = feature.branchName;
       const branchLabel = featureBranch ?? 'primary worktree';
 
@@ -951,15 +1006,15 @@ export function useBoardActions({
           (projectPath ? isPrimaryWorktreeBranch(projectPath, currentWorktreeBranch) : true)
         : featureBranch === currentWorktreeBranch;
 
-      persistFeatureUpdate(feature.id, { status: 'verified' as const });
+      persistFeatureUpdate(feature.id, { archived: false, archivedAt: undefined });
 
       if (willBeVisibleOnCurrentView) {
         toast.success('Feature restored', {
-          description: `Moved back to verified: ${truncateDescription(feature.description)}`,
+          description: `Restored to the board: ${truncateDescription(feature.description)}`,
         });
       } else {
         toast.success('Feature restored', {
-          description: `Moved back to verified on branch "${branchLabel}": ${truncateDescription(feature.description)}`,
+          description: `Restored on branch "${branchLabel}": ${truncateDescription(feature.description)}`,
         });
       }
     },
@@ -1136,12 +1191,12 @@ export function useBoardActions({
   ]);
 
   const handleArchiveAllVerified = useCallback(async () => {
-    const verifiedFeatures = features.filter((f) => f.status === 'verified');
+    const verifiedFeatures = features.filter((f) => f.status === 'verified' && !f.archived);
     if (verifiedFeatures.length === 0) return;
 
     // Optimistically update all features in the UI immediately
     for (const feature of verifiedFeatures) {
-      updateFeature(feature.id, { status: 'done' as const });
+      updateFeature(feature.id, { archived: true });
     }
 
     // Stop any running features in parallel (non-blocking for the UI)
@@ -1168,7 +1223,8 @@ export function useBoardActions({
         const api = getHttpApiClient();
         const featureIds = verifiedFeatures.map((f) => f.id);
         const result = await api.features.bulkUpdate(currentProject.path, featureIds, {
-          status: 'done' as const,
+          archived: true,
+          archivedAt: new Date().toISOString(),
         });
 
         if (result.success) {
@@ -1317,6 +1373,7 @@ export function useBoardActions({
     handleSendFollowUp,
     handleCommitFeature,
     handleCompleteFeature,
+    handleArchiveFeature,
     handleUnarchiveFeature,
     handleViewOutput,
     handleOutputModalNumberKeyPress,

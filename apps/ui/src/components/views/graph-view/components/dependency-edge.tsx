@@ -16,8 +16,8 @@ export interface DependencyEdgeData {
 }
 
 const getEdgeColor = (sourceStatus?: Feature['status'], targetStatus?: Feature['status']) => {
-  // If source is completed/verified, the dependency is satisfied
-  if (sourceStatus === 'done' || sourceStatus === 'verified') {
+  // Only a Done source satisfies the dependency (Blocked = a dependency that is not Done)
+  if (sourceStatus === 'done') {
     return 'var(--status-success)';
   }
   // If target is in progress, show active color
@@ -71,7 +71,7 @@ export const DependencyEdge = memo(function DependencyEdge(props: EdgeProps) {
       ? getEdgeColor(edgeData.sourceStatus, edgeData.targetStatus)
       : 'var(--border)';
 
-  const isCompleted = edgeData?.sourceStatus === 'done' || edgeData?.sourceStatus === 'verified';
+  const isCompleted = edgeData?.sourceStatus === 'done';
   const isInProgress = edgeData?.targetStatus === 'in_progress';
 
   const handleDelete = (e: React.MouseEvent) => {

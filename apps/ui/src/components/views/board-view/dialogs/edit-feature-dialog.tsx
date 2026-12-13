@@ -208,7 +208,7 @@ export function EditFeatureDialog({
 
     // Validate branch selection for custom mode
     const isBranchSelectorEnabled =
-      editingFeature.status === 'backlog' || editingFeature.status === 'merge_conflict';
+      editingFeature.status === 'backlog' || editingFeature.status === 'conflicted';
     if (isBranchSelectorEnabled && workMode === 'custom' && !editingFeature.branchName?.trim()) {
       toast.error('Please select a branch name');
       return;
@@ -559,7 +559,7 @@ export function EditFeatureDialog({
                 branchCardCounts={branchCardCounts}
                 currentBranch={currentBranch}
                 disabled={
-                  editingFeature.status !== 'backlog' && editingFeature.status !== 'merge_conflict'
+                  editingFeature.status !== 'backlog' && editingFeature.status !== 'conflicted'
                 }
                 testIdPrefix="edit-feature-work-mode"
               />
@@ -630,8 +630,7 @@ export function EditFeatureDialog({
               hotkeyActive={!!editingFeature}
               data-testid="confirm-edit-feature"
               disabled={
-                (editingFeature.status === 'backlog' ||
-                  editingFeature.status === 'merge_conflict') &&
+                (editingFeature.status === 'backlog' || editingFeature.status === 'conflicted') &&
                 workMode === 'custom' &&
                 !editingFeature.branchName?.trim()
               }

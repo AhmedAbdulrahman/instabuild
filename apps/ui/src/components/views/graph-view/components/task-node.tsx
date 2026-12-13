@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock,
   AlertCircle,
+  AlertTriangle,
   Play,
   Pause,
   Eye,
@@ -68,6 +69,30 @@ const statusConfig = {
     borderClass: 'border-[var(--status-success)]',
     bgClass: 'bg-[var(--status-success-bg)]',
   },
+  // The Run ended without a trustworthy result (ADR 0001)
+  failed: {
+    icon: AlertCircle,
+    label: 'Failed',
+    colorClass: 'text-[var(--status-error)]',
+    borderClass: 'border-[var(--status-error)]',
+    bgClass: 'bg-[var(--status-error-bg)]',
+  },
+  // The Run was stopped from outside; waits for a person
+  interrupted: {
+    icon: Pause,
+    label: 'Interrupted',
+    colorClass: 'text-[var(--status-warning)]',
+    borderClass: 'border-[var(--status-warning)]',
+    bgClass: 'bg-[var(--status-warning-bg)]',
+  },
+  // The pull request cannot be merged
+  conflicted: {
+    icon: AlertTriangle,
+    label: 'Conflicted',
+    colorClass: 'text-[var(--status-warning)]',
+    borderClass: 'border-[var(--status-warning)]',
+    bgClass: 'bg-[var(--status-warning-bg)]',
+  },
 };
 
 const priorityConfig = {
@@ -125,11 +150,15 @@ export const TaskNode = memo(function TaskNode({ data, selected }: TaskNodeProps
       ? 'var(--border)'
       : config.borderClass.includes('status-in-progress')
         ? 'var(--status-in-progress)'
-        : config.borderClass.includes('status-waiting')
-          ? 'var(--status-waiting)'
-          : config.borderClass.includes('status-success')
-            ? 'var(--status-success)'
-            : 'var(--border)';
+        : config.borderClass.includes('status-error')
+          ? 'var(--status-error)'
+          : config.borderClass.includes('status-warning')
+            ? 'var(--status-warning)'
+            : config.borderClass.includes('status-waiting')
+              ? 'var(--status-waiting)'
+              : config.borderClass.includes('status-success')
+                ? 'var(--status-success)'
+                : 'var(--border)';
 
   // Get computed border style
   const borderStyle = getCardBorderStyle(cardBorderEnabled, cardBorderOpacity, borderColor);

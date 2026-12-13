@@ -46,6 +46,43 @@ describe('useBoardColumnFeatures', () => {
     vi.restoreAllMocks();
   });
 
+  describe('archive is a condition, not a state', () => {
+    it('keeps archived features off the board whatever their state', () => {
+      const features = [
+        createMockFeature('verified-archived', 'verified', { archived: true }),
+        createMockFeature('done-archived', 'done', { archived: true }),
+        createMockFeature('backlog-archived', 'backlog', { archived: true }),
+        createMockFeature('verified', 'verified'),
+      ];
+
+      const { result } = renderHook(() => useBoardColumnFeatures({ ...defaultProps, features }));
+
+      expect(result.current.columnFeaturesMap.verified.map((f) => f.id)).toEqual(['verified']);
+      expect(result.current.columnFeaturesMap.done).toHaveLength(0);
+      expect(result.current.columnFeaturesMap.backlog).toHaveLength(0);
+    });
+
+    it('lists archived features (any state) in the archive and nothing else', () => {
+      const features = [
+        createMockFeature('a', 'verified', { archived: true }),
+        createMockFeature('b', 'done', { archived: true }),
+        createMockFeature('c', 'done', { archived: false }),
+      ];
+
+      const { result } = renderHook(() => useBoardColumnFeatures({ ...defaultProps, features }));
+
+      expect(result.current.completedFeatures.map((f) => f.id)).toEqual(['a', 'b']);
+    });
+
+    it('shows a merged, unarchived Done feature in the Done column', () => {
+      const features = [createMockFeature('c', 'done', { archived: false })];
+
+      const { result } = renderHook(() => useBoardColumnFeatures({ ...defaultProps, features }));
+
+      expect(result.current.columnFeaturesMap.done.map((f) => f.id)).toEqual(['c']);
+    });
+  });
+
   describe('basic column mapping', () => {
     it('should map backlog features to backlog column', () => {
       const features = [createMockFeature('feat-1', 'backlog')];
@@ -61,8 +98,8 @@ describe('useBoardColumnFeatures', () => {
       expect(result.current.columnFeaturesMap.backlog[0].id).toBe('feat-1');
     });
 
-    it('should map merge_conflict features to backlog column', () => {
-      const features = [createMockFeature('feat-1', 'merge_conflict')];
+    it('should map conflicted features to backlog column', () => {
+      const features = [createMockFeature('feat-1', 'conflicted')];
 
       const { result } = renderHook(() =>
         useBoardColumnFeatures({
@@ -152,8 +189,8 @@ describe('useBoardColumnFeatures', () => {
       expect(result.current.columnFeaturesMap.backlog).toHaveLength(0);
     });
 
-    it('should place running ready features in in_progress', () => {
-      const features = [createMockFeature('feat-1', 'ready')];
+    it('should place running failed features in in_progress', () => {
+      const features = [createMockFeature('feat-1', 'failed')];
 
       const { result } = renderHook(() =>
         useBoardColumnFeatures({
@@ -276,8 +313,8 @@ describe('useBoardColumnFeatures', () => {
       expect(result.current.columnFeaturesMap.backlog[0].id).toBe('feat-normal');
     });
 
-    it('should protect ready status features that are recently completed', () => {
-      const features = [createMockFeature('feat-1', 'ready')];
+    it('should protect failed status features that are recently completed', () => {
+      const features = [createMockFeature('feat-1', 'failed')];
 
       useAppStore.setState({
         recentlyCompletedFeatures: new Set(['feat-1']),
@@ -291,7 +328,7 @@ describe('useBoardColumnFeatures', () => {
         })
       );
 
-      // Should not appear in backlog (ready normally goes to backlog)
+      // Should not appear in backlog (failed normally goes to backlog)
       expect(result.current.columnFeaturesMap.backlog).toHaveLength(0);
     });
 

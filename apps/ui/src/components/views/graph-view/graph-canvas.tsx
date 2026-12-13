@@ -469,6 +469,11 @@ function GraphCanvasInner({
         return 'var(--status-in-progress)';
       case 'needs_review':
         return 'var(--status-waiting)';
+      case 'failed':
+        return 'var(--status-error)';
+      case 'interrupted':
+      case 'conflicted':
+        return 'var(--status-warning)';
       default:
         if (data?.isBlocked) return 'rgb(249, 115, 22)'; // orange-500
         if (data?.error) return 'var(--status-error)';

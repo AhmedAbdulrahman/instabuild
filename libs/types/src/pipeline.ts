@@ -33,20 +33,19 @@ export function isPipelineStatus(status: string | null | undefined): status is P
 /**
  * Every status a Feature can be in (ADR 0001, "Feature states tell the truth").
  *
- * - `backlog`: not yet able to run
- * - `ready`: Auto Mode may start it now
+ * - `backlog`: not started. It is Ready (Auto Mode may start it) unless it is Blocked by a
+ *   dependency that is not Done. Ready and Blocked are worked out, never stored.
  * - `in_progress` / `pipeline_*`: a Run is underway
  * - `needs_review`: finished without automated verification; a human must confirm
  * - `verified`: automated verification passed
  * - `failed`: the Run ended without a trustworthy result (its own fault); partial work kept
  * - `interrupted`: the Run was stopped from outside (a person, a server restart)
- * - `merge_conflict`: the feature's pull request cannot be merged (Conflicted)
+ * - `conflicted`: the feature's pull request cannot be merged (Conflicted)
  * - `done`: confirmed (Verified, or accepted by a human from Needs Review)
  */
 export type FeatureStatusWithPipeline =
   | 'backlog'
-  | 'merge_conflict'
-  | 'ready'
+  | 'conflicted'
   | 'in_progress'
   | 'interrupted'
   | 'failed'
@@ -62,6 +61,9 @@ export type FeatureStatusWithPipeline =
 const LEGACY_FEATURE_STATUSES: Readonly<Record<string, FeatureStatusWithPipeline>> = {
   waiting_approval: 'needs_review',
   completed: 'done',
+  merge_conflict: 'conflicted',
+  // Ready is worked out (a Backlog Feature that is not Blocked), never stored
+  ready: 'backlog',
 };
 
 /**
@@ -81,11 +83,24 @@ export function migrateFeatureStatus<T extends string | undefined>(
  * Rewrite a feature's legacy status in place.
  * @returns true when the status was changed (so the caller can persist it)
  */
-export function migrateLegacyFeatureStatus(feature: { status?: string }): boolean {
+export function migrateLegacyFeatureStatus(feature: {
+  status?: string;
+  archived?: boolean;
+}): boolean {
+  let changed = false;
   const migrated = migrateFeatureStatus(feature.status);
-  if (migrated === feature.status) return false;
-  feature.status = migrated;
-  return true;
+  if (migrated !== feature.status) {
+    feature.status = migrated;
+    changed = true;
+  }
+  // Archive used to be the `done`/`completed` status itself. Before Done meant "Merged",
+  // every Done Feature was one that had been archived, so it stays archived. A Feature that
+  // became Done through a Merge is saved with an explicit `archived` flag and is left alone.
+  if (feature.status === 'done' && feature.archived === undefined) {
+    feature.archived = true;
+    changed = true;
+  }
+  return changed;
 }
 
 export const PIPELINE_SUMMARY_SEPARATOR = '\n\n---\n\n';

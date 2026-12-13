@@ -15,6 +15,10 @@ export const STATUS_FILTER_OPTIONS = [
   'backlog',
   'needs_review',
   'verified',
+  'done',
+  'failed',
+  'interrupted',
+  'conflicted',
 ] as const;
 
 export type StatusFilterValue = (typeof STATUS_FILTER_OPTIONS)[number];
@@ -113,15 +117,11 @@ function getHighlightedEdges(highlightedNodeIds: Set<string>, features: Feature[
 
 /**
  * Gets the effective status of a feature (accounting for running state)
- * Treats completed (archived) as verified
+ * Done is its own status (it means Merged); archiving does not change a Feature's state.
  */
 function getEffectiveStatus(feature: Feature, runningTaskIds: Set<string>): StatusFilterValue {
   if (feature.status === 'in_progress') {
     return runningTaskIds.has(feature.id) ? 'running' : 'paused';
-  }
-  // Group done features with verified ones
-  if (feature.status === 'done') {
-    return 'verified';
   }
   return feature.status as StatusFilterValue;
 }

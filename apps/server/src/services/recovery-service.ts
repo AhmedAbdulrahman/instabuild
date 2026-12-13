@@ -274,16 +274,15 @@ export class RecoveryService {
 
           // Check if the feature should be resumed:
           // 1. Features still in active states (in_progress, pipeline_*) - not yet reconciled
-          // 2. Features in interrupted state - explicitly marked for resume
+          // 2. (Interrupted Features are NOT resumed here: they wait for a person to
+          //    resume them, ADR 0001.)
           // 3. Features that were previously running (from execution state) and are now
           //    in ready/backlog due to reconciliation resetting their status
           const isActiveState =
             feature.status === 'in_progress' ||
-            feature.status === 'interrupted' ||
             (feature.status && feature.status.startsWith('pipeline_'));
           const wasReconciledFromRunning =
-            previouslyRunningIds.has(feature.id) &&
-            (feature.status === 'ready' || feature.status === 'backlog');
+            previouslyRunningIds.has(feature.id) && feature.status === 'backlog';
 
           if (isActiveState || wasReconciledFromRunning) {
             if (await this.contextExists(projectPath, feature.id)) {

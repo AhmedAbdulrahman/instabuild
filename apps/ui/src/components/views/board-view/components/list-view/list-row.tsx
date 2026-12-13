@@ -221,7 +221,7 @@ export const ListRow = memo(function ListRow({
 }: ListRowProps) {
   // A row should display as "actively running" if it's in the runningAutoTasks list
   // AND in an execution-compatible status. However, there's a race window where a feature
-  // is tracked as running but its status hasn't caught up yet (still 'backlog', 'ready',
+  // is tracked as running but its status hasn't caught up yet (still 'backlog',
   // or 'interrupted'). We handle this with isRunningWithStaleStatus.
   const isInExecutionState =
     feature.status === 'in_progress' ||
@@ -232,7 +232,6 @@ export const ListRow = memo(function ListRow({
     isCurrentAutoTask &&
     !isInExecutionState &&
     (feature.status === 'backlog' ||
-      feature.status === 'ready' ||
       feature.status === 'interrupted' ||
       feature.status === 'failed');
   const showRunningVisuals = isActivelyRunning || isRunningWithStaleStatus;

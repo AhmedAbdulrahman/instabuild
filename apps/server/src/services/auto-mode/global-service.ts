@@ -75,7 +75,7 @@ export class GlobalAutoModeService {
         }
         return features.filter(
           (f) =>
-            (f.status === 'backlog' || f.status === 'ready') &&
+            f.status === 'backlog' &&
             (branchName === null
               ? !f.branchName || (primaryBranch && f.branchName === primaryBranch)
               : f.branchName === branchName)

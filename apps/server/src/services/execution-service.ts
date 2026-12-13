@@ -4,6 +4,7 @@
 
 import path from 'path';
 import type { Feature } from '@instabuild/types';
+import { isMemoryEligible } from '../lib/feature-transitions.js';
 import {
   createLogger,
   classifyError,
@@ -240,7 +241,6 @@ ${feature.acceptanceCriteria.trim()}
       if (
         !options?._calledInternally &&
         (feature.status === 'backlog' ||
-          feature.status === 'ready' ||
           feature.status === 'interrupted' ||
           feature.status === 'failed')
       ) {
@@ -298,7 +298,6 @@ ${feature.acceptanceCriteria.trim()}
       if (
         options?._calledInternally &&
         (feature.status === 'backlog' ||
-          feature.status === 'ready' ||
           feature.status === 'interrupted' ||
           feature.status === 'failed')
       ) {
@@ -593,16 +592,20 @@ Please continue from where you left off and complete all remaining tasks. Use th
           const summary = extractSummary(agentOutput);
           if (summary) await this.saveFeatureSummaryFn(projectPath, featureId, summary);
         }
-        if (contextResult.memoryFiles.length > 0 && agentOutput) {
-          await recordMemoryUsage(
-            projectPath,
-            contextResult.memoryFiles,
-            agentOutput,
-            true,
-            secureFs as Parameters<typeof recordMemoryUsage>[4]
-          );
+        // Memory is learned only from Verified Runs (or ones a person accepts later), so
+        // unchecked work cannot teach later agents (ADR 0001).
+        if (isMemoryEligible({ status: finalStatus })) {
+          if (contextResult.memoryFiles.length > 0 && agentOutput) {
+            await recordMemoryUsage(
+              projectPath,
+              contextResult.memoryFiles,
+              agentOutput,
+              true,
+              secureFs as Parameters<typeof recordMemoryUsage>[4]
+            );
+          }
+          await this.recordLearningsFn(projectPath, feature, agentOutput);
         }
-        await this.recordLearningsFn(projectPath, feature, agentOutput);
       } catch {
         /* learnings recording failed */
       }
@@ -667,8 +670,13 @@ Please continue from where you left off and complete all remaining tasks. Use th
             loadErr
           );
         }
-        if (currentStatus !== 'merge_conflict') {
-          await this.updateFeatureStatusFn(projectPath, featureId, fallbackStatus);
+        if (currentStatus !== 'conflicted') {
+          await this.updateFeatureStatusFn(
+            projectPath,
+            featureId,
+            fallbackStatus,
+            fallbackStatus === 'failed' ? errorInfo.message : undefined
+          );
         }
         this.eventBus.emitAutoModeEvent('auto_mode_error', {
           featureId,

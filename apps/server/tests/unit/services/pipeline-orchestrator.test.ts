@@ -765,7 +765,7 @@ describe('PipelineOrchestrator', () => {
       expect(mockUpdateFeatureStatusFn).not.toHaveBeenCalledWith(
         '/test/project',
         'feature-1',
-        'merge_conflict'
+        'conflicted'
       );
     });
 

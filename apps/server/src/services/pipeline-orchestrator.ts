@@ -498,7 +498,7 @@ export class PipelineOrchestrator {
         logger.error(`Pipeline resume failed for ${featureId}:`, error);
         // Don't overwrite Conflicted, which the pull request step may have set
         const currentFeature = await this.featureStateManager.loadFeature(projectPath, featureId);
-        if (currentFeature?.status !== 'merge_conflict') {
+        if (currentFeature?.status !== 'conflicted') {
           await this.updateFeatureStatusFn(projectPath, featureId, fallbackStatus);
         }
         this.eventBus.emitAutoModeEvent('auto_mode_error', {

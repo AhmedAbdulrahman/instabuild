@@ -853,7 +853,7 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
     const primaryBranch = worktrees.find((w) => w.isMain)?.branch || 'main';
     return hookFeatures.reduce(
       (counts, feature) => {
-        if (feature.status !== 'done') {
+        if (!feature.archived) {
           const branch = feature.branchName ?? primaryBranch;
           counts[branch] = (counts[branch] || 0) + 1;
         }
@@ -914,6 +914,7 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
     handleOpenFollowUp,
     handleSendFollowUp,
     handleCompleteFeature,
+    handleArchiveFeature,
     handleUnarchiveFeature,
     handleViewOutput,
     handleOutputModalNumberKeyPress,
@@ -1167,32 +1168,39 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
     isPrimaryWorktreeBranch,
   ]);
 
-  // Handler for bulk verifying multiple features
+  // Handler for bulk accepting multiple Needs Review features. A person accepting is not
+  // automated Verify (ADR 0001): each one goes through the accept route, and becomes Done once
+  // its pull request is merged (ADR 0004).
   const handleBulkVerify = useCallback(async () => {
     if (!currentProject || selectedFeatureIds.size === 0) return;
 
     try {
       const api = getHttpApiClient();
       const featureIds = Array.from(selectedFeatureIds);
-      // A human accepting Needs Review features sends them to Done, never Verified (ADR 0001)
-      const updates = { status: 'done' as const };
+      const results = await Promise.all(
+        featureIds.map((featureId) =>
+          api.features
+            .accept(currentProject.path, featureId)
+            .catch((error: unknown) => ({ success: false as const, error: String(error) }))
+        )
+      );
+      const acceptedCount = results.filter((r) => r.success).length;
+      const failedCount = results.length - acceptedCount;
 
-      // Use bulk update API for efficient batch processing
-      const result = await api.features.bulkUpdate(currentProject.path, featureIds, updates);
-
-      if (result.success) {
-        // Invalidate React Query cache to refetch features with server-updated values
-        loadFeatures();
-        toast.success(`Accepted ${result.updatedCount} features and moved them to Done`);
+      loadFeatures();
+      if (failedCount === 0) {
+        toast.success(`Accepted ${acceptedCount} features`, {
+          description: 'Each becomes Done once its pull request is merged.',
+        });
         exitSelectionMode();
       } else {
-        toast.error('Failed to verify some features', {
-          description: `${result.failedCount} features failed to verify`,
+        toast.error('Failed to accept some features', {
+          description: `${failedCount} features could not be accepted`,
         });
       }
     } catch (error) {
-      logger.error('Bulk verify failed:', error);
-      toast.error('Failed to verify features');
+      logger.error('Bulk accept failed:', error);
+      toast.error('Failed to accept features');
     }
   }, [currentProject, selectedFeatureIds, loadFeatures, exitSelectionMode]);
 
@@ -1632,6 +1640,7 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
     runningAutoTasks: runningAutoTasksAllWorktrees,
     persistFeatureUpdate,
     handleStartImplementation,
+    handleManualVerify,
     stopFeature: autoMode.stopFeature,
   });
 
@@ -1994,6 +2003,7 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
                   onFollowUp: handleOpenFollowUp,
                   onImplement: handleStartImplementation,
                   onComplete: handleCompleteFeature,
+                  onArchive: handleArchiveFeature,
                   onViewPlan: (feature) => setViewPlanFeature(feature),
                   onApprovePlan: handleOpenApprovalDialog,
                   onSpawnTask: (feature) => {
@@ -2015,7 +2025,7 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
                 onToggleFeatureSelection={toggleFeatureSelection}
                 onRowClick={(feature) => {
                   // Running features should always show logs, even if status is
-                  // stale (still 'backlog'/'ready'/'interrupted' during race window)
+                  // stale (still 'backlog'/'interrupted' during race window)
                   const isRunning = runningAutoTasksAllWorktrees.includes(feature.id);
                   if (isBacklogLikeStatus(feature.status) && !isRunning) {
                     setEditingFeature(feature);
@@ -2042,6 +2052,7 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
                 onMoveBackToInProgress={handleMoveBackToInProgress}
                 onFollowUp={handleOpenFollowUp}
                 onComplete={handleCompleteFeature}
+                onArchive={handleArchiveFeature}
                 onImplement={handleStartImplementation}
                 onViewPlan={(feature) => setViewPlanFeature(feature)}
                 onApprovePlan={handleOpenApprovalDialog}

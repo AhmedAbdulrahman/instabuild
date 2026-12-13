@@ -6,7 +6,7 @@ describe('AutoModeServiceFacade', () => {
   describe('isFeatureEligibleForAutoMode', () => {
     it('should include features with pipeline_* status', () => {
       const features: Partial<Feature>[] = [
-        { id: '1', status: 'ready', branchName: 'main' },
+        { id: '1', status: 'backlog', branchName: 'main' },
         { id: '2', status: 'pipeline_testing', branchName: 'main' },
         { id: '3', status: 'in_progress', branchName: 'main' },
         { id: '4', status: 'interrupted', branchName: 'main' },
@@ -20,18 +20,19 @@ describe('AutoModeServiceFacade', () => {
         AutoModeServiceFacade.isFeatureEligibleForAutoMode(f as Feature, branchName, primaryBranch)
       );
 
-      expect(filtered.map((f) => f.id)).toContain('1'); // ready
+      expect(filtered.map((f) => f.id)).toContain('1'); // backlog
       expect(filtered.map((f) => f.id)).toContain('2'); // pipeline_testing
-      expect(filtered.map((f) => f.id)).toContain('4'); // interrupted
+      // Interrupted Features wait for a person; Auto Mode never restarts them (ADR 0001)
+      expect(filtered.map((f) => f.id)).not.toContain('4');
       expect(filtered.map((f) => f.id)).toContain('5'); // backlog
       expect(filtered.map((f) => f.id)).not.toContain('3'); // in_progress
     });
 
     it('should correctly handle main worktree alignment', () => {
       const features: Partial<Feature>[] = [
-        { id: '1', status: 'ready', branchName: undefined },
-        { id: '2', status: 'ready', branchName: 'main' },
-        { id: '3', status: 'ready', branchName: 'other' },
+        { id: '1', status: 'backlog', branchName: undefined },
+        { id: '2', status: 'backlog', branchName: 'main' },
+        { id: '3', status: 'backlog', branchName: 'other' },
       ];
 
       const branchName = null; // main worktree
@@ -46,11 +47,14 @@ describe('AutoModeServiceFacade', () => {
       expect(filtered.map((f) => f.id)).not.toContain('3'); // mismatching branch
     });
 
-    it('should exclude completed, verified, and needs_review statuses', () => {
+    it('should exclude done, verified, needs_review, failed, interrupted and conflicted statuses', () => {
       const features: Partial<Feature>[] = [
         { id: '1', status: 'done', branchName: 'main' },
         { id: '2', status: 'verified', branchName: 'main' },
         { id: '3', status: 'needs_review', branchName: 'main' },
+        { id: '4', status: 'failed', branchName: 'main' },
+        { id: '5', status: 'interrupted', branchName: 'main' },
+        { id: '6', status: 'conflicted', branchName: 'main' },
       ];
 
       const filtered = features.filter((f) =>
@@ -92,8 +96,8 @@ describe('AutoModeServiceFacade', () => {
 
     it('should handle null primaryBranch for main worktree', () => {
       const features: Partial<Feature>[] = [
-        { id: '1', status: 'ready', branchName: undefined },
-        { id: '2', status: 'ready', branchName: 'main' },
+        { id: '1', status: 'backlog', branchName: undefined },
+        { id: '2', status: 'backlog', branchName: 'main' },
       ];
 
       const filtered = features.filter((f) =>

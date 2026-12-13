@@ -26,7 +26,7 @@ const FEATURES_CACHE_PREFIX = 'instabuild:features-cache:';
  * Bump this version whenever the Feature shape changes so stale localStorage
  * entries with incompatible schemas are automatically discarded.
  */
-const FEATURES_CACHE_VERSION = 3;
+const FEATURES_CACHE_VERSION = 4;
 
 /** Maximum number of per-project cache entries to keep in localStorage (LRU). */
 const MAX_FEATURES_CACHE_ENTRIES = 10;
@@ -40,8 +40,7 @@ interface PersistedFeaturesCache {
 
 const STATIC_FEATURE_STATUSES: ReadonlySet<string> = new Set([
   'backlog',
-  'merge_conflict',
-  'ready',
+  'conflicted',
   'in_progress',
   'interrupted',
   'failed',

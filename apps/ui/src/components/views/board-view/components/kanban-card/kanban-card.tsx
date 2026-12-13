@@ -49,6 +49,7 @@ interface KanbanCardProps {
   onFollowUp?: () => void;
   onImplement?: () => void;
   onComplete?: () => void;
+  onArchive?: () => void;
   onViewPlan?: () => void;
   onApprovePlan?: () => void;
   onSpawnTask?: () => void;
@@ -86,6 +87,7 @@ export const KanbanCard = memo(function KanbanCard({
   onFollowUp,
   onImplement,
   onComplete,
+  onArchive,
   onViewPlan,
   onApprovePlan,
   onSpawnTask,
@@ -117,7 +119,7 @@ export const KanbanCard = memo(function KanbanCard({
   // A card should display as "actively running" if it's in the runningAutoTasks list
   // AND in an execution-compatible status. However, there's a race window where a feature
   // is tracked as running (in runningAutoTasks) but its disk/UI status hasn't caught up yet
-  // (still 'backlog', 'ready', or 'interrupted'). In this case, we still want to show
+  // (still 'backlog' or 'interrupted'). In this case, we still want to show
   // running controls (Logs/Stop) and animated border, but not the full "actively running"
   // state that gates all UI behavior.
   const isInExecutionState =
@@ -131,8 +133,7 @@ export const KanbanCard = memo(function KanbanCard({
     !!isCurrentAutoTask &&
     !isInExecutionState &&
     (feature.status === 'backlog' ||
-      feature.status === 'merge_conflict' ||
-      feature.status === 'ready' ||
+      feature.status === 'conflicted' ||
       feature.status === 'interrupted' ||
       feature.status === 'failed');
   // Show running visual treatment for both fully confirmed and stale-status running tasks
@@ -151,10 +152,9 @@ export const KanbanCard = memo(function KanbanCard({
     !isSelectionMode &&
     !isRunningWithStaleStatus &&
     (feature.status === 'backlog' ||
-      feature.status === 'merge_conflict' ||
+      feature.status === 'conflicted' ||
       feature.status === 'interrupted' ||
       feature.status === 'failed' ||
-      feature.status === 'ready' ||
       feature.status === 'needs_review' ||
       feature.status === 'verified' ||
       feature.status.startsWith('pipeline_') ||
@@ -201,7 +201,7 @@ export const KanbanCard = memo(function KanbanCard({
   const isSelectable =
     isSelectionMode &&
     (feature.status === selectionTarget ||
-      (selectionTarget === 'backlog' && feature.status === 'merge_conflict'));
+      (selectionTarget === 'backlog' && feature.status === 'conflicted'));
 
   const wrapperClasses = cn(
     'relative select-none outline-none transition-transform duration-200 ease-out',
@@ -324,6 +324,7 @@ export const KanbanCard = memo(function KanbanCard({
           onFollowUp={onFollowUp}
           onImplement={onImplement}
           onComplete={onComplete}
+          onArchive={onArchive}
           onViewPlan={onViewPlan}
           onApprovePlan={onApprovePlan}
         />

@@ -52,7 +52,7 @@ const RUN_OUTCOME_BADGES = {
 } as const;
 
 export const CardBadges = memo(function CardBadges({ feature }: CardBadgesProps) {
-  const showMergeConflict = feature.status === 'merge_conflict';
+  const showMergeConflict = feature.status === 'conflicted';
   const mergeConflictOffsetClass = feature.priority ? 'left-9' : 'left-2';
   const runOutcome = RUN_OUTCOME_BADGES[feature.status as keyof typeof RUN_OUTCOME_BADGES];
   const syncError = feature.issueSync?.error;
@@ -79,7 +79,7 @@ export const CardBadges = memo(function CardBadges({ feature }: CardBadgesProps)
               </div>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs max-w-[250px]">
-              <p>Merge Conflict: automatic merge failed and requires manual resolution</p>
+              <p>Conflicted: the pull request cannot be merged until the conflict is resolved</p>
             </TooltipContent>
           </Tooltip>
         </div>
@@ -106,6 +106,16 @@ export const CardBadges = memo(function CardBadges({ feature }: CardBadgesProps)
                 <p>{runOutcome.tooltip}</p>
               </TooltipContent>
             </Tooltip>
+          )}
+
+          {/* A Failed Feature shows its error right on the card */}
+          {feature.status === 'failed' && feature.error && (
+            <p
+              className="basis-full text-[11px] leading-snug text-[var(--status-error)] line-clamp-3 break-words"
+              data-testid={`failed-error-${feature.id}`}
+            >
+              {feature.error}
+            </p>
           )}
 
           {/* Jira sync failed: the Run and PR are fine, only the Issue's status was not updated */}

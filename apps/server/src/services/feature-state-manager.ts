@@ -133,8 +133,14 @@ export class FeatureStateManager {
    * @param projectPath - Path to the project
    * @param featureId - ID of the feature to update
    * @param status - New status value
+   * @param error - Why the Run failed (stored only with `failed`)
    */
-  async updateFeatureStatus(projectPath: string, featureId: string, status: string): Promise<void> {
+  async updateFeatureStatus(
+    projectPath: string,
+    featureId: string,
+    status: string,
+    error?: string
+  ): Promise<void> {
     const featureDir = getFeatureDir(projectPath, featureId);
     const featurePath = path.join(featureDir, 'feature.json');
 
@@ -155,6 +161,24 @@ export class FeatureStateManager {
 
       feature.status = status;
       feature.updatedAt = new Date().toISOString();
+
+      // A Failed Feature carries its error so the card can show why; any other state clears it
+      if (status === 'failed') {
+        if (error !== undefined) feature.error = error;
+      } else {
+        delete feature.error;
+      }
+
+      // A person's acceptance applies to the Run they looked at; a new Run starts unaccepted
+      if (status === 'in_progress') {
+        delete feature.accepted;
+        delete feature.acceptedAt;
+      }
+      // Done by a Merge is not archived. Say so explicitly so it is not mistaken for an old
+      // record, where Done itself meant archived (see migrateLegacyFeatureStatus).
+      if (status === 'done' && feature.archived === undefined) {
+        feature.archived = false;
+      }
 
       // Handle justFinishedAt timestamp based on status
       const shouldSetJustFinishedAt = status === 'needs_review';

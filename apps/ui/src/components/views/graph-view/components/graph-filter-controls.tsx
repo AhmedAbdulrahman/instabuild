@@ -16,6 +16,8 @@ import {
   Clock,
   CheckCircle2,
   CircleDot,
+  AlertCircle,
+  AlertTriangle,
   Search,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -39,6 +41,14 @@ const statusDisplayConfig: Record<
     colorClass: 'text-[var(--status-waiting)]',
   },
   verified: { label: 'Verified', icon: CheckCircle2, colorClass: 'text-[var(--status-success)]' },
+  done: { label: 'Done', icon: CheckCircle2, colorClass: 'text-[var(--status-success)]' },
+  failed: { label: 'Failed', icon: AlertCircle, colorClass: 'text-[var(--status-error)]' },
+  interrupted: { label: 'Interrupted', icon: Pause, colorClass: 'text-[var(--status-warning)]' },
+  conflicted: {
+    label: 'Conflicted',
+    icon: AlertTriangle,
+    colorClass: 'text-[var(--status-warning)]',
+  },
 };
 
 interface GraphFilterControlsProps {

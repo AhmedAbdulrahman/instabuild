@@ -95,7 +95,7 @@ describe('RunPullRequestService', () => {
       '/project/.worktrees/add-login',
       'https://github.com/o/r/pull/7'
     );
-    expect(deps.setStatus).toHaveBeenCalledWith('/project', 'feature-1', 'merge_conflict');
+    expect(deps.setStatus).toHaveBeenCalledWith('/project', 'feature-1', 'conflicted');
   });
 
   it('waits for GitHub to compute the mergeable state, then marks Conflicted', async () => {
@@ -107,7 +107,7 @@ describe('RunPullRequestService', () => {
     await open();
 
     expect(deps.getMergeable).toHaveBeenCalledTimes(3);
-    expect(deps.setStatus).toHaveBeenCalledWith('/project', 'feature-1', 'merge_conflict');
+    expect(deps.setStatus).toHaveBeenCalledWith('/project', 'feature-1', 'conflicted');
   });
 
   it('gives up quietly when the mergeable state stays unknown or cannot be read', async () => {

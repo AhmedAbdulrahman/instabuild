@@ -7,6 +7,7 @@ export {
   resolveDependencies,
   DONE_STATUSES,
   isDone,
+  isReady,
   areDependenciesSatisfied,
   getBlockingDependencies,
   createFeatureMap,

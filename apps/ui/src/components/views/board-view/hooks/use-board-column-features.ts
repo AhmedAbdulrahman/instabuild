@@ -217,7 +217,7 @@ export function useBoardColumnFeatures({
       in_progress: [],
       needs_review: [],
       verified: [],
-      done: [], // Done features are shown in the archive modal, not as a column
+      done: [], // Merged Features; archived ones are hidden (shown in the archive modal)
     };
     const featureMap = createFeatureMap(features);
     const runningTaskIds = new Set(runningAutoTasks);
@@ -249,6 +249,9 @@ export function useBoardColumnFeatures({
     const effectiveBranch = currentWorktreeBranch;
 
     filteredFeatures.forEach((f) => {
+      // Archived is a condition, not a state: the Feature keeps its state but is off the board
+      if (f.archived) return;
+
       // If feature has a running agent, always show it in "in_progress"
       const isRunning = runningTaskIds.has(f.id);
 
@@ -332,10 +335,9 @@ export function useBoardColumnFeatures({
       // Filter all items by worktree, including backlog
       // This ensures backlog items with a branch assigned only show in that branch
       //
-      // 'merge_conflict', 'ready', 'interrupted' and 'failed' are backlog-lane statuses that
+      // 'conflicted', 'interrupted' and 'failed' are backlog-lane statuses that
       // don't have dedicated columns:
-      // - 'merge_conflict': Automatic merge failed; user must resolve conflicts before restart
-      // - 'ready': Feature has an approved plan, waiting to be picked up for execution
+      // - 'conflicted': the pull request cannot be merged; a new Run must resolve the conflict
       // - 'interrupted': Run stopped from outside (a person, a server restart)
       // - 'failed': Run ended without a trustworthy result; partial work is kept
       // They display in the backlog column with a status badge on the card, and need the same
@@ -343,8 +345,7 @@ export function useBoardColumnFeatures({
       // backlog when already executing.
       if (
         status === 'backlog' ||
-        status === 'merge_conflict' ||
-        status === 'ready' ||
+        status === 'conflicted' ||
         status === 'interrupted' ||
         status === 'failed'
       ) {
@@ -458,9 +459,9 @@ export function useBoardColumnFeatures({
     [columnFeaturesMap]
   );
 
-  // Memoize completed features for the archive modal
+  // Memoize archived features for the archive modal
   const completedFeatures = useMemo(() => {
-    return features.filter((f) => f.status === 'done');
+    return features.filter((f) => f.archived === true);
   }, [features]);
 
   return {
