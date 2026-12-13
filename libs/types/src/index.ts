@@ -71,6 +71,7 @@ export type {
   PlanSpec,
   ServerVerification,
 } from './feature.js';
+export { ranOnCurrentBranch } from './feature.js';
 
 // Session types
 export type {

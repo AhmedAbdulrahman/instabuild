@@ -62,6 +62,7 @@ import {
   featureChangedNotifier,
 } from '../issue-sources/jira/create-jira-status-sync.js';
 import { createPullRequest } from '../create-pr-service.js';
+import { STAGE_ALL_ARGS, STATUS_ARGS } from '../../lib/commit-pathspec.js';
 import { RunPullRequestService } from '../run-pull-request-service.js';
 import type { OpenPullRequestFn } from '../execution-types.js';
 import type { SettingsService } from '../settings-service.js';
@@ -941,7 +942,7 @@ export class AutoModeServiceFacade {
     }
 
     try {
-      const status = await execGitCommand(['status', '--porcelain'], workDir);
+      const status = await execGitCommand(STATUS_ARGS, workDir);
       if (!status.trim()) {
         return null;
       }
@@ -951,7 +952,7 @@ export class AutoModeServiceFacade {
         feature?.description?.split('\n')[0]?.substring(0, 60) || `Feature ${featureId}`;
       const commitMessage = `feat: ${title}\n\nImplemented by Instabuild auto-mode`;
 
-      await execGitCommand(['add', '-A'], workDir);
+      await execGitCommand(STAGE_ALL_ARGS, workDir);
       await execGitCommand(['commit', '-m', stripAiAttribution(commitMessage)], workDir);
       const hash = await execGitCommand(['rev-parse', 'HEAD'], workDir);
 

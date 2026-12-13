@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { Feature } from '@instabuild/types';
 import {
   DONE_NEEDS_MERGE_REASON,
+  DONE_ON_CURRENT_BRANCH_REASON,
   DONE_NEEDS_PULL_REQUEST_REASON,
   getMarkDoneBlockedReason,
   isAcceptedAwaitingMerge,
@@ -25,9 +26,18 @@ describe('getMarkDoneBlockedReason', () => {
   });
 
   it('blocks it with its own reason when no pull request was opened', () => {
-    expect(getMarkDoneBlockedReason({ status: 'verified' } as Feature)).toBe(
-      DONE_NEEDS_PULL_REQUEST_REASON
+    expect(
+      getMarkDoneBlockedReason({ status: 'verified', branchName: 'feature/x' } as Feature)
+    ).toBe(DONE_NEEDS_PULL_REQUEST_REASON);
+  });
+
+  it('says to accept a Feature that ran on the current branch, which has no pull request', () => {
+    expect(getMarkDoneBlockedReason({ status: 'needs_review' } as Feature)).toBe(
+      DONE_ON_CURRENT_BRANCH_REASON
     );
+    expect(
+      getMarkDoneBlockedReason({ status: 'needs_review', branchName: 'main' } as Feature)
+    ).toBe(DONE_ON_CURRENT_BRANCH_REASON);
   });
 
   it('allows it only once the pull request is merged', () => {

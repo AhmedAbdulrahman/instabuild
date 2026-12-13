@@ -10,6 +10,7 @@ import { exec, execFile } from 'child_process';
 import { promisify } from 'util';
 import { getErrorMessage, logError } from '../common.js';
 import { stripAiAttribution } from '../../../lib/ai-attribution.js';
+import { STAGE_ALL_ARGS, STATUS_ARGS, isInstabuildPath } from '../../../lib/commit-pathspec.js';
 
 const execAsync = promisify(exec);
 const execFileAsync = promisify(execFile);
@@ -32,7 +33,8 @@ export function createCommitHandler() {
       }
 
       // Check for uncommitted changes
-      const { stdout: status } = await execAsync('git status --porcelain', {
+      // Instabuild's own data (.instabuild/) never counts as a change to commit
+      const { stdout: status } = await execFileAsync('git', STATUS_ARGS, {
         cwd: worktreePath,
       });
 
@@ -48,16 +50,17 @@ export function createCommitHandler() {
       }
 
       // Stage changes - either specific files or all changes
-      if (files && files.length > 0) {
+      const selectedFiles = (files ?? []).filter((file) => !isInstabuildPath(file));
+      if (selectedFiles.length > 0) {
         // Reset any previously staged changes first
         await execFileAsync('git', ['reset', 'HEAD'], { cwd: worktreePath }).catch(() => {
           // Ignore errors from reset (e.g., if nothing is staged)
         });
         // Stage only the selected files (args array avoids shell injection)
-        await execFileAsync('git', ['add', ...files], { cwd: worktreePath });
+        await execFileAsync('git', ['add', '--', ...selectedFiles], { cwd: worktreePath });
       } else {
         // Stage all changes (original behavior)
-        await execFileAsync('git', ['add', '-A'], { cwd: worktreePath });
+        await execFileAsync('git', STAGE_ALL_ARGS, { cwd: worktreePath });
       }
 
       // Create commit (pass message as arg to avoid shell injection)

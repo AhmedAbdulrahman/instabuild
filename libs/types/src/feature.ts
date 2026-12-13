@@ -238,3 +238,23 @@ export interface FeatureImportResult {
   /** Whether an existing feature was overwritten */
   wasOverwritten?: boolean;
 }
+
+/** Branches Instabuild never opens a pull request from: they are what pull requests merge into */
+const BASE_BRANCH_NAMES = ['main', 'master'];
+
+/**
+ * Whether a Feature ran on the Project's own checkout instead of a branch of its own.
+ * Such a Feature has nothing to open a pull request from: its changes are already on the
+ * branch the person chose. That is the case when the Feature has no `branchName` at all, or
+ * its `branchName` is the Project's current branch or a base branch (main/master), which is
+ * what "current branch" work mode stores. A Feature that already has a pull request never counts.
+ */
+export function ranOnCurrentBranch(
+  feature: Pick<Feature, 'branchName' | 'pullRequest'>,
+  currentBranch?: string | null
+): boolean {
+  if (feature.pullRequest?.url) return false;
+  const branch = feature.branchName?.trim();
+  if (!branch) return true;
+  return branch === currentBranch || BASE_BRANCH_NAMES.includes(branch);
+}

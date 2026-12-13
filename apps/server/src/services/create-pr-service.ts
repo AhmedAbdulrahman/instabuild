@@ -16,6 +16,8 @@ import {
   isGhCliAvailable,
 } from '../routes/worktree/common.js';
 import { execGitCommand } from '../lib/git.js';
+import { STAGE_ALL_ARGS, STATUS_ARGS } from '../lib/commit-pathspec.js';
+import { explainGhAuthError } from '../lib/gh-auth-error.js';
 import { spawnProcess } from '@instabuild/platform';
 import { updateWorktreePRInfo } from '../lib/worktree-metadata.js';
 import { createLogger } from '@instabuild/utils';
@@ -268,6 +270,17 @@ export async function createPullRequest(
 
   const pushRemote = remote || 'origin';
 
+  // Instabuild never pushes the base branch (ADR 0004). A Feature that ran on the current
+  // branch has no branch of its own, so there is nothing to open a pull request from.
+  const base = baseBranch || 'main';
+  if (branchName === base) {
+    throw new CreatePRError(
+      `A pull request needs a Feature branch, but this Feature is on "${base}", the branch it would merge into. ` +
+        'Run the Feature in an Auto worktree or on a Custom branch to open a pull request.',
+      400
+    );
+  }
+
   // Resolve repository URL, fork workflow, and target remote information.
   // This is needed for both the existing PR check and PR creation.
   // Resolve early so validation errors are caught before any writes.
@@ -292,10 +305,8 @@ export async function createPullRequest(
 
   // Check for uncommitted changes
   logger.debug(`Checking for uncommitted changes in: ${worktreePath}`);
-  const { stdout: status } = await execAsync('git status --porcelain', {
-    cwd: worktreePath,
-    env: execEnv,
-  });
+  // Instabuild's own data (.instabuild/) is never a change to commit
+  const status = await execGitCommand(STATUS_ARGS, worktreePath, execEnv);
   const hasChanges = status.trim().length > 0;
   logger.debug(`Has uncommitted changes: ${hasChanges}`);
   if (hasChanges) {
@@ -310,8 +321,8 @@ export async function createPullRequest(
 
     try {
       // Stage all changes
-      logger.debug(`Running: git add -A`);
-      await execAsync('git add -A', { cwd: worktreePath, env: execEnv });
+      logger.debug(`Running: git ${STAGE_ALL_ARGS.join(' ')}`);
+      await execGitCommand(STAGE_ALL_ARGS, worktreePath, execEnv);
 
       // Create commit — pass message as a separate arg to avoid shell injection
       logger.debug(`Running: git commit`);
@@ -361,7 +372,6 @@ export async function createPullRequest(
   }
 
   // Create PR using gh CLI or provide browser fallback
-  const base = baseBranch || 'main';
   let prUrl: string | null = null;
   let prError: string | null = null;
   let browserUrl: string | null = null;
@@ -490,7 +500,7 @@ export async function createPullRequest(
       } catch (ghError: unknown) {
         // gh CLI failed - check if it's "already exists" error and try to fetch the PR
         const err = ghError as { stderr?: string; message?: string };
-        const errorMessage = err.stderr || err.message || 'PR creation failed';
+        const errorMessage = explainGhAuthError(err.stderr || err.message || 'PR creation failed');
         logger.debug(`gh pr create failed: ${errorMessage}`);
 
         // If error indicates PR already exists, try to fetch it

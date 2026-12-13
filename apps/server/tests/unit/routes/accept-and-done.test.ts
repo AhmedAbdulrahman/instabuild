@@ -82,6 +82,42 @@ describe('accept, verify and Done are separate (ADR 0001, ADR 0004)', () => {
       });
     });
 
+    it('makes a Feature that ran on the current branch Done when accepted', async () => {
+      features.push(feature('current', { status: 'needs_review' }));
+      features.push(feature('on-main', { status: 'needs_review', branchName: 'main' }));
+      features.push(feature('on-head', { status: 'needs_review', branchName: 'trunk' }));
+      const onDone = vi.fn();
+      for (const id of ['current', 'on-main', 'on-head']) {
+        const { req, res } = createMockExpressContext();
+        req.body = { projectPath: PROJECT, featureId: id };
+        await createAcceptHandler(featureLoader, mergeService, {
+          onDone,
+          getProjectBranch: async () => 'trunk',
+        })(req, res);
+        expect((res.json as any).mock.calls[0][0].done).toBe(true);
+        expect(features.find((f) => f.id === id)).toMatchObject({
+          status: 'done',
+          accepted: true,
+          archived: false,
+        });
+      }
+      expect(onDone).toHaveBeenCalledTimes(3);
+    });
+
+    it('still waits for the pull request of a Feature with its own branch', async () => {
+      features.push(feature('own', { status: 'needs_review', branchName: 'feature/own' }));
+      const { req, res } = createMockExpressContext();
+      req.body = { projectPath: PROJECT, featureId: 'own' };
+      await createAcceptHandler(featureLoader, mergeService, {
+        getProjectBranch: async () => 'main',
+      })(req, res);
+      expect((res.json as any).mock.calls[0][0].done).toBe(false);
+      expect(features.find((f) => f.id === 'own')).toMatchObject({
+        status: 'needs_review',
+        accepted: true,
+      });
+    });
+
     it('refuses a Feature that is not in Needs Review', async () => {
       const { req, res } = createMockExpressContext();
       req.body = { projectPath: PROJECT, featureId: 'verified' };

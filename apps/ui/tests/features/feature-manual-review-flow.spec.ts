@@ -151,7 +151,16 @@ test.describe('Feature Manual Review Flow', () => {
       model: 'sonnet',
       thinkingLevel: 'none',
       createdAt: new Date().toISOString(),
+      // A Feature with an open pull request waits for its merge; one that ran on the current
+      // branch (no pull request) becomes Done when accepted. The board shows only the current
+      // branch's Features, so this one has no branch of its own, only a pull request.
       branchName: '',
+      pullRequest: {
+        url: 'https://github.com/example/repo/pull/1',
+        number: 1,
+        state: 'open',
+        at: new Date().toISOString(),
+      },
       priority: 2,
     };
 

@@ -77,11 +77,11 @@ A finished Feature whose pull request cannot be merged because the Project's mai
 _Avoid_: Merge conflict (as a state name), broken, Failed
 
 **Done**:
-A Feature confirmed finished (Verified, or accepted by a human from Needs Review) and Merged. Instabuild sets it only after it sees the pull request merged; no button can make a Feature Done. It is the only state that means a Feature's work is over and in the product.
+A Feature confirmed finished (Verified, or accepted by a human from Needs Review) and Merged. Instabuild sets it only after it sees the pull request merged; no button can make a Feature Done, with one exception: a Feature that ran on the current branch has no pull request, so a person accepting it makes it Done. It is the only state that means a Feature's work is over and in the product.
 _Avoid_: Completed, archived, closed, "done but not merged"
 
 **Merge**:
-A person merging a Feature's pull request into the Project's main branch. Instabuild never merges: it only opens the pull request. A Feature cannot be Done without a Merge, so an opened pull request is not yet one.
+A person merging a Feature's pull request into the Project's main branch. Instabuild never merges: it only opens the pull request. A Feature with its own branch cannot be Done without a Merge, so an opened pull request is not yet one. A Feature that ran on the current branch has nothing to merge.
 _Avoid_: Ship, land, integrate
 
 **Archive**:

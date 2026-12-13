@@ -771,7 +771,7 @@ export function useBoardActions({
         }
         toast.success('Feature accepted', {
           description: result.done
-            ? `Pull request merged, moved to Done: ${truncateDescription(feature.description)}`
+            ? `Moved to Done: ${truncateDescription(feature.description)}`
             : `Done once its pull request is merged: ${truncateDescription(feature.description)}`,
         });
       } catch (error) {

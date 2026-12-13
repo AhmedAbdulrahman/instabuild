@@ -2,6 +2,7 @@
 import { memo } from 'react';
 import { Feature } from '@/store/app-store';
 import { Button } from '@/components/ui/button';
+import { ranOnCurrentBranch } from '@instabuild/types';
 import { DONE_NEEDS_MERGE_REASON, getMarkDoneBlockedReason } from '@/lib/feature-done';
 import {
   Edit,
@@ -375,14 +376,14 @@ export const CardActions = memo(function CardActions({
           )}
           {/* A person accepting is not automated Verify: it never makes the Feature Verified
               (ADR 0001). It becomes Done once its pull request is merged (ADR 0004). */}
-          {feature.accepted ? (
+          {feature.accepted && !ranOnCurrentBranch(feature) ? (
             <span
-              className="flex-1 h-7 text-[11px] flex items-center justify-center rounded-md border border-border text-muted-foreground"
+              className="flex-1 min-w-0 h-7 text-[11px] flex items-center justify-center rounded-md border border-border text-muted-foreground whitespace-nowrap"
               title={DONE_NEEDS_MERGE_REASON}
               data-testid={`accepted-${feature.id}`}
             >
-              <CheckCircle2 className="w-3 h-3 mr-1" />
-              Accepted, awaiting merge
+              <CheckCircle2 className="w-3 h-3 mr-1 shrink-0" />
+              <span className="truncate">Awaiting merge</span>
             </span>
           ) : onManualVerify ? (
             <Button
@@ -394,6 +395,11 @@ export const CardActions = memo(function CardActions({
                 onManualVerify();
               }}
               onPointerDown={(e) => e.stopPropagation()}
+              title={
+                ranOnCurrentBranch(feature)
+                  ? 'Accepting makes this Feature Done: it ran on the current branch, so there is no pull request to merge.'
+                  : undefined
+              }
               data-testid={`accept-${feature.id}`}
             >
               <CheckCircle2 className="w-3 h-3 mr-1" />

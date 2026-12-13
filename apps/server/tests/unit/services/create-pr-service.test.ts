@@ -7,7 +7,7 @@ import {
 } from '../../../src/services/pr-description-service.js';
 import { resolvePrTarget } from '../../../src/services/pr-service.js';
 import { execGitCommand } from '../../../src/lib/git.js';
-import { isGhCliAvailable } from '../../../src/routes/worktree/common.js';
+import { execAsync, isGhCliAvailable } from '../../../src/routes/worktree/common.js';
 import { updateWorktreePRInfo } from '../../../src/lib/worktree-metadata.js';
 
 vi.mock('@instabuild/platform', async (importOriginal) => ({
@@ -70,6 +70,59 @@ describe('createPullRequest', () => {
     vi.mocked(updateWorktreePRInfo).mockResolvedValue(undefined);
     loadContext.mockResolvedValue({ issueReference: { githubIssueNumber: 35 } });
     generate.mockResolvedValue({ title: 'Generated title', body: 'Generated body\n\nCloses #35' });
+  });
+
+  it('refuses before any commit or push when the branch is the base branch', async () => {
+    vi.mocked(execAsync).mockResolvedValueOnce({ stdout: 'main\n', stderr: '' } as never);
+
+    await expect(createPullRequest(params)).rejects.toMatchObject({
+      status: 400,
+      message: expect.stringContaining('needs a Feature branch'),
+    });
+    expect(execGitCommand).not.toHaveBeenCalled();
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it('refuses a custom base branch too', async () => {
+    vi.mocked(execAsync).mockResolvedValueOnce({ stdout: 'develop\n', stderr: '' } as never);
+
+    await expect(createPullRequest({ ...params, baseBranch: 'develop' })).rejects.toMatchObject({
+      status: 400,
+    });
+    expect(execGitCommand).not.toHaveBeenCalled();
+  });
+
+  it('commits without .instabuild and skips the commit when only .instabuild changed', async () => {
+    vi.mocked(execGitCommand).mockImplementation(async (args: string[]) =>
+      args[0] === 'status' ? ' M src/a.ts\n' : ''
+    );
+    spawn.mockResolvedValue({ exitCode: 0, stderr: '', stdout: '[]' });
+    await createPullRequest(params).catch(() => undefined);
+    const calls = vi.mocked(execGitCommand).mock.calls.map((c) => c[0]);
+    expect(calls).toContainEqual(['status', '--porcelain', '--', '.', ':(exclude).instabuild']);
+    expect(calls).toContainEqual(['add', '-A', '--', '.', ':(exclude).instabuild']);
+
+    vi.mocked(execGitCommand).mockClear();
+    vi.mocked(execGitCommand).mockResolvedValue('');
+    await createPullRequest(params).catch(() => undefined);
+    expect(vi.mocked(execGitCommand).mock.calls.map((c) => c[0][0])).not.toContain('commit');
+  });
+
+  it('says a rejected GH_TOKEN is the cause when gh answers 401', async () => {
+    vi.stubEnv('GH_TOKEN', 'ghp_secret_value');
+    try {
+      spawn.mockImplementation(async ({ args }) =>
+        args[1] === 'create'
+          ? { exitCode: 1, stderr: 'HTTP 401: Bad credentials', stdout: '' }
+          : { exitCode: 0, stderr: '', stdout: '[]' }
+      );
+      const result = await createPullRequest(params);
+      expect(result.prError).toContain('GH_TOKEN is set');
+      expect(result.prError).toContain('gh auth login');
+      expect(result.prError).not.toContain('ghp_secret_value');
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('returns an existing PR without generating a description', async () => {

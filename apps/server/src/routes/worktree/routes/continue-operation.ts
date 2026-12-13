@@ -10,8 +10,13 @@
 import type { Request, Response } from 'express';
 import path from 'path';
 import * as fs from 'fs/promises';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 import { getErrorMessage, logError, execAsync } from '../common.js';
+import { STAGE_ALL_ARGS } from '../../../lib/commit-pathspec.js';
 import type { EventEmitter } from '../../../lib/events.js';
+
+const execFileAsync = promisify(execFile);
 
 /**
  * Detect what type of conflict operation is currently in progress
@@ -108,7 +113,7 @@ export function createContinueOperationHandler(events: EventEmitter) {
       }
 
       // Stage all resolved files first
-      await execAsync('git add -A', { cwd: resolvedWorktreePath });
+      await execFileAsync('git', STAGE_ALL_ARGS, { cwd: resolvedWorktreePath });
 
       // Continue the operation
       let continueCommand: string;

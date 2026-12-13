@@ -16,6 +16,7 @@ import { createAcceptHandler } from './routes/accept.js';
 import { createSyncPullRequestsHandler } from './routes/sync-pull-requests.js';
 import { PullRequestMergeService } from '../../services/pull-request-merge-service.js';
 import { createLogger } from '@instabuild/utils';
+import type { Feature } from '@instabuild/types';
 import { createBulkUpdateHandler } from './routes/bulk-update.js';
 import { createBulkDeleteHandler } from './routes/bulk-delete.js';
 import { createDeleteHandler } from './routes/delete.js';
@@ -37,25 +38,28 @@ export function createFeaturesRoutes(
 ): Router {
   const router = Router();
 
+  /** A Feature became Done: tell the board and keep the app spec in step */
+  const onDone = async (projectPath: string, feature: Feature, message: string) => {
+    events?.emit('feature:completed', {
+      featureId: feature.id,
+      featureName: feature.title,
+      projectPath,
+      passes: true,
+      message,
+      executionMode: 'manual',
+    });
+    try {
+      await featureLoader.syncFeatureToAppSpec(projectPath, feature);
+    } catch (error) {
+      createLogger('features/merge').warn('Failed to sync feature to app_spec.txt:', error);
+    }
+  };
+
   const mergeService = new PullRequestMergeService({
     getAll: (projectPath) => featureLoader.getAll(projectPath),
     update: (projectPath, featureId, updates) =>
       featureLoader.update(projectPath, featureId, updates),
-    onDone: async (projectPath, feature) => {
-      events?.emit('feature:completed', {
-        featureId: feature.id,
-        featureName: feature.title,
-        projectPath,
-        passes: true,
-        message: 'Pull request merged',
-        executionMode: 'manual',
-      });
-      try {
-        await featureLoader.syncFeatureToAppSpec(projectPath, feature);
-      } catch (error) {
-        createLogger('features/merge').warn('Failed to sync feature to app_spec.txt:', error);
-      }
-    },
+    onDone: (projectPath, feature) => onDone(projectPath, feature, 'Pull request merged'),
   });
 
   router.post(
@@ -82,7 +86,10 @@ export function createFeaturesRoutes(
   router.post(
     '/accept',
     validatePathParams('projectPath'),
-    createAcceptHandler(featureLoader, mergeService)
+    createAcceptHandler(featureLoader, mergeService, {
+      onDone: (projectPath, feature) =>
+        onDone(projectPath, feature, 'Accepted on the current branch'),
+    })
   );
   router.post(
     '/sync-pull-requests',

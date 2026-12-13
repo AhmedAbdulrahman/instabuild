@@ -11,6 +11,7 @@ import { createLogger } from '@instabuild/utils';
 import { spawnProcess } from '@instabuild/platform';
 import type { Feature, FeaturePullRequest } from '@instabuild/types';
 import { execEnv } from '../routes/worktree/common.js';
+import { explainGhAuthError } from '../lib/gh-auth-error.js';
 
 const logger = createLogger('PullRequestMerge');
 
@@ -31,7 +32,7 @@ export async function getPullRequestHostState(
     env: execEnv,
   });
   if (result.exitCode !== 0) {
-    throw new Error(result.stderr || result.stdout || 'gh pr view failed');
+    throw new Error(explainGhAuthError(result.stderr || result.stdout || 'gh pr view failed'));
   }
   const parsed = JSON.parse(result.stdout) as { state?: string; mergedAt?: string | null };
   const state = String(parsed.state ?? '').toUpperCase();

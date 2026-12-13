@@ -1190,7 +1190,8 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
       loadFeatures();
       if (failedCount === 0) {
         toast.success(`Accepted ${acceptedCount} features`, {
-          description: 'Each becomes Done once its pull request is merged.',
+          description:
+            'Features that ran on the current branch are Done; the rest become Done once their pull request is merged.',
         });
         exitSelectionMode();
       } else {

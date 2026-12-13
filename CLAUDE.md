@@ -10,8 +10,10 @@ Instabuild is an autonomous AI development studio built as an npm workspace mono
 
 ```bash
 # Development
-npm run dev                 # Interactive launcher (choose web or electron)
-npm run dev:web             # Web browser mode (localhost:3007)
+npm run dev                 # Interactive launcher (choose web or electron): starts the server AND the UI
+npm run dev:full            # Server (3008) and web UI (3007) together, without the launcher
+npm run dev:server          # Server only (localhost:3008)
+npm run dev:web             # Web UI only (localhost:3007); needs `npm run dev:server` running too
 npm run dev:electron        # Desktop app mode
 npm run dev:electron:debug  # Desktop with DevTools open
 
