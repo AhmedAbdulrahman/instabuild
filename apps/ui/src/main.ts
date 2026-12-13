@@ -32,6 +32,7 @@ import { createWindow } from './electron/windows/main-window';
 import { startStaticServer, stopStaticServer } from './electron/server/static-server';
 import { startServer, waitForServer, stopServer } from './electron/server/backend-server';
 import { registerAllHandlers } from './electron/ipc';
+import { resolveUserDataDir } from './electron/legacy-user-data';
 
 const logger = createLogger('Electron');
 
@@ -55,6 +56,23 @@ if (process.platform === 'linux') {
   app.commandLine.appendSwitch('ozone-platform-hint', 'auto');
 }
 
+// Production: pick the userData folder and migrate the pre-rename one BEFORE anything
+// (IPC handlers, the backend server, Chromium storage) reads or writes the store.
+// Runs synchronously at startup, before app.whenReady().
+let packagedUserDataPath: string | undefined;
+if (app.isPackaged) {
+  try {
+    const resolution = resolveUserDataDir(app.getPath('appData'), {
+      log: { info: (m) => logger.info(m), warn: (m) => logger.warn(m) },
+    });
+    app.setPath('userData', resolution.dir);
+    packagedUserDataPath = resolution.dir;
+    logger.info(`[PRODUCTION] userData path set to: ${resolution.dir} (${resolution.outcome})`);
+  } catch (error) {
+    logger.warn('[PRODUCTION] Failed to set userData path:', (error as Error).message);
+  }
+}
+
 // Register IPC handlers
 registerAllHandlers();
 
@@ -67,28 +85,15 @@ app.on('before-quit', handleBeforeQuit);
  * Handle app.whenReady()
  */
 async function handleAppReady(): Promise<void> {
-  // In production, use Automaker dir in appData for app isolation
+  // In production, use the Instabuild dir in appData for app isolation
   // In development, use project root for shared data between Electron and web mode
   let userDataPathToUse: string;
 
   if (app.isPackaged) {
-    // Production: Ensure userData path is consistent so files land in Automaker dir
-    try {
-      const desiredUserDataPath = path.join(app.getPath('appData'), 'Automaker');
-
-      if (app.getPath('userData') !== desiredUserDataPath) {
-        app.setPath('userData', desiredUserDataPath);
-        logger.info('[PRODUCTION] userData path set to:', desiredUserDataPath);
-      }
-
-      userDataPathToUse = desiredUserDataPath;
-    } catch (error) {
-      logger.warn('[PRODUCTION] Failed to set userData path:', (error as Error).message);
-      userDataPathToUse = app.getPath('userData');
-    }
+    userDataPathToUse = packagedUserDataPath ?? app.getPath('userData');
   } else {
     // Development: Explicitly set userData to project root for shared data between Electron and web
-    // This OVERRIDES Electron's default userData path (~/.config/Automaker)
+    // This OVERRIDES Electron's default userData path (the OS default)
     // __dirname is apps/ui/dist-electron, so go up to get project root
     const projectRoot = path.join(__dirname, '../../..');
     userDataPathToUse = path.join(projectRoot, 'data');

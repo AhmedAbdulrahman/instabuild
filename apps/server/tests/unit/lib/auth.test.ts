@@ -306,7 +306,7 @@ describe('auth.ts', () => {
       const { getSessionCookieName } = await import('@/lib/auth.js');
       const name = getSessionCookieName();
 
-      expect(name).toBe('automaker_session');
+      expect(name).toBe('instabuild_session');
     });
   });
 

@@ -14,13 +14,14 @@ import crypto from 'crypto';
 import path from 'path';
 import * as secureFs from './secure-fs.js';
 import { createLogger } from '@instabuild/utils';
+import { LEGACY_SESSION_COOKIE_NAME } from './legacy-user-data.js';
 
 const logger = createLogger('Auth');
 
 const DATA_DIR = process.env.DATA_DIR || './data';
 const API_KEY_FILE = path.join(DATA_DIR, '.api-key');
 const SESSIONS_FILE = path.join(DATA_DIR, '.sessions');
-const SESSION_COOKIE_NAME = 'automaker_session';
+const SESSION_COOKIE_NAME = 'instabuild_session';
 const SESSION_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const WS_TOKEN_MAX_AGE_MS = 5 * 60 * 1000; // 5 minutes for WebSocket connection tokens
 
@@ -365,7 +366,8 @@ function checkAuthentication(
   }
 
   // Check for session cookie (web mode)
-  const sessionToken = cookies[SESSION_COOKIE_NAME];
+  // Fall back to the pre-rename cookie so existing web logins keep working
+  const sessionToken = cookies[SESSION_COOKIE_NAME] ?? cookies[LEGACY_SESSION_COOKIE_NAME];
   if (sessionToken && validateSession(sessionToken)) {
     return { authenticated: true };
   }

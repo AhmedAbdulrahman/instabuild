@@ -388,9 +388,8 @@ eventHookService.initialize(events, settingsService, eventHistoryService, featur
 // Initialize services
 (async () => {
   // Migrate settings from legacy Electron userData location if needed
-  // This handles users upgrading from versions that stored settings in ~/.config/Automaker (Linux),
-  // ~/Library/Application Support/Automaker (macOS), or %APPDATA%\Automaker (Windows)
-  // to the new shared ./data directory
+  // This handles users upgrading from versions that stored settings in the old per-OS
+  // Electron userData folder (see lib/legacy-user-data.ts) to the new shared ./data directory
   try {
     const migrationResult = await settingsService.migrateFromLegacyElectronPath();
     if (migrationResult.migrated) {

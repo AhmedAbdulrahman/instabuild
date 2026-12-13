@@ -37,7 +37,7 @@ async function getDefaultDocumentsPath(): Promise<string | null> {
     // Note: The HTTP client's getPath returns incorrect Unix-style paths for 'documents'
     if (typeof window !== 'undefined' && window.electronAPI?.getPath) {
       const documentsPath = await window.electronAPI.getPath('documents');
-      return joinPath(documentsPath, 'Automaker');
+      return joinPath(documentsPath, 'Instabuild');
     }
 
     // In web mode (no Electron), we can't access the user's Documents folder

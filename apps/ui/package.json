@@ -9,7 +9,7 @@
   },
   "author": "Instabuild Team",
   "license": "SEE LICENSE IN LICENSE",
-  "desktopName": "automaker.desktop",
+  "desktopName": "instabuild.desktop",
   "private": true,
   "engines": {
     "node": ">=22.0.0 <23.0.0"
@@ -169,7 +169,7 @@
     "vite-plugin-electron-renderer": "0.14.6"
   },
   "build": {
-    "appId": "com.automaker.app",
+    "appId": "com.instabuild.app",
     "productName": "Instabuild",
     "artifactName": "${productName}-${version}-${arch}.${ext}",
     "npmRebuild": false,
@@ -268,12 +268,12 @@
       "category": "Development",
       "icon": "public/logo_larger.png",
       "maintainer": "webdevcody@gmail.com",
-      "executableName": "automaker",
+      "executableName": "instabuild",
       "description": "An autonomous AI development studio that helps you build software faster using AI-powered agents",
       "synopsis": "AI-powered autonomous development studio",
       "desktop": {
         "entry": {
-          "Icon": "/opt/Automaker/resources/logo_larger.png"
+          "Icon": "/opt/Instabuild/resources/logo_larger.png"
         }
       }
     },

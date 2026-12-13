@@ -9,6 +9,7 @@
 
 import { createLogger, atomicWriteJson, DEFAULT_BACKUP_COUNT } from '@instabuild/utils';
 import * as secureFs from '../lib/secure-fs.js';
+import { getLegacyElectronUserDataPath } from '../lib/legacy-user-data.js';
 import os from 'os';
 import path from 'path';
 import fs from 'fs/promises';
@@ -1213,37 +1214,10 @@ export class SettingsService {
   }
 
   /**
-   * Get the legacy Electron userData directory path
-   *
-   * Returns the platform-specific path where Electron previously stored settings
-   * before the migration to shared data directories.
-   *
-   * @returns Absolute path to legacy userData directory
-   */
-  private getLegacyElectronUserDataPath(): string {
-    const homeDir = os.homedir();
-
-    switch (process.platform) {
-      case 'darwin':
-        // macOS: ~/Library/Application Support/Automaker
-        return path.join(homeDir, 'Library', 'Application Support', 'Automaker');
-      case 'win32':
-        // Windows: %APPDATA%\Automaker
-        return path.join(
-          process.env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'),
-          'Automaker'
-        );
-      default:
-        // Linux and others: ~/.config/Automaker
-        return path.join(process.env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'Automaker');
-    }
-  }
-
-  /**
    * Migrate entire data directory from legacy Electron userData location to new shared data directory
    *
    * This handles the migration from when Electron stored data in the platform-specific
-   * userData directory (e.g., ~/.config/Automaker) to the new shared ./data directory.
+   * userData directory (e.g., ~/.config/<old app name>) to the new shared ./data directory.
    *
    * Migration only occurs if:
    * 1. The new location does NOT have settings.json
@@ -1264,7 +1238,7 @@ export class SettingsService {
     legacyPath: string;
     errors: string[];
   }> {
-    const legacyPath = this.getLegacyElectronUserDataPath();
+    const legacyPath = getLegacyElectronUserDataPath();
     const migratedFiles: string[] = [];
     const errors: string[] = [];
 
