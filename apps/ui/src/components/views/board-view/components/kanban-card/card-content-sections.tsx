@@ -1,6 +1,7 @@
 // @ts-nocheck - content section prop typing with feature data extraction
 import { memo } from 'react';
-import { Feature } from '@/store/app-store';
+import { Feature, useAppStore } from '@/store/app-store';
+import { shouldShowBranchTag } from '../../utils/worktree-filter';
 import { GitBranch, GitPullRequest, ExternalLink } from 'lucide-react';
 
 interface CardContentSectionsProps {
@@ -12,13 +13,28 @@ export const CardContentSections = memo(function CardContentSections({
   feature,
   useWorktrees,
 }: CardContentSectionsProps) {
+  // In the main view every Feature is shown, so Features with their own Worktree get a branch tag
+  const showBranchTag = useAppStore((state) => {
+    const projectPath = state.currentProject?.path;
+    if (!useWorktrees || !projectPath) return false;
+    const isMain = (state.currentWorktreeByProject[projectPath]?.path ?? null) === null;
+    const primaryBranch = (state.worktreesByProject[projectPath] ?? []).find(
+      (w) => w.isMain
+    )?.branch;
+    return shouldShowBranchTag(feature, { isMain }, primaryBranch ?? null);
+  });
+
   return (
     <>
       {/* Target Branch Display */}
-      {useWorktrees && feature.branchName && (
-        <div className="mb-2 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+      {showBranchTag && (
+        <div className="mb-2 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
           <GitBranch className="w-3 h-3 shrink-0" />
-          <span className="font-mono truncate" title={feature.branchName}>
+          <span
+            className="font-mono truncate"
+            title={feature.branchName}
+            data-testid={`branch-tag-${feature.id}`}
+          >
             {feature.branchName}
           </span>
         </div>

@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import { countFeaturesByBranch } from './board-view/utils/worktree-filter';
 import { useAppStore, Feature, FeatureImagePath } from '@/store/app-store';
 import { useShallow } from 'zustand/react/shallow';
 import { GraphView } from './graph-view';
@@ -117,18 +118,10 @@ export function GraphViewPage() {
   const repoDefaultBranch = worktrees.find((w) => w.isMain)?.branch;
 
   // Branch card counts
-  const branchCardCounts = useMemo(() => {
-    return hookFeatures.reduce(
-      (counts, feature) => {
-        if (!feature.archived) {
-          const branch = (feature.branchName as string | undefined) ?? repoDefaultBranch ?? 'main';
-          counts[branch] = (counts[branch] || 0) + 1;
-        }
-        return counts;
-      },
-      {} as Record<string, number>
-    );
-  }, [hookFeatures, repoDefaultBranch]);
+  const branchCardCounts = useMemo(
+    () => countFeaturesByBranch(hookFeatures, repoDefaultBranch ?? 'main'),
+    [hookFeatures, repoDefaultBranch]
+  );
 
   // Graph worktree selector state
   const [branches, setBranches] = useState<BranchInfo[]>([]);

@@ -14,6 +14,7 @@ import { getElectronAPI } from '@/lib/electron';
 import { getFeatureIssueRef, requestBranchName } from '@/lib/branch-name';
 import { isConnectionError, handleServerOffline, getHttpApiClient } from '@/lib/http-api-client';
 import { toast } from 'sonner';
+import { featureMatchesWorktreeSelection } from '../utils/worktree-filter';
 import { useVerifyFeature, useResumeFeature } from '@/hooks/mutations';
 import { truncateDescription } from '@/lib/utils';
 import { getBlockingDependencies } from '@instabuild/dependency-resolver';
@@ -130,7 +131,6 @@ export function useBoardActions({
   const removeFeature = useAppStore((s) => s.removeFeature);
   const worktreesEnabled = useAppStore((s) => s.useWorktrees);
   const isPrimaryWorktreeBranch = useAppStore((s) => s.isPrimaryWorktreeBranch);
-  const getPrimaryWorktreeBranch = useAppStore((s) => s.getPrimaryWorktreeBranch);
 
   // React Query mutations for feature operations
   const verifyFeatureMutation = useVerifyFeature(currentProject?.path ?? '');
@@ -1001,10 +1001,12 @@ export function useBoardActions({
       const branchLabel = featureBranch ?? 'primary worktree';
 
       // Check if the feature will be visible on the current worktree view
-      const willBeVisibleOnCurrentView = !featureBranch
-        ? !currentWorktreeBranch ||
-          (projectPath ? isPrimaryWorktreeBranch(projectPath, currentWorktreeBranch) : true)
-        : featureBranch === currentWorktreeBranch;
+      const willBeVisibleOnCurrentView = featureMatchesWorktreeSelection(feature, {
+        isMain:
+          !currentWorktreeBranch ||
+          (projectPath ? isPrimaryWorktreeBranch(projectPath, currentWorktreeBranch) : true),
+        branch: currentWorktreeBranch,
+      });
 
       persistFeatureUpdate(feature.id, { archived: false, archivedAt: undefined });
 
@@ -1107,27 +1109,17 @@ export function useBoardActions({
   const handleStartNextFeatures = useCallback(async () => {
     // Filter backlog features by the currently selected worktree branch
     // This ensures "G" only starts features from the filtered list
-    const primaryBranch = projectPath ? getPrimaryWorktreeBranch(projectPath) : null;
-    const backlogFeatures = features.filter((f) => {
-      if (f.status !== 'backlog') return false;
-
-      // Determine the feature's branch (default to primary branch if not set)
-      const featureBranch = f.branchName || primaryBranch || 'main';
-
-      // If no worktree is selected (currentWorktreeBranch is null or matches primary),
-      // show features with no branch or primary branch
-      if (
+    // The main view shows every Feature, so "G" may start any backlog Feature in it; the Feature
+    // runs in its own Worktree (the server derives it from feature.branchName).
+    const selection = {
+      isMain:
         !currentWorktreeBranch ||
-        (projectPath && isPrimaryWorktreeBranch(projectPath, currentWorktreeBranch))
-      ) {
-        return (
-          !f.branchName || (projectPath && isPrimaryWorktreeBranch(projectPath, featureBranch))
-        );
-      }
-
-      // Otherwise, only show features matching the selected worktree branch
-      return featureBranch === currentWorktreeBranch;
-    });
+        (projectPath ? isPrimaryWorktreeBranch(projectPath, currentWorktreeBranch) : false),
+      branch: currentWorktreeBranch,
+    };
+    const backlogFeatures = features.filter(
+      (f) => f.status === 'backlog' && featureMatchesWorktreeSelection(f, selection)
+    );
 
     const availableSlots = useAppStore.getState().maxConcurrency - runningAutoTasks.length;
 
@@ -1187,7 +1179,6 @@ export function useBoardActions({
     currentWorktreeBranch,
     projectPath,
     isPrimaryWorktreeBranch,
-    getPrimaryWorktreeBranch,
   ]);
 
   const handleArchiveAllVerified = useCallback(async () => {

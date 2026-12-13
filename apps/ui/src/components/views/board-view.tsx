@@ -53,6 +53,10 @@ import { useWindowState } from '@/hooks/use-window-state';
 import { BoardHeader } from './board-view/board-header';
 import { KanbanBoard } from './board-view/kanban-board';
 import {
+  countFeaturesByBranch,
+  featureMatchesWorktreeSelection,
+} from './board-view/utils/worktree-filter';
+import {
   AddFeatureDialog,
   AgentOutputModal,
   BacklogPlanDialog,
@@ -849,18 +853,9 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
 
   // Calculate unarchived card counts per branch
   const branchCardCounts = useMemo(() => {
-    // Use primary worktree branch as default for features without branchName
+    // The main branch's count is every unarchived Feature (the main view shows them all)
     const primaryBranch = worktrees.find((w) => w.isMain)?.branch || 'main';
-    return hookFeatures.reduce(
-      (counts, feature) => {
-        if (!feature.archived) {
-          const branch = feature.branchName ?? primaryBranch;
-          counts[branch] = (counts[branch] || 0) + 1;
-        }
-        return counts;
-      },
-      {} as Record<string, number>
-    );
+    return countFeaturesByBranch(hookFeatures, primaryBranch);
   }, [hookFeatures, worktrees]);
 
   // Recovery handler for BoardErrorBoundary: reset worktree selection to main
@@ -1113,29 +1108,14 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
         // Only backlog features
         if (f.status !== 'backlog') return false;
 
-        // Filter by current worktree branch
-        const featureBranch = f.branchName;
-        if (!featureBranch) {
-          // No branch assigned - only selectable on primary worktree
-          return currentWorktreePath === null;
-        }
-        if (currentWorktreeBranch === null) {
-          // Viewing main but branch hasn't been initialized
-          return currentProject?.path
-            ? isPrimaryWorktreeBranch(currentProject.path, featureBranch)
-            : false;
-        }
-        // Match by branch name
-        return featureBranch === currentWorktreeBranch;
+        // Filter by the selected worktree (main selects every Feature)
+        return featureMatchesWorktreeSelection(f, {
+          isMain: currentWorktreePath === null,
+          branch: currentWorktreeBranch,
+        });
       })
       .map((f) => f.id);
-  }, [
-    hookFeatures,
-    currentWorktreePath,
-    currentWorktreeBranch,
-    currentProject?.path,
-    isPrimaryWorktreeBranch,
-  ]);
+  }, [hookFeatures, currentWorktreePath, currentWorktreeBranch]);
 
   // Get needs_review feature IDs in current branch for "Select All"
   const allSelectableNeedsReviewFeatureIds = useMemo(() => {
@@ -1144,29 +1124,14 @@ export function BoardView({ initialFeatureId, initialProjectPath }: BoardViewPro
         // Only needs_review features
         if (f.status !== 'needs_review') return false;
 
-        // Filter by current worktree branch
-        const featureBranch = f.branchName;
-        if (!featureBranch) {
-          // No branch assigned - only selectable on primary worktree
-          return currentWorktreePath === null;
-        }
-        if (currentWorktreeBranch === null) {
-          // Viewing main but branch hasn't been initialized
-          return currentProject?.path
-            ? isPrimaryWorktreeBranch(currentProject.path, featureBranch)
-            : false;
-        }
-        // Match by branch name
-        return featureBranch === currentWorktreeBranch;
+        // Filter by the selected worktree (main selects every Feature)
+        return featureMatchesWorktreeSelection(f, {
+          isMain: currentWorktreePath === null,
+          branch: currentWorktreeBranch,
+        });
       })
       .map((f) => f.id);
-  }, [
-    hookFeatures,
-    currentWorktreePath,
-    currentWorktreeBranch,
-    currentProject?.path,
-    isPrimaryWorktreeBranch,
-  ]);
+  }, [hookFeatures, currentWorktreePath, currentWorktreeBranch]);
 
   // Handler for bulk accepting multiple Needs Review features. A person accepting is not
   // automated Verify (ADR 0001): each one goes through the accept route, and becomes Done once

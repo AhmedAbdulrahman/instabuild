@@ -6,6 +6,7 @@ import {
   getBlockingDependenciesFromMap,
   resolveDependencies,
 } from '@instabuild/dependency-resolver';
+import { featureMatchesWorktreeSelection } from '../utils/worktree-filter';
 
 type ColumnId = Feature['status'];
 
@@ -157,7 +158,7 @@ interface UseBoardColumnFeaturesProps {
   searchQuery: string;
   currentWorktreePath: string | null; // Currently selected worktree path
   currentWorktreeBranch: string | null; // Branch name of the selected worktree (null = main)
-  projectPath: string | null; // Main project path (for main worktree)
+  projectPath?: string | null; // Main project path (no longer needed for filtering)
   sortNewestCardOnTop?: boolean; // When true, sort cards by most recent (createdAt desc) in all columns
 }
 
@@ -168,7 +169,6 @@ export function useBoardColumnFeatures({
   searchQuery,
   currentWorktreePath,
   currentWorktreeBranch,
-  projectPath,
   sortNewestCardOnTop = false,
 }: UseBoardColumnFeaturesProps) {
   // Get recently completed features from store for race condition protection
@@ -239,13 +239,12 @@ export function useBoardColumnFeatures({
         )
       : features;
 
-    // Determine the effective worktree path and branch for filtering
-    // If currentWorktreePath is null, we're on the main worktree
-    // Use the branch name from the selected worktree
-    // If we're selecting main (currentWorktreePath is null), currentWorktreeBranch
-    // should contain the main branch's actual name, defaulting to "main"
-    // If we're selecting a non-main worktree but can't find it, currentWorktreeBranch is null
-    // In that case, we can't do branch-based filtering, so we'll handle it specially below
+    // The main Worktree (currentWorktreePath === null) shows every Feature; any other Worktree
+    // shows only the Features on its own branch.
+    const selection = {
+      isMain: currentWorktreePath === null,
+      branch: currentWorktreeBranch,
+    };
     const effectiveBranch = currentWorktreeBranch;
 
     filteredFeatures.forEach((f) => {
@@ -255,38 +254,8 @@ export function useBoardColumnFeatures({
       // If feature has a running agent, always show it in "in_progress"
       const isRunning = runningTaskIds.has(f.id);
 
-      // Check if feature matches the current worktree by branchName
-      // Features without branchName are considered unassigned (show only on primary worktree)
       const featureBranch = f.branchName;
-
-      let matchesWorktree: boolean;
-      if (!featureBranch) {
-        // No branch assigned - show only on primary worktree
-        const isViewingPrimary = currentWorktreePath === null;
-        matchesWorktree = isViewingPrimary;
-      } else if (effectiveBranch === null) {
-        // We're viewing main but branch hasn't been initialized yet
-        // (worktrees disabled or haven't loaded yet).
-        // Show features assigned to primary worktree's branch.
-        if (projectPath) {
-          const worktrees = useAppStore.getState().worktreesByProject[projectPath] ?? [];
-          if (worktrees.length === 0) {
-            // Worktrees not loaded yet - fallback to showing features on common default branches
-            // This prevents features from disappearing during initial load
-            matchesWorktree =
-              featureBranch === 'main' || featureBranch === 'master' || featureBranch === 'develop';
-          } else {
-            matchesWorktree = useAppStore
-              .getState()
-              .isPrimaryWorktreeBranch(projectPath, featureBranch);
-          }
-        } else {
-          matchesWorktree = false;
-        }
-      } else {
-        // Match by branch name
-        matchesWorktree = featureBranch === effectiveBranch;
-      }
+      const matchesWorktree = featureMatchesWorktreeSelection(f, selection);
 
       // Use the feature's status (fallback to backlog for unknown statuses)
       const status = f.status || 'backlog';
@@ -447,7 +416,6 @@ export function useBoardColumnFeatures({
     searchQuery,
     currentWorktreePath,
     currentWorktreeBranch,
-    projectPath,
     recentlyCompletedFeatures,
     sortNewestCardOnTop,
   ]);
