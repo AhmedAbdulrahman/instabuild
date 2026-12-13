@@ -45,7 +45,6 @@ const E2E_SETTINGS = {
   chatHistoryOpen: false,
   maxConcurrency: 3,
   defaultSkipTests: true,
-  enableDependencyBlocking: true,
   useWorktrees: true,
   defaultPlanningMode: 'skip',
   defaultRequirePlanApproval: false,

@@ -5,11 +5,16 @@
 import type { Request, Response } from 'express';
 import type { AutoModeServiceCompat } from '../../../services/auto-mode/index.js';
 import { createLogger } from '@instabuild/utils';
+import { FeatureLoader } from '../../../services/feature-loader.js';
+import { rejectIfBlocked } from '../../../lib/blocked-feature.js';
 import { getErrorMessage, logError } from '../common.js';
 
 const logger = createLogger('AutoMode');
 
-export function createRunFeatureHandler(autoModeService: AutoModeServiceCompat) {
+export function createRunFeatureHandler(
+  autoModeService: AutoModeServiceCompat,
+  featureLoader: FeatureLoader = new FeatureLoader()
+) {
   return async (req: Request, res: Response): Promise<void> => {
     try {
       const { projectPath, featureId, useWorktrees } = req.body as {
@@ -25,6 +30,9 @@ export function createRunFeatureHandler(autoModeService: AutoModeServiceCompat) 
         });
         return;
       }
+
+      // A Blocked Feature cannot be started early, whatever the client says.
+      if (await rejectIfBlocked(featureLoader, projectPath, featureId, res)) return;
 
       // Note: No concurrency limit check here. Manual feature starts always run
       // immediately and bypass the concurrency limit. Their presence IS counted

@@ -299,7 +299,6 @@ const initialState: AppState = {
   maxConcurrency: DEFAULT_MAX_CONCURRENCY,
   boardViewMode: 'kanban',
   defaultSkipTests: true,
-  enableDependencyBlocking: true,
   enableAiCommitMessages: true,
   mergePostAction: null,
   planUseSelectedWorktreeBranch: true,
@@ -1146,7 +1145,6 @@ export const useAppStore = create<AppState & AppActions>()((set, get) => ({
 
   // Feature Default Settings actions
   setDefaultSkipTests: (skip) => set({ defaultSkipTests: skip }),
-  setEnableDependencyBlocking: (enabled) => set({ enableDependencyBlocking: enabled }),
   setEnableAiCommitMessages: async (enabled) => {
     set({ enableAiCommitMessages: enabled });
     // Sync to server

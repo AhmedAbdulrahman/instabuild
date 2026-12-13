@@ -5,6 +5,7 @@
 import type { Request, Response } from 'express';
 import { FeatureLoader } from '../../../services/feature-loader.js';
 import type { Feature } from '@instabuild/types';
+import { getBlockedInfo } from '../../../lib/blocked-feature.js';
 import { getErrorMessage, logError } from '../common.js';
 
 interface BulkUpdateRequest {
@@ -40,6 +41,10 @@ export function createBulkUpdateHandler(featureLoader: FeatureLoader) {
         return;
       }
 
+      // Moving a Blocked Feature into In Progress would start it early; skip those.
+      const allFeatures =
+        updates.status === 'in_progress' ? await featureLoader.getAll(projectPath) : [];
+
       const results: BulkUpdateResult[] = [];
       const updatedFeatures: Feature[] = [];
 
@@ -50,6 +55,14 @@ export function createBulkUpdateHandler(featureLoader: FeatureLoader) {
         const batchResults = await Promise.all(
           batch.map(async (featureId) => {
             try {
+              const current = allFeatures.find((f) => f.id === featureId);
+              const blocked =
+                current && current.status !== 'in_progress'
+                  ? getBlockedInfo(current, allFeatures)
+                  : null;
+              if (blocked) {
+                return { featureId, success: false as const, error: blocked.message };
+              }
               const updated = await featureLoader.update(projectPath, featureId, updates);
               return { featureId, success: true as const, feature: updated };
             } catch (error) {

@@ -401,38 +401,27 @@ export function useBoardColumnFeatures({
     if (map.backlog.length > 0) {
       const { orderedFeatures } = resolveDependencies(map.backlog);
 
-      // Get all features to check blocking dependencies against
-      const enableDependencyBlocking = useAppStore.getState().enableDependencyBlocking;
-
       // Sort blocked features to the end of the backlog
       // This keeps the dependency order within each group (unblocked/blocked)
-      if (enableDependencyBlocking) {
-        const unblocked: Feature[] = [];
-        const blocked: Feature[] = [];
+      const unblocked: Feature[] = [];
+      const blocked: Feature[] = [];
 
-        for (const f of orderedFeatures) {
-          if (getBlockingDependenciesFromMap(f, featureMap).length > 0) {
-            blocked.push(f);
-          } else {
-            unblocked.push(f);
-          }
-        }
-
-        if (sortNewestCardOnTop) {
-          // Sort each group newest-first while keeping dependency chains nested
-          map.backlog = [
-            ...sortNewestWithDependencies(unblocked),
-            ...sortNewestWithDependencies(blocked),
-          ];
+      for (const f of orderedFeatures) {
+        if (getBlockingDependenciesFromMap(f, featureMap).length > 0) {
+          blocked.push(f);
         } else {
-          map.backlog = [...unblocked, ...blocked];
+          unblocked.push(f);
         }
+      }
+
+      if (sortNewestCardOnTop) {
+        // Sort each group newest-first while keeping dependency chains nested
+        map.backlog = [
+          ...sortNewestWithDependencies(unblocked),
+          ...sortNewestWithDependencies(blocked),
+        ];
       } else {
-        if (sortNewestCardOnTop) {
-          map.backlog = sortNewestWithDependencies(orderedFeatures);
-        } else {
-          map.backlog = orderedFeatures;
-        }
+        map.backlog = [...unblocked, ...blocked];
       }
     }
 

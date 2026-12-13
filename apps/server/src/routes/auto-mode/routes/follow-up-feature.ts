@@ -5,11 +5,16 @@
 import type { Request, Response } from 'express';
 import type { AutoModeServiceCompat } from '../../../services/auto-mode/index.js';
 import { createLogger } from '@instabuild/utils';
+import { FeatureLoader } from '../../../services/feature-loader.js';
+import { rejectIfBlocked } from '../../../lib/blocked-feature.js';
 import { getErrorMessage, logError } from '../common.js';
 
 const logger = createLogger('AutoMode');
 
-export function createFollowUpFeatureHandler(autoModeService: AutoModeServiceCompat) {
+export function createFollowUpFeatureHandler(
+  autoModeService: AutoModeServiceCompat,
+  featureLoader: FeatureLoader = new FeatureLoader()
+) {
   return async (req: Request, res: Response): Promise<void> => {
     try {
       const { projectPath, featureId, prompt, imagePaths, useWorktrees } = req.body as {
@@ -27,6 +32,9 @@ export function createFollowUpFeatureHandler(autoModeService: AutoModeServiceCom
         });
         return;
       }
+
+      // A Blocked Feature cannot be started early, whatever the client says.
+      if (await rejectIfBlocked(featureLoader, projectPath, featureId, res)) return;
 
       // Start follow-up in background
       // followUpFeature derives workDir from feature.branchName

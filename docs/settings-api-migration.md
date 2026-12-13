@@ -98,7 +98,6 @@ const SETTINGS_FIELDS_TO_SYNC = [
   'chatHistoryOpen',
   'maxConcurrency',
   'defaultSkipTests',
-  'enableDependencyBlocking',
   'useWorktrees',
   'defaultPlanningMode',
   'defaultRequirePlanApproval',

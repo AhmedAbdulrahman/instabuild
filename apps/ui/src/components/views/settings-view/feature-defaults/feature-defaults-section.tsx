@@ -5,7 +5,6 @@ import { Input } from '@/components/ui/input';
 import {
   FlaskConical,
   TestTube,
-  AlertCircle,
   Zap,
   ClipboardList,
   FileText,
@@ -30,14 +29,12 @@ type PlanningMode = 'skip' | 'lite' | 'spec' | 'full';
 
 interface FeatureDefaultsSectionProps {
   defaultSkipTests: boolean;
-  enableDependencyBlocking: boolean;
   defaultPlanningMode: PlanningMode;
   defaultRequirePlanApproval: boolean;
   enableAiCommitMessages: boolean;
   defaultFeatureModel: PhaseModelEntry;
   defaultMaxTurns: number;
   onDefaultSkipTestsChange: (value: boolean) => void;
-  onEnableDependencyBlockingChange: (value: boolean) => void;
   onDefaultPlanningModeChange: (value: PlanningMode) => void;
   onDefaultRequirePlanApprovalChange: (value: boolean) => void;
   onEnableAiCommitMessagesChange: (value: boolean) => void;
@@ -47,14 +44,12 @@ interface FeatureDefaultsSectionProps {
 
 export function FeatureDefaultsSection({
   defaultSkipTests,
-  enableDependencyBlocking,
   defaultPlanningMode,
   defaultRequirePlanApproval,
   enableAiCommitMessages,
   defaultFeatureModel,
   defaultMaxTurns,
   onDefaultSkipTestsChange,
-  onEnableDependencyBlockingChange,
   onDefaultPlanningModeChange,
   onDefaultRequirePlanApprovalChange,
   onEnableAiCommitMessagesChange,
@@ -289,34 +284,6 @@ export function FeatureDefaultsSection({
             <p className="text-xs text-muted-foreground/80 leading-relaxed">
               When enabled, new features will use TDD with automated tests. When disabled, features
               will require manual verification.
-            </p>
-          </div>
-        </div>
-
-        {/* Separator */}
-        <div className="border-t border-border/30" />
-
-        {/* Dependency Blocking Setting */}
-        <div className="group flex items-start space-x-3 p-3 rounded-xl hover:bg-accent/30 transition-colors duration-200 -mx-3">
-          <Checkbox
-            id="enable-dependency-blocking"
-            checked={enableDependencyBlocking}
-            onCheckedChange={(checked) => onEnableDependencyBlockingChange(checked === true)}
-            className="mt-1"
-            data-testid="enable-dependency-blocking-checkbox"
-          />
-          <div className="space-y-1.5">
-            <Label
-              htmlFor="enable-dependency-blocking"
-              className="text-foreground cursor-pointer font-medium flex items-center gap-2"
-            >
-              <AlertCircle className="w-4 h-4 text-brand-500" />
-              Enable Dependency Blocking
-            </Label>
-            <p className="text-xs text-muted-foreground/80 leading-relaxed">
-              When enabled, features with incomplete dependencies will show blocked badges and
-              warnings. Auto mode and backlog ordering always respect dependencies regardless of
-              this setting.
             </p>
           </div>
         </div>

@@ -8,6 +8,7 @@ import type { Feature, FeatureStatusWithPipeline } from '@instabuild/types';
 import type { EventEmitter } from '../../../lib/events.js';
 import { getErrorMessage, logError } from '../common.js';
 import { createLogger } from '@instabuild/utils';
+import { rejectIfBlocked, startsRun } from '../../../lib/blocked-feature.js';
 
 const logger = createLogger('features/update');
 
@@ -49,6 +50,14 @@ export function createUpdateHandler(featureLoader: FeatureLoader, events?: Event
       }
       const previousStatus = currentFeature.status as FeatureStatusWithPipeline;
       const newStatus = updates.status as FeatureStatusWithPipeline | undefined;
+
+      // Moving a Blocked Feature into In Progress would start it early.
+      if (
+        startsRun(updates, previousStatus) &&
+        (await rejectIfBlocked(featureLoader, projectPath, featureId, res))
+      ) {
+        return;
+      }
 
       const updated = await featureLoader.update(
         projectPath,

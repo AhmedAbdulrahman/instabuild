@@ -2735,7 +2735,6 @@ export class HttpApiClient implements ElectronAPI {
         chatHistoryOpen: boolean;
         maxConcurrency: number;
         defaultSkipTests: boolean;
-        enableDependencyBlocking: boolean;
         useWorktrees: boolean;
         defaultPlanningMode: string;
         defaultRequirePlanApproval: boolean;

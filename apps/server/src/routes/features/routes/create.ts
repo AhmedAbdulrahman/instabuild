@@ -6,6 +6,7 @@ import type { Request, Response } from 'express';
 import { FeatureLoader } from '../../../services/feature-loader.js';
 import type { EventEmitter } from '../../../lib/events.js';
 import type { Feature } from '@instabuild/types';
+import { getBlockedInfo, sendBlocked } from '../../../lib/blocked-feature.js';
 import { getErrorMessage, logError } from '../common.js';
 
 export function createCreateHandler(featureLoader: FeatureLoader, events?: EventEmitter) {
@@ -22,6 +23,18 @@ export function createCreateHandler(featureLoader: FeatureLoader, events?: Event
           error: 'projectPath and feature are required',
         });
         return;
+      }
+
+      // A new Feature created straight into In Progress is started; it must not be Blocked.
+      if (feature.status === 'in_progress' && feature.dependencies?.length) {
+        const blocked = getBlockedInfo(
+          { id: feature.id ?? '', dependencies: feature.dependencies },
+          await featureLoader.getAll(projectPath)
+        );
+        if (blocked) {
+          sendBlocked(res, blocked);
+          return;
+        }
       }
 
       const created = await featureLoader.create(projectPath, feature);

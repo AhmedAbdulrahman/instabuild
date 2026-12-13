@@ -42,8 +42,6 @@ export function SettingsView() {
     setTheme,
     defaultSkipTests,
     setDefaultSkipTests,
-    enableDependencyBlocking,
-    setEnableDependencyBlocking,
     enableAiCommitMessages,
     setEnableAiCommitMessages,
     useWorktrees,
@@ -180,14 +178,12 @@ export function SettingsView() {
         return (
           <FeatureDefaultsSection
             defaultSkipTests={defaultSkipTests}
-            enableDependencyBlocking={enableDependencyBlocking}
             defaultPlanningMode={defaultPlanningMode}
             defaultRequirePlanApproval={defaultRequirePlanApproval}
             enableAiCommitMessages={enableAiCommitMessages}
             defaultFeatureModel={defaultFeatureModel}
             defaultMaxTurns={defaultMaxTurns}
             onDefaultSkipTestsChange={setDefaultSkipTests}
-            onEnableDependencyBlockingChange={setEnableDependencyBlocking}
             onDefaultPlanningModeChange={setDefaultPlanningMode}
             onDefaultRequirePlanApprovalChange={setDefaultRequirePlanApproval}
             onEnableAiCommitMessagesChange={setEnableAiCommitMessages}

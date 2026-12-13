@@ -160,6 +160,9 @@ export class SettingsService {
       featureTemplates: mergedFeatureTemplates,
     };
 
+    // The removed enableDependencyBlocking setting may linger in old files; drop it.
+    delete (result as unknown as Record<string, unknown>).enableDependencyBlocking;
+
     // Version-based migrations
     const storedVersion = settings.version || 1;
     let needsSave = false;
@@ -1047,10 +1050,6 @@ export class SettingsService {
         maxConcurrency: (appState.maxConcurrency as number) || DEFAULT_MAX_CONCURRENCY,
         defaultSkipTests:
           appState.defaultSkipTests !== undefined ? (appState.defaultSkipTests as boolean) : true,
-        enableDependencyBlocking:
-          appState.enableDependencyBlocking !== undefined
-            ? (appState.enableDependencyBlocking as boolean)
-            : true,
         useWorktrees:
           appState.useWorktrees !== undefined ? (appState.useWorktrees as boolean) : true,
         defaultPlanningMode:

@@ -161,9 +161,8 @@ export const PriorityBadges = memo(function PriorityBadges({
   feature,
   projectPath,
 }: PriorityBadgesProps) {
-  const { enableDependencyBlocking, features } = useAppStore(
+  const { features } = useAppStore(
     useShallow((state) => ({
-      enableDependencyBlocking: state.enableDependencyBlocking,
       features: state.features,
     }))
   );
@@ -174,11 +173,11 @@ export const PriorityBadges = memo(function PriorityBadges({
 
   // Calculate blocking dependencies (if feature is in backlog and has incomplete dependencies)
   const blockingDependencies = useMemo(() => {
-    if (!enableDependencyBlocking || feature.status !== 'backlog') {
+    if (feature.status !== 'backlog') {
       return [];
     }
     return getBlockingDependencies(feature, features);
-  }, [enableDependencyBlocking, feature, features]);
+  }, [feature, features]);
 
   const isJustFinished = useMemo(() => {
     if (!feature.justFinishedAt || feature.status !== 'needs_review' || feature.error) {

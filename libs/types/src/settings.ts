@@ -1268,8 +1268,6 @@ export interface GlobalSettings {
   maxConcurrency: number;
   /** Default: skip tests during feature generation */
   defaultSkipTests: boolean;
-  /** Default: enable dependency blocking */
-  enableDependencyBlocking: boolean;
   /** User's preferred action after a clean merge (null = ask every time) */
   mergePostAction: 'commit' | 'manual' | null;
   /** Default: use git worktrees for feature branches */
@@ -1878,7 +1876,6 @@ export const DEFAULT_GLOBAL_SETTINGS: GlobalSettings = {
   chatHistoryOpen: false,
   maxConcurrency: DEFAULT_MAX_CONCURRENCY,
   defaultSkipTests: true,
-  enableDependencyBlocking: true,
   mergePostAction: null,
   useWorktrees: true,
   defaultPlanningMode: 'skip',

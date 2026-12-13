@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { useVerifyFeature, useResumeFeature } from '@/hooks/mutations';
 import { truncateDescription } from '@/lib/utils';
 import { getBlockingDependencies } from '@instabuild/dependency-resolver';
+import { getBlockedFeatureInfo } from '@/lib/blocked-feature';
 import { createLogger } from '@instabuild/utils/logger';
 import {
   markFeatureTransitioning,
@@ -127,7 +128,6 @@ export function useBoardActions({
   const updateFeature = useAppStore((s) => s.updateFeature);
   const removeFeature = useAppStore((s) => s.removeFeature);
   const worktreesEnabled = useAppStore((s) => s.useWorktrees);
-  const enableDependencyBlocking = useAppStore((s) => s.enableDependencyBlocking);
   const isPrimaryWorktreeBranch = useAppStore((s) => s.isPrimaryWorktreeBranch);
   const getPrimaryWorktreeBranch = useAppStore((s) => s.getPrimaryWorktreeBranch);
 
@@ -262,7 +262,14 @@ export function useBoardActions({
         childDependencies,
         ...restFeatureData
       } = featureData;
-      const initialStatus = requestedStatus || 'backlog';
+      // A new Feature with unfinished dependencies is Blocked, so it cannot start in progress.
+      const blockedOnCreate =
+        requestedStatus === 'in_progress' &&
+        getBlockedFeatureInfo(
+          { id: '', dependencies: featureData.dependencies ?? [] },
+          features
+        ) !== null;
+      const initialStatus = blockedOnCreate ? 'backlog' : requestedStatus || 'backlog';
       const newFeatureData = {
         ...restFeatureData,
         title: titleWasGenerated ? titleForBranch : featureData.title,
@@ -585,6 +592,17 @@ export function useBoardActions({
     [features, runningAutoTasks, stopFeature, removeFeature, persistFeatureDelete, currentProject]
   );
 
+  // Shows the reason and returns true when the Feature is Blocked and must not start.
+  const refuseIfBlocked = useCallback(
+    (feature: Feature): boolean => {
+      const blocked = getBlockedFeatureInfo(feature, features);
+      if (!blocked) return false;
+      toast.error('Feature is Blocked', { description: blocked.message });
+      return true;
+    },
+    [features]
+  );
+
   const handleRunFeature = useCallback(
     async (feature: Feature) => {
       if (!currentProject) {
@@ -620,22 +638,8 @@ export function useBoardActions({
       // be blocked by the auto mode concurrency limit. The concurrency limit only
       // governs how many features the auto-loop picks up automatically.
 
-      // Check for blocking dependencies and show warning if enabled
-      if (enableDependencyBlocking) {
-        const blockingDeps = getBlockingDependencies(feature, features);
-        if (blockingDeps.length > 0) {
-          const depDescriptions = blockingDeps
-            .map((depId) => {
-              const dep = features.find((f) => f.id === depId);
-              return dep ? truncateDescription(dep.description, 40) : depId;
-            })
-            .join(', ');
-
-          toast.warning('Starting feature with incomplete dependencies', {
-            description: `This feature depends on: ${depDescriptions}`,
-          });
-        }
-      }
+      // A Blocked Feature (a dependency is not Done) can never be started early.
+      if (refuseIfBlocked(feature)) return false;
 
       // Skip status update if feature was already created with in_progress status
       // (e.g., via "Make" button which creates directly as in_progress to avoid backlog flash)
@@ -707,7 +711,7 @@ export function useBoardActions({
         return false;
       }
     },
-    [enableDependencyBlocking, features, updateFeature, persistFeatureUpdate, handleRunFeature]
+    [refuseIfBlocked, updateFeature, persistFeatureUpdate, handleRunFeature]
   );
 
   const handleVerifyFeature = useCallback(
@@ -743,9 +747,10 @@ export function useBoardActions({
         logger.error('No current project');
         return;
       }
+      if (refuseIfBlocked(feature)) return;
       resumeFeatureMutation.mutate({ featureId: feature.id, useWorktrees: worktreesEnabled });
     },
-    [currentProject, resumeFeatureMutation, worktreesEnabled]
+    [currentProject, resumeFeatureMutation, worktreesEnabled, refuseIfBlocked]
   );
 
   // A human accepting a Needs Review feature sends it to Done, never Verified:
@@ -765,6 +770,7 @@ export function useBoardActions({
 
   const handleMoveBackToInProgress = useCallback(
     (feature: Feature) => {
+      if (refuseIfBlocked(feature)) return;
       const updates = {
         status: 'in_progress' as const,
         startedAt: new Date().toISOString(),
@@ -774,7 +780,7 @@ export function useBoardActions({
         description: `Moved back to In Progress: ${truncateDescription(feature.description)}`,
       });
     },
-    [persistFeatureUpdate]
+    [persistFeatureUpdate, refuseIfBlocked]
   );
 
   const handleOpenFollowUp = useCallback(
@@ -789,6 +795,8 @@ export function useBoardActions({
 
   const handleSendFollowUp = useCallback(async () => {
     if (!currentProject || !followUpFeature || !followUpPrompt.trim()) return;
+
+    if (refuseIfBlocked(followUpFeature)) return;
 
     const featureId = followUpFeature.id;
     const featureDescription = followUpFeature.description;
@@ -869,6 +877,7 @@ export function useBoardActions({
     setFollowUpImagePaths,
     setFollowUpPreviewMap,
     worktreesEnabled,
+    refuseIfBlocked,
   ]);
 
   const handleCommitFeature = useCallback(
@@ -1089,12 +1098,8 @@ export function useBoardActions({
     // Sort by priority (lower number = higher priority, priority 1 is highest)
     // Features with blocking dependencies are sorted to the end
     const sortedBacklog = [...backlogFeatures].sort((a, b) => {
-      const aBlocked = enableDependencyBlocking
-        ? getBlockingDependencies(a, features).length > 0
-        : false;
-      const bBlocked = enableDependencyBlocking
-        ? getBlockingDependencies(b, features).length > 0
-        : false;
+      const aBlocked = getBlockingDependencies(a, features).length > 0;
+      const bBlocked = getBlockingDependencies(b, features).length > 0;
 
       // Blocked features go to the end
       if (aBlocked && !bBlocked) return 1;
@@ -1105,10 +1110,9 @@ export function useBoardActions({
     });
 
     // Find the first feature without blocking dependencies
-    const featureToStart = sortedBacklog.find((f) => {
-      if (!enableDependencyBlocking) return true;
-      return getBlockingDependencies(f, features).length === 0;
-    });
+    const featureToStart = sortedBacklog.find(
+      (f) => getBlockingDependencies(f, features).length === 0
+    );
 
     if (!featureToStart) {
       toast.info('No eligible features', {
@@ -1129,7 +1133,6 @@ export function useBoardActions({
     projectPath,
     isPrimaryWorktreeBranch,
     getPrimaryWorktreeBranch,
-    enableDependencyBlocking,
   ]);
 
   const handleArchiveAllVerified = useCallback(async () => {
