@@ -3,7 +3,8 @@
  *
  * Shared by the POST /create-pr endpoint and by the end of a Run (Instabuild never merges, it
  * only opens a pull request). Without a body from the user, the PR fills the repository's PR
- * template (if it has one) with AI. The linked Issue of the branch's Feature is always referenced.
+ * template (if it has one) with AI, and a Closes line for the linked Issue is added. A body the user
+ * wrote is kept as is. A PR that already exists for the branch is returned before any AI call.
  */
 
 import {
@@ -137,15 +138,60 @@ async function resolvePRContent(options: {
     }
   }
 
-  return {
-    title,
-    body: stripAiAttribution(
-      ensureIssueReferences(
-        body || `Changes from branch ${branchName}`,
-        context.issueReference ?? {}
-      )
-    ),
-  };
+  // A body the user wrote is theirs: the Issue reference is only added to what Instabuild generates
+  const generatedBody = ensureIssueReferences(
+    body || `Changes from branch ${branchName}`,
+    context.issueReference ?? {}
+  );
+  return { title, body: stripAiAttribution(prBody ? prBody : generatedBody) };
+}
+
+interface ExistingPullRequest {
+  number: number;
+  url: string;
+  title?: string;
+  state?: string;
+  createdAt?: string;
+}
+
+/**
+ * The PR already open (or merged/closed) for the branch, or null. Searches by head branch,
+ * which is more reliable than `gh pr view`. A failed lookup counts as none: creating the PR
+ * then reports the "already exists" case itself.
+ */
+async function findExistingPullRequest(options: {
+  worktreePath: string;
+  branchName: string;
+  headRef: string;
+  upstreamRepo: string | null;
+}): Promise<ExistingPullRequest | null> {
+  const { worktreePath, branchName, headRef, upstreamRepo } = options;
+  logger.debug(`Checking for existing PR for branch: ${branchName} (headRef: ${headRef})`);
+  try {
+    const listArgs = ['pr', 'list'];
+    if (upstreamRepo) {
+      listArgs.push('--repo', upstreamRepo);
+    }
+    listArgs.push('--head', headRef, '--json', 'number,title,url,state,createdAt', '--limit', '1');
+    logger.debug(`Running: gh ${listArgs.join(' ')}`);
+    const listResult = await spawnProcess({
+      command: 'gh',
+      args: listArgs,
+      cwd: worktreePath,
+      env: execEnv,
+    });
+    if (listResult.exitCode !== 0) {
+      throw new Error(
+        `gh pr list failed (exit code ${listResult.exitCode}): ${listResult.stderr || listResult.stdout}`
+      );
+    }
+    const existingPrs = JSON.parse(listResult.stdout);
+    if (Array.isArray(existingPrs) && existingPrs.length > 0) return existingPrs[0];
+    logger.debug(`No existing PR found for branch ${branchName}`);
+  } catch (listError) {
+    logger.debug('gh pr list failed (this is ok, will try to create):', listError);
+  }
+  return null;
 }
 
 /** Move the Jira Issue of each Feature on this branch to In Review */
@@ -316,115 +362,78 @@ export async function createPullRequest(
 
   // Create PR using gh CLI or provide browser fallback
   const base = baseBranch || 'main';
-  const { title, body } = await resolvePRContent({
-    worktreePath,
-    projectPath: effectiveProjectPath,
-    branchName,
-    baseBranch: base,
-    prTitle,
-    prBody,
-    templateId,
-    describeChanges,
-    settingsService,
-    featureLoader,
-  });
   let prUrl: string | null = null;
   let prError: string | null = null;
   let browserUrl: string | null = null;
-  let ghCliAvailable = false;
 
   // Check if gh CLI is available (cross-platform)
-  ghCliAvailable = await isGhCliAvailable();
-
-  // Construct browser URL for PR creation
-  if (repoUrl) {
-    const encodedTitle = encodeURIComponent(title);
-    const encodedBody = encodeURIComponent(body);
-    // Encode base branch and head branch to handle special chars like # or %
-    const encodedBase = encodeURIComponent(base);
-    const encodedBranch = encodeURIComponent(branchName);
-
-    if (upstreamRepo && originOwner) {
-      // Fork workflow (or cross-remote PR): PR to target from push remote
-      browserUrl = `https://github.com/${upstreamRepo}/compare/${encodedBase}...${originOwner}:${encodedBranch}?expand=1&title=${encodedTitle}&body=${encodedBody}`;
-    } else {
-      // Regular repo
-      browserUrl = `${repoUrl}/compare/${encodedBase}...${encodedBranch}?expand=1&title=${encodedTitle}&body=${encodedBody}`;
-    }
-  }
+  const ghCliAvailable = await isGhCliAvailable();
 
   let prNumber: number | undefined;
   let prAlreadyExisted = false;
 
+  // A PR that already exists for the branch is returned as is. This runs before the
+  // description is generated, so reusing a PR never costs an AI call.
+  // For forks/cross-remote, the head parameter needs the owner:branch format.
+  const headRef = upstreamRepo && originOwner ? `${originOwner}:${branchName}` : branchName;
   if (ghCliAvailable) {
-    // First, check if a PR already exists for this branch using gh pr list
-    // This is more reliable than gh pr view as it explicitly searches by branch name
-    // For forks/cross-remote, we need to use owner:branch format for the head parameter
-    const headRef = upstreamRepo && originOwner ? `${originOwner}:${branchName}` : branchName;
-
-    logger.debug(`Checking for existing PR for branch: ${branchName} (headRef: ${headRef})`);
-    try {
-      const listArgs = ['pr', 'list'];
-      if (upstreamRepo) {
-        listArgs.push('--repo', upstreamRepo);
-      }
-      listArgs.push(
-        '--head',
-        headRef,
-        '--json',
-        'number,title,url,state,createdAt',
-        '--limit',
-        '1'
-      );
-      logger.debug(`Running: gh ${listArgs.join(' ')}`);
-      const listResult = await spawnProcess({
-        command: 'gh',
-        args: listArgs,
-        cwd: worktreePath,
-        env: execEnv,
+    const existingPr = await findExistingPullRequest({
+      worktreePath,
+      branchName,
+      headRef,
+      upstreamRepo,
+    });
+    if (existingPr) {
+      logger.info(`PR already exists for branch ${branchName}: PR #${existingPr.number}`);
+      prUrl = existingPr.url;
+      prNumber = existingPr.number;
+      prAlreadyExisted = true;
+      // GitHub CLI returns uppercase states: OPEN, MERGED, CLOSED
+      await updateWorktreePRInfo(effectiveProjectPath, branchName, {
+        number: existingPr.number,
+        url: existingPr.url,
+        title: existingPr.title || prTitle || branchName,
+        state: validatePRState(existingPr.state),
+        createdAt: existingPr.createdAt || new Date().toISOString(),
       });
-      if (listResult.exitCode !== 0) {
-        logger.error(
-          `gh pr list failed with exit code ${listResult.exitCode}: ` +
-            `stderr=${listResult.stderr}, stdout=${listResult.stdout}`
-        );
-        throw new Error(
-          `gh pr list failed (exit code ${listResult.exitCode}): ${listResult.stderr || listResult.stdout}`
-        );
-      }
-      const existingPrOutput = listResult.stdout;
-      logger.debug(`gh pr list output: ${existingPrOutput}`);
+    }
+  }
 
-      const existingPrs = JSON.parse(existingPrOutput);
+  let title = prTitle || branchName;
+  if (!prUrl) {
+    const content = await resolvePRContent({
+      worktreePath,
+      projectPath: effectiveProjectPath,
+      branchName,
+      baseBranch: base,
+      prTitle,
+      prBody,
+      templateId,
+      describeChanges,
+      settingsService,
+      featureLoader,
+    });
+    title = content.title;
+    const body = content.body;
 
-      if (Array.isArray(existingPrs) && existingPrs.length > 0) {
-        const existingPr = existingPrs[0];
-        // PR already exists - use it and store metadata
-        logger.info(`PR already exists for branch ${branchName}: PR #${existingPr.number}`);
-        prUrl = existingPr.url;
-        prNumber = existingPr.number;
-        prAlreadyExisted = true;
+    // Construct browser URL for PR creation
+    if (repoUrl) {
+      const encodedTitle = encodeURIComponent(title);
+      const encodedBody = encodeURIComponent(body);
+      // Encode base branch and head branch to handle special chars like # or %
+      const encodedBase = encodeURIComponent(base);
+      const encodedBranch = encodeURIComponent(branchName);
 
-        // Store the existing PR info in metadata
-        // GitHub CLI returns uppercase states: OPEN, MERGED, CLOSED
-        await updateWorktreePRInfo(effectiveProjectPath, branchName, {
-          number: existingPr.number,
-          url: existingPr.url,
-          title: existingPr.title || title,
-          state: validatePRState(existingPr.state),
-          createdAt: existingPr.createdAt || new Date().toISOString(),
-        });
-        logger.debug(`Stored existing PR info for branch ${branchName}: PR #${existingPr.number}`);
+      if (upstreamRepo && originOwner) {
+        // Fork workflow (or cross-remote PR): PR to target from push remote
+        browserUrl = `https://github.com/${upstreamRepo}/compare/${encodedBase}...${originOwner}:${encodedBranch}?expand=1&title=${encodedTitle}&body=${encodedBody}`;
       } else {
-        logger.debug(`No existing PR found for branch ${branchName}`);
+        // Regular repo
+        browserUrl = `${repoUrl}/compare/${encodedBase}...${encodedBranch}?expand=1&title=${encodedTitle}&body=${encodedBody}`;
       }
-    } catch (listError) {
-      // gh pr list failed - log but continue to try creating
-      logger.debug(`gh pr list failed (this is ok, will try to create):`, listError);
     }
 
-    // Only create a new PR if one doesn't already exist
-    if (!prUrl) {
+    if (ghCliAvailable) {
       try {
         // Build gh pr create args as an array to avoid shell injection on
         // title/body (backticks, $, \ were unsafe with string interpolation)
@@ -531,9 +540,9 @@ export async function createPullRequest(
           prError = errorMessage;
         }
       }
+    } else {
+      prError = 'gh_cli_not_available';
     }
-  } else {
-    prError = 'gh_cli_not_available';
   }
 
   // The PR is open: move the linked Jira Issue to In Review and comment the PR link.
