@@ -304,7 +304,7 @@ export function UsagePopover() {
     return (
       <div
         className={cn(
-          'rounded-xl border bg-card/50 p-4 transition-opacity',
+          'min-w-0 rounded-xl border bg-card/50 p-4 transition-opacity',
           isPrimary ? 'border-border/60 shadow-sm' : 'border-border/40',
           (stale || !isValidPercentage) && 'opacity-50'
         )}
@@ -336,23 +336,28 @@ export function UsagePopover() {
           colorClass={isValidPercentage ? status.bg : 'bg-muted-foreground/30'}
           pacePercentage={pacePercentage}
         />
-        <div className="mt-2 flex items-center justify-between">
+        <div
+          className={cn(
+            'mt-2 flex gap-x-2 gap-y-1',
+            isPrimary ? 'flex-wrap items-center justify-between' : 'flex-col items-start'
+          )}
+        >
           {paceLabel ? (
             <p
               className={cn(
-                'text-[10px] font-medium',
+                'text-[10px] font-medium leading-tight',
                 safePercentage > (pacePercentage ?? 0) ? 'text-orange-500' : 'text-green-500'
               )}
             >
               {paceLabel}
             </p>
-          ) : (
+          ) : isPrimary ? (
             <div />
-          )}
+          ) : null}
           {resetText && (
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              {resetText}
+            <p className="min-w-0 text-[10px] leading-tight text-muted-foreground flex items-start gap-1">
+              <Clock className="w-3 h-3 shrink-0 mt-px" />
+              <span className="break-words">{resetText}</span>
             </p>
           )}
         </div>
