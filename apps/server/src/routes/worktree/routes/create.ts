@@ -266,7 +266,7 @@ export function createCreateHandler(events: EventEmitter, settingsService?: Sett
         );
       }
 
-      // Note: We intentionally do NOT symlink .automaker to worktrees
+      // Note: We intentionally do NOT symlink .instabuild to worktrees
       // Features and config are always accessed from the main project path
       // This avoids symlink loop issues when activating worktrees
 

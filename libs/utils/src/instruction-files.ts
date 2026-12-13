@@ -69,7 +69,7 @@ When instructions disagree, follow them in this order, strongest first:
 
 1. **Instabuild's built-in rules**: the instructions Instabuild gives for this task, such as the required \`<verification>\` report. No Instruction File or Context File can remove or change them.
 2. **Instruction Files**: the repository's own instructions for AI tools (CLAUDE.md, AGENTS.md, Copilot instructions, Cursor rules), whether listed below or loaded by your tool.
-3. **Context Files**: the Project's rules kept by Instabuild in \`.automaker/context/\`.
+3. **Context Files**: the Project's rules kept by Instabuild in \`.instabuild/context/\`.
 `;
 
 const toPosix = (p: string) => p.split(path.sep).join('/');

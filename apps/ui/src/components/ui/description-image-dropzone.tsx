@@ -112,7 +112,7 @@ export function DescriptionImageDropZone({
         if (!api.saveImageToTemp) {
           // Fallback path when saveImageToTemp is not available
           logger.info('Using fallback path for image');
-          return `.automaker/images/${Date.now()}_${filename}`;
+          return `.instabuild/images/${Date.now()}_${filename}`;
         }
 
         // Get projectPath from the store if available

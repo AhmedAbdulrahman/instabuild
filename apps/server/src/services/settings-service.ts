@@ -4,7 +4,7 @@
  * Provides persistent storage for:
  * - Global settings (DATA_DIR/settings.json)
  * - Credentials (DATA_DIR/credentials.json)
- * - Per-project settings ({projectPath}/.automaker/settings.json)
+ * - Per-project settings ({projectPath}/.instabuild/settings.json)
  */
 
 import { createLogger, atomicWriteJson, DEFAULT_BACKUP_COUNT } from '@instabuild/utils';
@@ -18,7 +18,7 @@ import {
   getCredentialsPath,
   getProjectSettingsPath,
   ensureDataDir,
-  ensureAutomakerDir,
+  ensureInstabuildDir,
 } from '@instabuild/platform';
 import type {
   GlobalSettings,
@@ -98,7 +98,7 @@ async function writeSettingsJson(filePath: string, data: unknown): Promise<void>
  * for reliability. Provides three levels of settings:
  * - Global settings: shared preferences in {dataDir}/settings.json
  * - Credentials: sensitive API keys in {dataDir}/credentials.json
- * - Project settings: per-project overrides in {projectPath}/.automaker/settings.json
+ * - Project settings: per-project overrides in {projectPath}/.instabuild/settings.json
  *
  * All operations are atomic (write to temp file, then rename) to prevent corruption.
  * Missing files are treated as empty and return defaults on read.
@@ -110,7 +110,7 @@ export class SettingsService {
   /**
    * Create a new SettingsService instance
    *
-   * @param dataDir - Absolute path to global data directory (e.g., ~/.automaker)
+   * @param dataDir - Absolute path to global data directory (e.g., ~/.instabuild)
    */
   constructor(dataDir: string) {
     this.dataDir = dataDir;
@@ -864,7 +864,7 @@ export class SettingsService {
   /**
    * Get project-specific settings with defaults applied
    *
-   * Reads from {projectPath}/.automaker/settings.json. If file doesn't exist,
+   * Reads from {projectPath}/.instabuild/settings.json. If file doesn't exist,
    * returns defaults. Project settings are optional - missing values fall back
    * to global settings on the UI side.
    *
@@ -884,7 +884,7 @@ export class SettingsService {
   /**
    * Update project-specific settings with partial changes
    *
-   * Performs a deep merge on boardBackground. Creates .automaker directory
+   * Performs a deep merge on boardBackground. Creates .instabuild directory
    * in project if needed. Updates are written atomically.
    *
    * @param projectPath - Absolute path to project directory
@@ -895,7 +895,7 @@ export class SettingsService {
     projectPath: string,
     updates: Partial<ProjectSettings>
   ): Promise<ProjectSettings> {
-    await ensureAutomakerDir(projectPath);
+    await ensureInstabuildDir(projectPath);
     const settingsPath = getProjectSettingsPath(projectPath);
 
     const current = await this.getProjectSettings(projectPath);
@@ -968,7 +968,7 @@ export class SettingsService {
    * Check if project settings file exists
    *
    * @param projectPath - Absolute path to project directory
-   * @returns Promise resolving to true if {projectPath}/.automaker/settings.json exists
+   * @returns Promise resolving to true if {projectPath}/.instabuild/settings.json exists
    */
   async hasProjectSettings(projectPath: string): Promise<boolean> {
     const settingsPath = getProjectSettingsPath(projectPath);

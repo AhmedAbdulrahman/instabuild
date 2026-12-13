@@ -342,7 +342,7 @@ export function InterviewView() {
       }
 
       // Write app_spec.txt with generated content
-      await api.writeFile(`${fullProjectPath}/.automaker/app_spec.txt`, generatedSpec);
+      await api.writeFile(`${fullProjectPath}/.instabuild/app_spec.txt`, generatedSpec);
 
       // Create initial feature in the features folder
       const initialFeature: Feature = {

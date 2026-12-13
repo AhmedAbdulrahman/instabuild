@@ -95,13 +95,13 @@ export async function createTestGitRepo(tempDir: string): Promise<TestRepo> {
   // Ensure branch is named 'main' (handles both new repos and older git versions)
   await execAsync('git branch -M main', { cwd: tmpDir, env: gitEnv });
 
-  // Create .automaker directories
-  const automakerDir = path.join(tmpDir, '.automaker');
-  const featuresDir = path.join(automakerDir, 'features');
+  // Create .instabuild directories
+  const instabuildDir = path.join(tmpDir, '.instabuild');
+  const featuresDir = path.join(instabuildDir, 'features');
   fs.mkdirSync(featuresDir, { recursive: true });
 
   // Create empty categories.json to avoid ENOENT errors in tests
-  fs.writeFileSync(path.join(automakerDir, 'categories.json'), '[]');
+  fs.writeFileSync(path.join(instabuildDir, 'categories.json'), '[]');
 
   return {
     path: tmpDir,
@@ -320,7 +320,7 @@ export function createTestFeature(
   featureId: string,
   featureData: FeatureData
 ): void {
-  const featuresDir = path.join(repoPath, '.automaker', 'features');
+  const featuresDir = path.join(repoPath, '.instabuild', 'features');
   const featureDir = path.join(featuresDir, featureId);
 
   fs.mkdirSync(featureDir, { recursive: true });
@@ -331,7 +331,7 @@ export function createTestFeature(
  * Read a feature file from the test repo
  */
 export function readTestFeature(repoPath: string, featureId: string): FeatureData | null {
-  const featureFilePath = path.join(repoPath, '.automaker', 'features', featureId, 'feature.json');
+  const featureFilePath = path.join(repoPath, '.instabuild', 'features', featureId, 'feature.json');
 
   if (!fs.existsSync(featureFilePath)) {
     return null;
@@ -344,7 +344,7 @@ export function readTestFeature(repoPath: string, featureId: string): FeatureDat
  * List all feature directories in the test repo
  */
 export function listTestFeatures(repoPath: string): string[] {
-  const featuresDir = path.join(repoPath, '.automaker', 'features');
+  const featuresDir = path.join(repoPath, '.instabuild', 'features');
 
   if (!fs.existsSync(featuresDir)) {
     return [];

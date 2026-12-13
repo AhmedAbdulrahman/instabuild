@@ -3,7 +3,7 @@
  *
  * Tests that board background settings are properly saved and loaded when switching projects.
  * This verifies that:
- * 1. Background settings are saved to .automaker/settings.json
+ * 1. Background settings are saved to .instabuild/settings.json
  * 2. Settings are loaded when switching back to a project
  * 3. Background image, opacity, and other settings are correctly restored
  * 4. Settings persist across app restarts (new page loads)
@@ -62,20 +62,20 @@ test.describe('Board Background Persistence', () => {
       fs.writeFileSync(path.join(projectPath, 'README.md'), `# ${name}\n`);
     }
 
-    // Create .automaker directory for project A with background settings
-    const automakerDirA = path.join(projectAPath, '.automaker');
-    fs.mkdirSync(automakerDirA, { recursive: true });
-    fs.mkdirSync(path.join(automakerDirA, 'board'), { recursive: true });
-    fs.mkdirSync(path.join(automakerDirA, 'features'), { recursive: true });
-    fs.mkdirSync(path.join(automakerDirA, 'context'), { recursive: true });
+    // Create .instabuild directory for project A with background settings
+    const instabuildDirA = path.join(projectAPath, '.instabuild');
+    fs.mkdirSync(instabuildDirA, { recursive: true });
+    fs.mkdirSync(path.join(instabuildDirA, 'board'), { recursive: true });
+    fs.mkdirSync(path.join(instabuildDirA, 'features'), { recursive: true });
+    fs.mkdirSync(path.join(instabuildDirA, 'context'), { recursive: true });
 
     // Copy actual background image from test fixtures
-    const backgroundPath = path.join(automakerDirA, 'board', 'background.jpg');
+    const backgroundPath = path.join(instabuildDirA, 'board', 'background.jpg');
     const testImagePath = path.join(__dirname, '..', 'img', 'background.jpg');
     fs.copyFileSync(testImagePath, backgroundPath);
 
     // Create settings.json with board background configuration
-    const settingsPath = path.join(automakerDirA, 'settings.json');
+    const settingsPath = path.join(instabuildDirA, 'settings.json');
     const backgroundSettings = {
       version: 1,
       boardBackground: {
@@ -92,13 +92,13 @@ test.describe('Board Background Persistence', () => {
     };
     fs.writeFileSync(settingsPath, JSON.stringify(backgroundSettings, null, 2));
 
-    // Create minimal .automaker directory for project B (no background)
-    const automakerDirB = path.join(projectBPath, '.automaker');
-    fs.mkdirSync(automakerDirB, { recursive: true });
-    fs.mkdirSync(path.join(automakerDirB, 'features'), { recursive: true });
-    fs.mkdirSync(path.join(automakerDirB, 'context'), { recursive: true });
+    // Create minimal .instabuild directory for project B (no background)
+    const instabuildDirB = path.join(projectBPath, '.instabuild');
+    fs.mkdirSync(instabuildDirB, { recursive: true });
+    fs.mkdirSync(path.join(instabuildDirB, 'features'), { recursive: true });
+    fs.mkdirSync(path.join(instabuildDirB, 'context'), { recursive: true });
     fs.writeFileSync(
-      path.join(automakerDirB, 'settings.json'),
+      path.join(instabuildDirB, 'settings.json'),
       JSON.stringify({ version: 1 }, null, 2)
     );
 
@@ -452,19 +452,19 @@ test.describe('Board Background Persistence', () => {
       JSON.stringify({ name: projectName, version: '1.0.0' }, null, 2)
     );
 
-    // Create .automaker with background settings
-    const automakerDir = path.join(projectPath, '.automaker');
-    fs.mkdirSync(automakerDir, { recursive: true });
-    fs.mkdirSync(path.join(automakerDir, 'board'), { recursive: true });
-    fs.mkdirSync(path.join(automakerDir, 'features'), { recursive: true });
-    fs.mkdirSync(path.join(automakerDir, 'context'), { recursive: true });
+    // Create .instabuild with background settings
+    const instabuildDir = path.join(projectPath, '.instabuild');
+    fs.mkdirSync(instabuildDir, { recursive: true });
+    fs.mkdirSync(path.join(instabuildDir, 'board'), { recursive: true });
+    fs.mkdirSync(path.join(instabuildDir, 'features'), { recursive: true });
+    fs.mkdirSync(path.join(instabuildDir, 'context'), { recursive: true });
 
     // Copy actual background image from test fixtures
-    const backgroundPath = path.join(automakerDir, 'board', 'background.jpg');
+    const backgroundPath = path.join(instabuildDir, 'board', 'background.jpg');
     const testImagePath = path.join(__dirname, '..', 'img', 'background.jpg');
     fs.copyFileSync(testImagePath, backgroundPath);
 
-    const settingsPath = path.join(automakerDir, 'settings.json');
+    const settingsPath = path.join(instabuildDir, 'settings.json');
     fs.writeFileSync(
       settingsPath,
       JSON.stringify(

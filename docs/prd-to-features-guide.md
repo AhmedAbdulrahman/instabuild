@@ -4,8 +4,8 @@ This guide helps Claude generate properly structured Instabuild features from a 
 
 ## Quick Start
 
-1. Place your PRD file in the project (e.g., `PRD.md` or `.automaker/context/PRD.md`)
-2. Create `.automaker/features/` directory
+1. Place your PRD file in the project (e.g., `PRD.md` or `.instabuild/context/PRD.md`)
+2. Create `.instabuild/features/` directory
 3. Use this guide to generate `feature.json` files for each feature phase
 4. Run features in Instabuild sequentially or in parallel based on dependencies
 
@@ -303,7 +303,7 @@ Features with dependencies won't start until all dependencies are completed.
 ## Directory Structure
 
 ```
-.automaker/
+.instabuild/
 └── features/
     ├── phase-1-foundation/
     │   └── feature.json
@@ -332,8 +332,8 @@ TITLE=$2
 DESCRIPTION=$3
 PRIORITY=${4:-1}
 
-mkdir -p ".automaker/features/$FEATURE_ID"
-cat > ".automaker/features/$FEATURE_ID/feature.json" << EOF
+mkdir -p ".instabuild/features/$FEATURE_ID"
+cat > ".instabuild/features/$FEATURE_ID/feature.json" << EOF
 {
   "id": "$FEATURE_ID",
   "category": "Core",

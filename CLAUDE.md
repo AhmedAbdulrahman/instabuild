@@ -97,10 +97,12 @@ The UI (`apps/ui/src/`) uses:
 
 ## Data Storage
 
-### Per-Project Data (`.automaker/`)
+### Per-Project Data (`.instabuild/`)
+
+Older versions stored this in `.automaker/`. The first access of a Project moves it (see `libs/platform/src/legacy-data-dir.ts`, the only code that names the old folder).
 
 ```
-.automaker/
+.instabuild/
 ├── features/              # Feature JSON files and images
 │   └── {featureId}/
 │       ├── feature.json
@@ -131,7 +133,7 @@ Always import from shared packages, never from old paths:
 import type { Feature, ExecuteOptions } from '@instabuild/types';
 import { createLogger, classifyError } from '@instabuild/utils';
 import { getEnhancementPrompt } from '@instabuild/prompts';
-import { getFeatureDir, ensureAutomakerDir } from '@instabuild/platform';
+import { getFeatureDir, ensureInstabuildDir } from '@instabuild/platform';
 import { resolveModelString } from '@instabuild/model-resolver';
 import { resolveDependencies } from '@instabuild/dependency-resolver';
 import { getGitRepositoryDiffs } from '@instabuild/git-utils';
@@ -153,7 +155,7 @@ Each feature executes in an isolated git worktree, created via `@instabuild/git-
 
 ### Context Files
 
-Project-specific rules are stored in `.automaker/context/` and automatically loaded into agent prompts via `loadContextFiles()` from `@instabuild/utils`.
+Project-specific rules are stored in `.instabuild/context/` and automatically loaded into agent prompts via `loadContextFiles()` from `@instabuild/utils`.
 
 ### Model Resolution
 

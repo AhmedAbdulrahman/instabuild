@@ -14,10 +14,11 @@ import { getErrorMessage, logError, isValidBranchName } from '../common.js';
 import { createLogger } from '@instabuild/utils';
 import type { EventEmitter } from '../../../lib/events.js';
 import { forceRunInitScript } from '../../../services/init-script-service.js';
+import { getInstabuildDir } from '@instabuild/platform';
 
 const logger = createLogger('InitScript');
 
-/** Fixed path for init script within .automaker directory */
+/** Fixed path for init script within .instabuild directory */
 const INIT_SCRIPT_FILENAME = 'worktree-init.sh';
 
 /** Maximum allowed size for init scripts (1MB) */
@@ -27,7 +28,7 @@ const MAX_SCRIPT_SIZE_BYTES = 1024 * 1024;
  * Get the full path to the init script for a project
  */
 function getInitScriptPath(projectPath: string): string {
-  return path.join(projectPath, '.automaker', INIT_SCRIPT_FILENAME);
+  return path.join(getInstabuildDir(projectPath), INIT_SCRIPT_FILENAME);
 }
 
 /**
@@ -138,10 +139,10 @@ export function createPutInitScriptHandler() {
       }
 
       const scriptPath = getInitScriptPath(projectPath);
-      const automakerDir = path.dirname(scriptPath);
+      const instabuildDir = path.dirname(scriptPath);
 
-      // Ensure .automaker directory exists
-      await secureFs.mkdir(automakerDir, { recursive: true });
+      // Ensure .instabuild directory exists
+      await secureFs.mkdir(instabuildDir, { recursive: true });
 
       // Write the script content
       await secureFs.writeFile(scriptPath, content, 'utf-8');

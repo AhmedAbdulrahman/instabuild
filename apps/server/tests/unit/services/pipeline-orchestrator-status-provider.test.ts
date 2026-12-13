@@ -67,7 +67,7 @@ vi.mock('@instabuild/platform', () => ({
   getFeatureDir: vi
     .fn()
     .mockImplementation(
-      (projectPath: string, featureId: string) => `${projectPath}/.automaker/features/${featureId}`
+      (projectPath: string, featureId: string) => `${projectPath}/.instabuild/features/${featureId}`
     ),
 }));
 
@@ -126,7 +126,7 @@ describe('PipelineOrchestrator - status and providerId coexistence', () => {
     vi.mocked(secureFs.readFile).mockResolvedValue('Previous context');
     vi.mocked(secureFs.access).mockResolvedValue(undefined);
     vi.mocked(getFeatureDir).mockImplementation(
-      (projectPath: string, featureId: string) => `${projectPath}/.automaker/features/${featureId}`
+      (projectPath: string, featureId: string) => `${projectPath}/.instabuild/features/${featureId}`
     );
     vi.mocked(getPromptCustomization).mockResolvedValue({
       taskExecution: {

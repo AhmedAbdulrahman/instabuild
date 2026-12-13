@@ -189,7 +189,7 @@ describe('Agent Output Summary E2E Flow', () => {
 
     manager = new FeatureStateManager(mockEvents, mockFeatureLoader);
 
-    (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/e2e-feature-1');
+    (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/e2e-feature-1');
   });
 
   describe('complete pipeline flow: server accumulation → UI display', () => {
@@ -226,7 +226,7 @@ describe('Agent Output Summary E2E Flow', () => {
 
       // ===== STEP 2: Code Review =====
       vi.clearAllMocks();
-      (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/e2e-feature-1');
+      (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/e2e-feature-1');
       (pipelineService.getStep as Mock).mockResolvedValue({
         name: 'Code Review',
         id: 'code_review',
@@ -262,7 +262,7 @@ describe('Agent Output Summary E2E Flow', () => {
 
       // ===== STEP 3: Testing =====
       vi.clearAllMocks();
-      (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/e2e-feature-1');
+      (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/e2e-feature-1');
       (pipelineService.getStep as Mock).mockResolvedValue({ name: 'Testing', id: 'testing' });
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...baseFeature, status: 'pipeline_testing', summary: step2Summary },
@@ -325,7 +325,7 @@ describe('Agent Output Summary E2E Flow', () => {
 
       // Step 2
       vi.clearAllMocks();
-      (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/e2e-feature-1');
+      (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/e2e-feature-1');
       (pipelineService.getStep as Mock).mockResolvedValue({ name: 'Testing', id: 'testing' });
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: {
@@ -457,7 +457,7 @@ Working on tests...
 
       for (let i = 0; i < 5; i++) {
         vi.clearAllMocks();
-        (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/e2e-feature-1');
+        (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/e2e-feature-1');
         (pipelineService.getStep as Mock).mockResolvedValue({
           name: stepNames[i],
           id: stepNames[i].toLowerCase().replace(' ', '_'),

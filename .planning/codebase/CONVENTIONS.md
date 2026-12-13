@@ -16,7 +16,7 @@
 
 **Functions:**
 
-- camelCase for all function names: `createEventEmitter()`, `getAutomakerDir()`, `executeQuery()`
+- camelCase for all function names: `createEventEmitter()`, `getInstabuildDir()`, `executeQuery()`
 - Verb-first for action functions: `buildPrompt()`, `classifyError()`, `loadContextFiles()`, `atomicWriteJson()`
 - Prefix with `use` for React hooks: `useBoardBackgroundSettings()`, `useAppStore()`, `useUpdateProjectSettings()`
 - Private methods prefixed with underscore: `_deleteOrphanedImages()`, `_migrateImages()`

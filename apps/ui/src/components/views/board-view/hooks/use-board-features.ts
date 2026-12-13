@@ -44,7 +44,7 @@ export function useBoardFeatures({ currentProject }: UseBoardFeaturesProps) {
 
     try {
       const api = getElectronAPI();
-      const result = await api.readFile(`${currentProject.path}/.automaker/categories.json`);
+      const result = await api.readFile(`${currentProject.path}/.instabuild/categories.json`);
 
       if (result.success && result.content) {
         const parsed = JSON.parse(result.content);
@@ -73,7 +73,7 @@ export function useBoardFeatures({ currentProject }: UseBoardFeaturesProps) {
           categories.sort();
 
           await api.writeFile(
-            `${currentProject.path}/.automaker/categories.json`,
+            `${currentProject.path}/.instabuild/categories.json`,
             JSON.stringify(categories, null, 2)
           );
 

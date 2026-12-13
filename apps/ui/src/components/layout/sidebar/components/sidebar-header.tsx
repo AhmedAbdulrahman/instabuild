@@ -53,7 +53,7 @@ export function SidebarHeader({
         return;
       }
       try {
-        // Ensure .automaker directory structure exists before switching
+        // Ensure .instabuild directory structure exists before switching
         await initializeProject(project.path);
       } catch (error) {
         console.error('Failed to initialize project during switch:', error);

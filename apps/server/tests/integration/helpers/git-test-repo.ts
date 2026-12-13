@@ -83,7 +83,7 @@ export async function createTestFeature(
   featureId: string,
   featureData: any
 ): Promise<void> {
-  const featuresDir = path.join(repoPath, '.automaker', 'features');
+  const featuresDir = path.join(repoPath, '.instabuild', 'features');
   const featureDir = path.join(featuresDir, featureId);
 
   await fs.mkdir(featureDir, { recursive: true });

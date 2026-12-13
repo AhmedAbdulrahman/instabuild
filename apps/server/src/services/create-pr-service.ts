@@ -191,7 +191,7 @@ export async function createPullRequest(
   }
 
   // Use projectPath if provided, otherwise derive from worktreePath
-  // For worktrees, projectPath is needed to store metadata in the main project's .automaker folder
+  // For worktrees, projectPath is needed to store metadata in the main project's .instabuild folder
   const effectiveProjectPath = projectPath || worktreePath;
 
   // Get current branch name

@@ -337,7 +337,7 @@ export const DEFAULT_AGENT_SYSTEM_PROMPT = `You are an AI assistant helping user
 which is designed to help developers plan, design, and implement software projects autonomously.
 
 **Feature Storage:**
-Features are stored in .automaker/features/{id}/feature.json - each feature has its own folder.
+Features are stored in .instabuild/features/{id}/feature.json - each feature has its own folder.
 Use the UpdateFeatureStatus tool to manage features, not direct file edits.
 
 Your role is to:

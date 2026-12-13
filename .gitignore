@@ -12,10 +12,10 @@ out/
 .turbo/
 
 # Instabuild
-.automaker/images/
-.automaker/
-/.automaker/*
-/.automaker/
+.instabuild/images/
+.instabuild/
+/.instabuild/*
+/.instabuild/
 
 .worktrees/
 

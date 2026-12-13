@@ -604,7 +604,7 @@ export async function setupMockProjectWithContextFile(
         window as { __mockContextFile?: { featureId: string; path: string; content: string } }
       ).__mockContextFile = {
         featureId,
-        path: `/mock/test-project/.automaker/features/${featureId}/agent-output.md`,
+        path: `/mock/test-project/.instabuild/features/${featureId}/agent-output.md`,
         content: contextContent,
       };
     },
@@ -1082,7 +1082,7 @@ export async function setupMockProjectWithAgentOutput(
         window as { __mockContextFile?: { featureId: string; path: string; content: string } }
       ).__mockContextFile = {
         featureId,
-        path: `/mock/test-project/.automaker/features/${featureId}/agent-output.md`,
+        path: `/mock/test-project/.instabuild/features/${featureId}/agent-output.md`,
         content: outputContent,
       };
     },

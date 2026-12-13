@@ -88,7 +88,7 @@ vi.mock('@instabuild/platform', () => ({
   getFeatureDir: vi
     .fn()
     .mockImplementation(
-      (projectPath: string, featureId: string) => `${projectPath}/.automaker/features/${featureId}`
+      (projectPath: string, featureId: string) => `${projectPath}/.instabuild/features/${featureId}`
     ),
 }));
 
@@ -255,7 +255,7 @@ describe('execution-service.ts', () => {
 
     // Re-setup platform mocks
     vi.mocked(getFeatureDir).mockImplementation(
-      (projectPath: string, featureId: string) => `${projectPath}/.automaker/features/${featureId}`
+      (projectPath: string, featureId: string) => `${projectPath}/.instabuild/features/${featureId}`
     );
 
     // Default pipeline config (no steps)
@@ -2241,7 +2241,7 @@ describe('execution-service.ts', () => {
 
       // Verify readFile was called with the correct path derived from getFeatureDir
       expect(secureFs.readFile).toHaveBeenCalledWith(
-        '/test/project/.automaker/features/feature-1/agent-output.md',
+        '/test/project/.instabuild/features/feature-1/agent-output.md',
         'utf-8'
       );
     });

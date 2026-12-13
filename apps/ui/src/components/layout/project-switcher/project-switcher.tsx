@@ -7,7 +7,7 @@ import type { FeatureCount } from '@/components/views/spec-view/types';
 import { useOSDetection } from '@/hooks/use-os-detection';
 import type { Project } from '@/lib/electron';
 import { getElectronAPI } from '@/lib/electron';
-import { hasAppSpec, hasAutomakerDir, initializeProject } from '@/lib/project-init';
+import { hasAppSpec, hasInstabuildDir, initializeProject } from '@/lib/project-init';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 import { useLocation, useNavigate } from '@tanstack/react-router';
@@ -104,7 +104,7 @@ export function ProjectSwitcher() {
         return;
       }
       try {
-        // Ensure .automaker directory structure exists before switching
+        // Ensure .instabuild directory structure exists before switching
         await initializeProject(project.path);
       } catch (error) {
         console.error('Failed to initialize project during switch:', error);
@@ -158,10 +158,10 @@ export function ProjectSwitcher() {
       const name = path.split(/[/\\]/).filter(Boolean).pop() || 'Untitled Project';
 
       try {
-        // Check if this is a brand new project (no .automaker directory)
-        const hadAutomakerDir = await hasAutomakerDir(path);
+        // Check if this is a brand new project (no .instabuild directory)
+        const hadInstabuildDir = await hasInstabuildDir(path);
 
-        // Initialize the .automaker directory structure
+        // Initialize the .instabuild directory structure
         const initResult = await initializeProject(path);
 
         if (!initResult.success) {
@@ -178,7 +178,7 @@ export function ProjectSwitcher() {
         // Check if app_spec.txt exists
         const specExists = await hasAppSpec(path);
 
-        if (!hadAutomakerDir && !specExists) {
+        if (!hadInstabuildDir && !specExists) {
           // This is a brand new project - show setup dialog
           setSetupProjectPath(path);
           setShowSetupDialog(true);
@@ -187,7 +187,7 @@ export function ProjectSwitcher() {
           });
         } else if (initResult.createdFiles && initResult.createdFiles.length > 0) {
           toast.success(initResult.isNewProject ? 'Project initialized' : 'Project updated', {
-            description: `Set up ${initResult.createdFiles.length} file(s) in .automaker`,
+            description: `Set up ${initResult.createdFiles.length} file(s) in .instabuild`,
           });
         } else {
           toast.success('Project opened', {

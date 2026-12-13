@@ -366,7 +366,7 @@ Once authenticated, Instabuild will automatically detect and use your CLI creden
 - 🎯 **Worktree Management** - Create, switch, commit, and create PRs from worktrees
 - 📊 **Usage Tracking** - Monitor Claude API usage with detailed metrics
 - 🔊 **Audio Notifications** - Optional completion sounds (mutable in settings)
-- 💾 **Auto-save** - All work automatically persisted to `.automaker/` directory
+- 💾 **Auto-save** - All work automatically persisted to `.instabuild/` directory
 
 ## Tech Stack
 
@@ -480,7 +480,7 @@ instabuild/
 - **Provider Pattern** - Extensible AI provider system (currently Claude, designed for future providers)
 - **Service-Oriented Backend** - Modular services for agent management, features, terminals, settings
 - **State Management** - Zustand with persistence for frontend state across restarts
-- **File-Based Storage** - No database; features stored as JSON files in `.automaker/` directory
+- **File-Based Storage** - No database; features stored as JSON files in `.instabuild/` directory
 
 ### Security & Isolation
 
@@ -494,10 +494,10 @@ Instabuild uses a file-based storage system (no database required):
 
 #### Per-Project Data
 
-Stored in `{projectPath}/.automaker/`:
+Stored in `{projectPath}/.instabuild/`:
 
 ```text
-.automaker/
+.instabuild/
 ├── features/              # Feature JSON files and images
 │   └── {featureId}/
 │       ├── feature.json   # Feature metadata

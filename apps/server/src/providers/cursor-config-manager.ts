@@ -1,29 +1,29 @@
 /**
  * Cursor CLI Configuration Manager
  *
- * Manages Cursor CLI configuration stored in .automaker/cursor-config.json
+ * Manages Cursor CLI configuration stored in .instabuild/cursor-config.json
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
 import { getAllCursorModelIds, type CursorCliConfig, type CursorModelId } from '@instabuild/types';
 import { createLogger } from '@instabuild/utils';
-import { getAutomakerDir } from '@instabuild/platform';
+import { getInstabuildDir } from '@instabuild/platform';
 
 // Create logger for this module
 const logger = createLogger('CursorConfigManager');
 
 /**
  * Manages Cursor CLI configuration
- * Config location: .automaker/cursor-config.json
+ * Config location: .instabuild/cursor-config.json
  */
 export class CursorConfigManager {
   private configPath: string;
   private config: CursorCliConfig;
 
   constructor(projectPath: string) {
-    // Use getAutomakerDir for consistent path resolution
-    this.configPath = path.join(getAutomakerDir(projectPath), 'cursor-config.json');
+    // Use getInstabuildDir for consistent path resolution
+    this.configPath = path.join(getInstabuildDir(projectPath), 'cursor-config.json');
     this.config = this.loadConfig();
   }
 

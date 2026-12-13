@@ -4,7 +4,12 @@
 
 import { exec } from 'child_process';
 import { promisify } from 'util';
-import { getClaudeCliPaths, getClaudeAuthIndicators, systemPathAccess } from '@instabuild/platform';
+import {
+  getClaudeCliPaths,
+  getClaudeAuthIndicators,
+  systemPathAccess,
+  getInstabuildDir,
+} from '@instabuild/platform';
 import { getApiKey } from './common.js';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -17,7 +22,7 @@ function isDisconnectedFromApp(): boolean {
   try {
     // Check if we're in a project directory
     const projectRoot = process.cwd();
-    const markerPath = path.join(projectRoot, '.automaker', DISCONNECTED_MARKER_FILE);
+    const markerPath = path.join(getInstabuildDir(projectRoot), DISCONNECTED_MARKER_FILE);
     return fs.existsSync(markerPath);
   } catch {
     return false;

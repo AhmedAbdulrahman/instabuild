@@ -3,7 +3,7 @@
  */
 
 import { createLogger } from '@instabuild/utils';
-import { secureFs } from '@instabuild/platform';
+import { secureFs, LEGACY_DATA_DIR_NAME } from '@instabuild/platform';
 import path from 'path';
 import { exec } from 'child_process';
 import { promisify } from 'util';
@@ -169,7 +169,8 @@ export async function listAllFilesInDirectory(
   const skipDirs = new Set([
     'node_modules',
     '.git',
-    '.automaker',
+    '.instabuild',
+    LEGACY_DATA_DIR_NAME,
     'dist',
     'build',
     '.next',

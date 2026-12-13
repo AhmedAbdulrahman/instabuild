@@ -31,12 +31,12 @@ let _workerFixturePath: string | null = null;
 function ensureFixtureExists(): void {
   if (fs.existsSync(FIXTURE_PATH)) return;
 
-  fs.mkdirSync(path.join(FIXTURE_PATH, '.automaker/context'), { recursive: true });
+  fs.mkdirSync(path.join(FIXTURE_PATH, '.instabuild/context'), { recursive: true });
 
-  fs.writeFileSync(path.join(FIXTURE_PATH, '.automaker/app_spec.txt'), ORIGINAL_SPEC_CONTENT);
-  fs.writeFileSync(path.join(FIXTURE_PATH, '.automaker/categories.json'), '[]');
+  fs.writeFileSync(path.join(FIXTURE_PATH, '.instabuild/app_spec.txt'), ORIGINAL_SPEC_CONTENT);
+  fs.writeFileSync(path.join(FIXTURE_PATH, '.instabuild/categories.json'), '[]');
   fs.writeFileSync(
-    path.join(FIXTURE_PATH, '.automaker/context/context-metadata.json'),
+    path.join(FIXTURE_PATH, '.instabuild/context/context-metadata.json'),
     '{"files": {}}'
   );
 }
@@ -76,21 +76,21 @@ function getWorkerFixturePath(): string {
  * Get the worker-isolated context path
  */
 function getWorkerContextPath(): string {
-  return path.join(getWorkerFixturePath(), '.automaker/context');
+  return path.join(getWorkerFixturePath(), '.instabuild/context');
 }
 
 /**
  * Get the worker-isolated memory path
  */
 function getWorkerMemoryPath(): string {
-  return path.join(getWorkerFixturePath(), '.automaker/memory');
+  return path.join(getWorkerFixturePath(), '.instabuild/memory');
 }
 
 /**
  * Get the worker-isolated spec file path
  */
 function getWorkerSpecPath(): string {
-  return path.join(getWorkerFixturePath(), '.automaker/app_spec.txt');
+  return path.join(getWorkerFixturePath(), '.instabuild/app_spec.txt');
 }
 
 /**

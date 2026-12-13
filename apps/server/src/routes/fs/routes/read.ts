@@ -18,7 +18,7 @@ function isOptionalFile(filePath: string): boolean {
     return true;
   }
   // Context and memory files may not exist yet during create/delete or test races
-  if (filePath.includes('.automaker/context/') || filePath.includes('.automaker/memory/')) {
+  if (filePath.includes('.instabuild/context/') || filePath.includes('.instabuild/memory/')) {
     const name = path.basename(filePath);
     const lower = name.toLowerCase();
     if (lower.endsWith('.md') || lower.endsWith('.txt') || lower.endsWith('.markdown')) {

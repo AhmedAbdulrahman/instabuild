@@ -1,7 +1,7 @@
 /**
  * Event History Service - Stores and retrieves event records for debugging and replay
  *
- * Provides persistent storage for events in {projectPath}/.automaker/events/
+ * Provides persistent storage for events in {projectPath}/.instabuild/events/
  * Each event is stored as a separate JSON file with an index for quick listing.
  *
  * Features:

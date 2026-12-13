@@ -163,7 +163,7 @@ describe('Instruction Files for Runs', () => {
   });
 
   it('does not load a Context File twice when it repeats an Instruction File', async () => {
-    await writeRepo(repo, { '.automaker/context/CLAUDE.md': 'RULE-claude-md\n' });
+    await writeRepo(repo, { '.instabuild/context/CLAUDE.md': 'RULE-claude-md\n' });
     const result = await load('claude', { autoLoadClaudeMd: true });
 
     expect(result.files.map((f) => f.name)).not.toContain('CLAUDE.md');
@@ -171,7 +171,7 @@ describe('Instruction Files for Runs', () => {
   });
 
   it('states the precedence: built-in rules, then Instruction Files, then Context Files', async () => {
-    await writeRepo(repo, { '.automaker/context/conventions.md': 'RULE-context-file' });
+    await writeRepo(repo, { '.instabuild/context/conventions.md': 'RULE-context-file' });
     const prompt = (await load('gemini')).formattedPrompt;
 
     const precedence = prompt.indexOf('# Instruction Precedence');

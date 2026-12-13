@@ -48,7 +48,7 @@
 - SDK: `@modelcontextprotocol/sdk` (1.25.2)
 - Purpose: Connect AI agents to external tools and data sources
 - Implementation: `apps/server/src/services/mcp-test-service.ts`, `apps/server/src/routes/mcp/`
-- Configuration: Per-project in `.automaker/` directory
+- Configuration: Per-project in `.instabuild/` directory
 
 ## Data Storage
 
@@ -61,7 +61,7 @@
 
 - Local filesystem only
 - Locations:
-  - `.automaker/` - Project-specific data (features, context, settings)
+  - `.instabuild/` - Project-specific data (features, context, settings)
   - `./data/` or `DATA_DIR` env var - Global data (settings, credentials, sessions)
 - Secure file operations: `@instabuild/platform` exports `secureFs` for restricted file access
 
@@ -195,7 +195,7 @@
 
 **Profile/Provider Configuration:**
 
-- File: `./data/settings.json` (global) or `.automaker/settings.json` (per-project)
+- File: `./data/settings.json` (global) or `.instabuild/settings.json` (per-project)
 - Stores: Alternative provider profiles, model mappings, sandbox settings
 - Types: `ClaudeApiProfile`, `ClaudeCompatibleProvider` from `@instabuild/types`
 

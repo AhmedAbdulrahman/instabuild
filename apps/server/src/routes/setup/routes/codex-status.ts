@@ -7,13 +7,14 @@ import { CodexProvider } from '../../../providers/codex-provider.js';
 import { getErrorMessage, logError } from '../common.js';
 import * as fs from 'fs';
 import * as path from 'path';
+import { getInstabuildDir } from '@instabuild/platform';
 
 const DISCONNECTED_MARKER_FILE = '.codex-disconnected';
 
 function isCodexDisconnectedFromApp(): boolean {
   try {
     const projectRoot = process.cwd();
-    const markerPath = path.join(projectRoot, '.automaker', DISCONNECTED_MARKER_FILE);
+    const markerPath = path.join(getInstabuildDir(projectRoot), DISCONNECTED_MARKER_FILE);
     return fs.existsSync(markerPath);
   } catch {
     return false;

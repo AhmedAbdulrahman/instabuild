@@ -2,7 +2,7 @@
 
 ## Overview
 
-Implement custom shell configuration files (.bashrc, .zshrc) that automatically sync with Instabuild's 40 themes, providing a seamless terminal experience where prompt colors match the app theme. This is an **opt-in feature** that creates configs in `.automaker/terminal/` without modifying user's existing RC files.
+Implement custom shell configuration files (.bashrc, .zshrc) that automatically sync with Instabuild's 40 themes, providing a seamless terminal experience where prompt colors match the app theme. This is an **opt-in feature** that creates configs in `.instabuild/terminal/` without modifying user's existing RC files.
 
 ## Architecture
 
@@ -15,7 +15,7 @@ Implement custom shell configuration files (.bashrc, .zshrc) that automatically 
    - Prompt format templates (standard, minimal, powerline, starship-inspired)
 
 2. **RC File Manager** (`libs/platform/src/rc-file-manager.ts`) - NEW
-   - File I/O for `.automaker/terminal/` directory
+   - File I/O for `.instabuild/terminal/` directory
    - Version checking and regeneration logic
    - Path resolution for different shells
 
@@ -39,7 +39,7 @@ Implement custom shell configuration files (.bashrc, .zshrc) that automatically 
 ## File Structure
 
 ```
-.automaker/terminal/
+.instabuild/terminal/
 ├── bashrc.sh          # Bash config (sourced via BASH_ENV)
 ├── zshrc.zsh          # Zsh config (via ZDOTDIR)
 ├── common.sh          # Shared functions (git prompt, etc.)
@@ -144,7 +144,7 @@ export async function needsRegeneration(
 
 **File Operations**:
 
-- Create `.automaker/terminal/` if doesn't exist
+- Create `.instabuild/terminal/` if doesn't exist
 - Write RC files with 0644 permissions
 - Write theme color files (40 themes × 1 file each)
 - Create version.txt with format version (currently "11")
@@ -308,7 +308,7 @@ if (effectiveTerminalConfig?.enabled) {
     env.INSTABUILD_CUSTOM_PROMPT = effectiveTerminalConfig.customPrompt ? 'true' : 'false';
     env.INSTABUILD_THEME = currentTheme;
   } else if (shellName.includes('zsh')) {
-    env.ZDOTDIR = path.join(options.projectPath || cwd, '.automaker', 'terminal');
+    env.ZDOTDIR = path.join(options.projectPath || cwd, '.instabuild', 'terminal');
     env.INSTABUILD_CUSTOM_PROMPT = effectiveTerminalConfig.customPrompt ? 'true' : 'false';
     env.INSTABUILD_THEME = currentTheme;
   } else if (shellName === 'sh') {
@@ -347,7 +347,7 @@ export function TerminalConfigSection() {
       <div>
         <Label>Custom Terminal Configurations</Label>
         <Switch checked={enabled} onCheckedChange={handleToggle} />
-        <p>Creates custom shell configs in .automaker/terminal/</p>
+        <p>Creates custom shell configs in .instabuild/terminal/</p>
       </div>
 
       {enabled && (
@@ -421,21 +421,21 @@ if (oldTheme !== newTheme) {
 
 ### Bash (via BASH_ENV)
 
-- Set `BASH_ENV=/path/to/.automaker/terminal/bashrc.sh`
+- Set `BASH_ENV=/path/to/.instabuild/terminal/bashrc.sh`
 - BASH_ENV is loaded for all shells (interactive and non-interactive)
 - User's ~/.bashrc is sourced first within our bashrc.sh
 - No need for `--rcfile` flag (which would skip ~/.bashrc)
 
 ### Zsh (via ZDOTDIR)
 
-- Set `ZDOTDIR=/path/to/.automaker/terminal/`
+- Set `ZDOTDIR=/path/to/.instabuild/terminal/`
 - Create `.zshrc` symlink: `zshrc.zsh`
 - User's ~/.zshrc is sourced within our zshrc.zsh
 - Zsh's canonical configuration directory mechanism
 
 ### Sh (via ENV)
 
-- Set `ENV=/path/to/.automaker/terminal/common.sh`
+- Set `ENV=/path/to/.instabuild/terminal/common.sh`
 - POSIX shell standard environment variable
 - Minimal prompt (POSIX sh doesn't support advanced prompts)
 
@@ -481,14 +481,14 @@ user@host in ~/path on main*
 1. User changes app theme in settings
 2. Settings API detects theme change
 3. Call `terminalService.onThemeChange()` for each project
-4. Regenerate theme color files (`.automaker/terminal/themes/`)
+4. Regenerate theme color files (`.instabuild/terminal/themes/`)
 5. Existing terminals keep old theme (expected behavior)
 6. New terminals use new theme
 
 ### On Disable
 
 1. User toggles off "Enable Custom Terminal Configs"
-2. Delete `.automaker/terminal/` directory
+2. Delete `.instabuild/terminal/` directory
 3. New terminals spawn without custom env vars
 4. Existing terminals continue with current config until restarted
 
@@ -556,14 +556,14 @@ user@host in ~/path on main*
 8. Open new terminal
 9. Verify prompt colors changed to match nord theme
 10. Disable custom configs
-11. Verify `.automaker/terminal/` deleted
+11. Verify `.instabuild/terminal/` deleted
 12. Open new terminal
 13. Verify standard prompt without custom config
 
 ### Success Criteria
 
 - ✅ Feature can be enabled/disabled in settings
-- ✅ RC files generated in `.automaker/terminal/`
+- ✅ RC files generated in `.instabuild/terminal/`
 - ✅ Prompt colors match theme (all 40 themes)
 - ✅ Git branch/status shown in prompt
 - ✅ Custom aliases work

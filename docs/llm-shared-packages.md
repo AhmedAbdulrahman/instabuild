@@ -103,17 +103,17 @@ if (isValidEnhancementMode('improve')) {
 
 **Import for:**
 
-- `getAutomakerDir(projectPath)` - Get .automaker directory
+- `getInstabuildDir(projectPath)` - Get .instabuild directory
 - `getFeaturesDir(projectPath)` - Get features directory
 - `getFeatureDir(projectPath, featureId)` - Get specific feature directory
-- `ensureAutomakerDir(projectPath)` - Create .automaker if needed
+- `ensureInstabuildDir(projectPath)` - Create .instabuild if needed
 - `spawnJSONLProcess()` - Spawn process with JSONL output
 - `initAllowedPaths()` - Security path validation
 
 **Example:**
 
 ```typescript
-import { getFeatureDir, ensureAutomakerDir } from '@instabuild/platform';
+import { getFeatureDir, ensureInstabuildDir } from '@instabuild/platform';
 ```
 
 **Never import from:** `lib/automaker-paths`, `lib/subprocess-manager`, `lib/security`
@@ -331,7 +331,7 @@ import { createLogger, classifyError } from '@instabuild/utils';
 import { getEnhancementPrompt, isValidEnhancementMode } from '@instabuild/prompts';
 
 // Import platform utils from @instabuild/platform
-import { getFeatureDir, ensureAutomakerDir } from '@instabuild/platform';
+import { getFeatureDir, ensureInstabuildDir } from '@instabuild/platform';
 
 // Import model resolution from @instabuild/model-resolver
 import { resolveModelString } from '@instabuild/model-resolver';

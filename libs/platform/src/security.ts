@@ -4,6 +4,7 @@
  */
 
 import path from 'path';
+import { migrateLegacyDataDirForPath } from './legacy-data-dir.js';
 
 /**
  * Error thrown when a path is not allowed by security policy
@@ -84,6 +85,10 @@ export function validatePath(filePath: string): string {
   if (!isPathAllowed(resolvedPath)) {
     throw new PathNotAllowedError(filePath);
   }
+
+  // A path inside a Project's data folder is the first access of that Project when it
+  // comes from the UI; migrate a pre-rename data folder before anything creates the new one.
+  migrateLegacyDataDirForPath(resolvedPath);
 
   return resolvedPath;
 }

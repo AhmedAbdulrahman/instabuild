@@ -6,13 +6,13 @@ import { CursorConfigManager } from '@/providers/cursor-config-manager.js';
 
 vi.mock('fs');
 vi.mock('@instabuild/platform', () => ({
-  getAutomakerDir: vi.fn((projectPath: string) => path.join(projectPath, '.automaker')),
+  getInstabuildDir: vi.fn((projectPath: string) => path.join(projectPath, '.instabuild')),
 }));
 
 describe('cursor-config-manager.ts', () => {
   // Use platform-agnostic paths
   const testProjectPath = path.join(os.tmpdir(), 'test-project');
-  const expectedConfigPath = path.join(testProjectPath, '.automaker', 'cursor-config.json');
+  const expectedConfigPath = path.join(testProjectPath, '.instabuild', 'cursor-config.json');
   let manager: CursorConfigManager;
 
   beforeEach(() => {

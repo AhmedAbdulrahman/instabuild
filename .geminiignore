@@ -7,7 +7,7 @@ build
 .next
 .nuxt
 coverage
-.automaker
+.instabuild
 .worktrees
 .vscode
 .idea

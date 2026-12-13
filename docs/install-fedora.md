@@ -154,7 +154,7 @@ ANTHROPIC_API_KEY=sk-ant-...
 Instabuild stores configuration and cache in:
 
 ```
-~/.automaker/                # Project-specific data
+~/.instabuild/                # Project-specific data
 ~/.config/automaker/         # Application configuration
 ~/.cache/automaker/          # Cache and temporary files
 ```
@@ -322,7 +322,7 @@ Remove all user data and configuration:
 
 ```bash
 # Remove project-specific data
-rm -rf ~/.automaker
+rm -rf ~/.instabuild
 
 # Remove application configuration
 rm -rf ~/.config/automaker
@@ -464,7 +464,7 @@ Ensure configuration files are readable by user only:
 
 ```bash
 chmod 600 ~/.config/automaker/.env
-chmod 700 ~/.automaker/
+chmod 700 ~/.instabuild/
 chmod 700 ~/.config/automaker/
 ```
 

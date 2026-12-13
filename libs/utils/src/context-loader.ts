@@ -1,8 +1,8 @@
 /**
  * Context Loader - Loads project context files for agent prompts
  *
- * Provides a shared utility to load context files from .automaker/context/
- * and memory files from .automaker/memory/, formatting them as system prompt
+ * Provides a shared utility to load context files from .instabuild/context/
+ * and memory files from .instabuild/memory/, formatting them as system prompt
  * content. Used by both auto-mode-service and agent-service to ensure all
  * agents are aware of project context and past learnings.
  *
@@ -14,7 +14,7 @@
  */
 
 import path from 'path';
-import { secureFs } from '@instabuild/platform';
+import { secureFs, getInstabuildDir } from '@instabuild/platform';
 import {
   getMemoryDir,
   parseFrontmatter,
@@ -36,7 +36,7 @@ import {
 
 /**
  * Metadata structure for context files
- * Stored in {projectPath}/.automaker/context/context-metadata.json
+ * Stored in {projectPath}/.instabuild/context/context-metadata.json
  */
 export interface ContextMetadata {
   files: Record<string, { description: string }>;
@@ -53,7 +53,7 @@ export interface ContextFileInfo {
 }
 
 /**
- * Memory file info (from .automaker/memory/)
+ * Memory file info (from .instabuild/memory/)
  */
 export interface MemoryFileInfo {
   name: string;
@@ -110,9 +110,9 @@ export interface LoadContextFilesOptions {
   projectPath: string;
   /** Optional custom secure fs module (for dependency injection) */
   fsModule?: ContextFsModule;
-  /** Whether to include context files from .automaker/context/ (default: true) */
+  /** Whether to include context files from .instabuild/context/ (default: true) */
   includeContextFiles?: boolean;
-  /** Whether to include memory files from .automaker/memory/ (default: true) */
+  /** Whether to include memory files from .instabuild/memory/ (default: true) */
   includeMemory?: boolean;
   /** Whether to initialize memory folder if it doesn't exist (default: true) */
   initializeMemory?: boolean;
@@ -147,7 +147,7 @@ export interface InstructionFilesOptions {
  * Get the context directory path for a project
  */
 function getContextDir(projectPath: string): string {
-  return path.join(projectPath, '.automaker', 'context');
+  return path.join(getInstabuildDir(projectPath), 'context');
 }
 
 /**
@@ -214,8 +214,8 @@ ${formattedFiles.join('\n\n---\n\n')}
 }
 
 /**
- * Load context files from a project's .automaker/context/ directory
- * and optionally memory files from .automaker/memory/
+ * Load context files from a project's .instabuild/context/ directory
+ * and optionally memory files from .instabuild/memory/
  *
  * This function loads all .md and .txt files from the context directory,
  * along with their metadata (descriptions), and formats them into a

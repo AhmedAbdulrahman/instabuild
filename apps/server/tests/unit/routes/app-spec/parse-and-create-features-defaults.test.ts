@@ -33,7 +33,7 @@ vi.mock('@instabuild/utils', () => ({
 }));
 
 vi.mock('@instabuild/platform', () => ({
-  getFeaturesDir: vi.fn((projectPath: string) => path.join(projectPath, '.automaker', 'features')),
+  getFeaturesDir: vi.fn((projectPath: string) => path.join(projectPath, '.instabuild', 'features')),
 }));
 
 vi.mock('@/lib/json-extractor.js', () => ({

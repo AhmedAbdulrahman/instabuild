@@ -6,6 +6,7 @@ import type { Request, Response } from 'express';
 import { getErrorMessage, logError } from '../common.js';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import { getInstabuildDir } from '@instabuild/platform';
 
 const DISCONNECTED_MARKER_FILE = '.gemini-disconnected';
 
@@ -17,8 +18,8 @@ export function createAuthGeminiHandler() {
   return async (_req: Request, res: Response): Promise<void> => {
     try {
       const projectRoot = process.cwd();
-      const automakerDir = path.join(projectRoot, '.automaker');
-      const markerPath = path.join(automakerDir, DISCONNECTED_MARKER_FILE);
+      const instabuildDir = getInstabuildDir(projectRoot);
+      const markerPath = path.join(instabuildDir, DISCONNECTED_MARKER_FILE);
 
       // Remove the disconnection marker if it exists
       try {

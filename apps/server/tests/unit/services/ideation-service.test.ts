@@ -80,20 +80,20 @@ describe('IdeationService', () => {
     // Mock platform functions
     vi.mocked(platform.ensureIdeationDir).mockResolvedValue(undefined);
     vi.mocked(platform.getIdeaDir).mockReturnValue(
-      '/test/project/.automaker/ideation/ideas/idea-123'
+      '/test/project/.instabuild/ideation/ideas/idea-123'
     );
     vi.mocked(platform.getIdeaPath).mockReturnValue(
-      '/test/project/.automaker/ideation/ideas/idea-123/idea.json'
+      '/test/project/.instabuild/ideation/ideas/idea-123/idea.json'
     );
-    vi.mocked(platform.getIdeasDir).mockReturnValue('/test/project/.automaker/ideation/ideas');
+    vi.mocked(platform.getIdeasDir).mockReturnValue('/test/project/.instabuild/ideation/ideas');
     vi.mocked(platform.getIdeationSessionPath).mockReturnValue(
-      '/test/project/.automaker/ideation/sessions/session-123.json'
+      '/test/project/.instabuild/ideation/sessions/session-123.json'
     );
     vi.mocked(platform.getIdeationSessionsDir).mockReturnValue(
-      '/test/project/.automaker/ideation/sessions'
+      '/test/project/.instabuild/ideation/sessions'
     );
     vi.mocked(platform.getIdeationAnalysisPath).mockReturnValue(
-      '/test/project/.automaker/ideation/analysis.json'
+      '/test/project/.instabuild/ideation/analysis.json'
     );
 
     // Mock utils (already mocked above, but reset return values)
@@ -809,7 +809,9 @@ describe('IdeationService', () => {
           </project_specification>
         `;
 
-        vi.mocked(platform.getAppSpecPath).mockReturnValue('/test/project/.automaker/app_spec.txt');
+        vi.mocked(platform.getAppSpecPath).mockReturnValue(
+          '/test/project/.instabuild/app_spec.txt'
+        );
 
         // First call returns app spec, subsequent calls return empty JSON
         vi.mocked(secureFs.readFile)
@@ -855,7 +857,9 @@ describe('IdeationService', () => {
           </project_specification>
         `;
 
-        vi.mocked(platform.getAppSpecPath).mockReturnValue('/test/project/.automaker/app_spec.txt');
+        vi.mocked(platform.getAppSpecPath).mockReturnValue(
+          '/test/project/.instabuild/app_spec.txt'
+        );
         vi.mocked(secureFs.readFile).mockResolvedValue(mockAppSpec);
 
         const mockProvider = {
@@ -888,7 +892,9 @@ describe('IdeationService', () => {
       });
 
       it('should handle missing app spec file gracefully', async () => {
-        vi.mocked(platform.getAppSpecPath).mockReturnValue('/test/project/.automaker/app_spec.txt');
+        vi.mocked(platform.getAppSpecPath).mockReturnValue(
+          '/test/project/.instabuild/app_spec.txt'
+        );
 
         const enoentError = new Error('ENOENT: no such file or directory') as NodeJS.ErrnoException;
         enoentError.code = 'ENOENT';

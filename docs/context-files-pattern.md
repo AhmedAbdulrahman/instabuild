@@ -4,12 +4,12 @@ This document describes how context files work in Instabuild and how to use them
 
 ## Overview
 
-Context files are user-defined documents stored in `.automaker/context/` that provide project-specific rules, conventions, and guidelines for AI agents. They are automatically loaded and prepended to agent prompts.
+Context files are user-defined documents stored in `.instabuild/context/` that provide project-specific rules, conventions, and guidelines for AI agents. They are automatically loaded and prepended to agent prompts.
 
 ## Directory Structure
 
 ```
-{projectPath}/.automaker/context/
+{projectPath}/.instabuild/context/
 ├── CLAUDE.md              # Project rules and conventions
 ├── CODE_QUALITY.md        # Code quality guidelines
 ├── context-metadata.json  # File descriptions
@@ -137,7 +137,7 @@ If you need more details about a context file, you can read the full file at the
 
 ## CLAUDE.md
 
-**Path:** `/path/to/project/.automaker/context/CLAUDE.md`
+**Path:** `/path/to/project/.instabuild/context/CLAUDE.md`
 **Purpose:** Project-specific rules including package manager, commit conventions, and architectural patterns
 
 [File content here]
@@ -146,7 +146,7 @@ If you need more details about a context file, you can read the full file at the
 
 ## CODE_QUALITY.md
 
-**Path:** `/path/to/project/.automaker/context/CODE_QUALITY.md`
+**Path:** `/path/to/project/.instabuild/context/CODE_QUALITY.md`
 **Purpose:** Code quality standards, testing requirements, and linting rules
 
 [File content here]

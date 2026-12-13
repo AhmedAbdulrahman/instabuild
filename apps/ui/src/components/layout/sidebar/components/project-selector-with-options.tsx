@@ -89,17 +89,17 @@ export function ProjectSelectorWithOptions({
   const clearProjectHistory = useAppStore((s) => s.clearProjectHistory);
 
   const shortcuts = useKeyboardShortcutsConfig();
-  // Wrap setCurrentProject to initialize .automaker in background while switching
+  // Wrap setCurrentProject to initialize .instabuild in background while switching
   const setCurrentProjectWithInit = useCallback(
     (p: Project) => {
       if (p.id === currentProject?.id) {
         return;
       }
-      // Fire-and-forget: initialize .automaker directory structure in background
+      // Fire-and-forget: initialize .instabuild directory structure in background
       // so the project switch is not blocked by filesystem operations
       initializeProject(p.path).catch((error) => {
         console.error('Failed to initialize project during switch:', error);
-        toast.error('Failed to initialize project .automaker', {
+        toast.error('Failed to initialize project .instabuild', {
           description: error instanceof Error ? error.message : String(error),
         });
       });

@@ -30,13 +30,13 @@ const IDEATION_CONTEXT_OPTIONS: Array<{
   {
     key: 'useContextFiles',
     label: 'Context Files',
-    description: '.automaker/context/*.md|.txt',
+    description: '.instabuild/context/*.md|.txt',
     icon: FileText,
   },
   {
     key: 'useMemoryFiles',
     label: 'Memory Files',
-    description: '.automaker/memory/*.md',
+    description: '.instabuild/memory/*.md',
     icon: Brain,
   },
   {

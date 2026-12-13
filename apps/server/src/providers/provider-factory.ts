@@ -5,7 +5,7 @@
  * Providers register themselves on import, making it easy to add new providers.
  */
 
-import { readEnv } from '@instabuild/platform';
+import { readEnv, getInstabuildDir } from '@instabuild/platform';
 import { BaseProvider } from './base-provider.js';
 import type { InstallationStatus, ModelDefinition } from './types.js';
 import {
@@ -35,7 +35,7 @@ export function isProviderDisconnected(providerName: string): boolean {
   const markerFile = DISCONNECTED_MARKERS[providerName.toLowerCase()];
   if (!markerFile) return false;
 
-  const markerPath = path.join(process.cwd(), '.automaker', markerFile);
+  const markerPath = path.join(getInstabuildDir(process.cwd()), markerFile);
   return fs.existsSync(markerPath);
 }
 

@@ -296,7 +296,7 @@ expect(errorInfo.category).toBe('FileSystem');
 ```typescript
 it('should create feature with images', async () => {
   // Setup: create temp feature directory
-  const featureDir = path.join(projectPath, '.automaker', 'features', featureId);
+  const featureDir = path.join(projectPath, '.instabuild', 'features', featureId);
   await fs.mkdir(featureDir, { recursive: true });
 
   // Act: perform operation

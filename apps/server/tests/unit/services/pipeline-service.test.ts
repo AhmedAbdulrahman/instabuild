@@ -13,13 +13,14 @@ vi.mock('@/lib/secure-fs.js', () => ({
   unlink: vi.fn(),
 }));
 
-// Mock ensureAutomakerDir
+// Mock ensureInstabuildDir
 vi.mock('@instabuild/platform', () => ({
-  ensureAutomakerDir: vi.fn(),
+  ensureInstabuildDir: vi.fn(),
+  getInstabuildDir: (projectPath: string) => path.join(projectPath, '.instabuild'),
 }));
 
 import * as secureFs from '@/lib/secure-fs.js';
-import { ensureAutomakerDir } from '@instabuild/platform';
+import { ensureInstabuildDir } from '@instabuild/platform';
 
 describe('pipeline-service.ts', () => {
   let testProjectDir: string;
@@ -70,7 +71,7 @@ describe('pipeline-service.ts', () => {
         ],
       };
 
-      const configPath = path.join(testProjectDir, '.automaker', 'pipeline.json');
+      const configPath = path.join(testProjectDir, '.instabuild', 'pipeline.json');
       vi.mocked(secureFs.readFile).mockResolvedValue(JSON.stringify(existingConfig) as any);
 
       const config = await pipelineService.getPipelineConfig(testProjectDir);
@@ -94,7 +95,7 @@ describe('pipeline-service.ts', () => {
         ],
       };
 
-      const configPath = path.join(testProjectDir, '.automaker', 'pipeline.json');
+      const configPath = path.join(testProjectDir, '.instabuild', 'pipeline.json');
       vi.mocked(secureFs.readFile).mockResolvedValue(JSON.stringify(partialConfig) as any);
 
       const config = await pipelineService.getPipelineConfig(testProjectDir);
@@ -134,13 +135,13 @@ describe('pipeline-service.ts', () => {
         ],
       };
 
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 
       await pipelineService.savePipelineConfig(testProjectDir, config);
 
-      expect(ensureAutomakerDir).toHaveBeenCalledWith(testProjectDir);
+      expect(ensureInstabuildDir).toHaveBeenCalledWith(testProjectDir);
       expect(secureFs.writeFile).toHaveBeenCalled();
       expect(secureFs.rename).toHaveBeenCalled();
     });
@@ -151,7 +152,7 @@ describe('pipeline-service.ts', () => {
         steps: [],
       };
 
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 
@@ -169,7 +170,7 @@ describe('pipeline-service.ts', () => {
         steps: [],
       };
 
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockRejectedValue(new Error('Write failed'));
       vi.mocked(secureFs.unlink).mockResolvedValue(undefined);
 
@@ -186,7 +187,7 @@ describe('pipeline-service.ts', () => {
       const error = new Error('File not found') as NodeJS.ErrnoException;
       error.code = 'ENOENT';
       vi.mocked(secureFs.readFile).mockRejectedValue(error);
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 
@@ -223,7 +224,7 @@ describe('pipeline-service.ts', () => {
       };
 
       vi.mocked(secureFs.readFile).mockResolvedValue(JSON.stringify(existingConfig) as any);
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 
@@ -268,7 +269,7 @@ describe('pipeline-service.ts', () => {
       };
 
       vi.mocked(secureFs.readFile).mockResolvedValue(JSON.stringify(existingConfig) as any);
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 
@@ -310,7 +311,7 @@ describe('pipeline-service.ts', () => {
       };
 
       vi.mocked(secureFs.readFile).mockResolvedValue(JSON.stringify(existingConfig) as any);
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 
@@ -358,7 +359,7 @@ describe('pipeline-service.ts', () => {
       };
 
       vi.mocked(secureFs.readFile).mockResolvedValue(JSON.stringify(existingConfig) as any);
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 
@@ -397,7 +398,7 @@ describe('pipeline-service.ts', () => {
       };
 
       vi.mocked(secureFs.readFile).mockResolvedValue(JSON.stringify(existingConfig) as any);
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 
@@ -458,7 +459,7 @@ describe('pipeline-service.ts', () => {
       };
 
       vi.mocked(secureFs.readFile).mockResolvedValue(JSON.stringify(existingConfig) as any);
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 
@@ -508,7 +509,7 @@ describe('pipeline-service.ts', () => {
       };
 
       vi.mocked(secureFs.readFile).mockResolvedValue(JSON.stringify(existingConfig) as any);
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 
@@ -550,7 +551,7 @@ describe('pipeline-service.ts', () => {
       };
 
       vi.mocked(secureFs.readFile).mockResolvedValue(JSON.stringify(existingConfig) as any);
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 
@@ -611,7 +612,7 @@ describe('pipeline-service.ts', () => {
       };
 
       vi.mocked(secureFs.readFile).mockResolvedValue(JSON.stringify(existingConfig) as any);
-      vi.mocked(ensureAutomakerDir).mockResolvedValue(undefined);
+      vi.mocked(ensureInstabuildDir).mockResolvedValue(undefined);
       vi.mocked(secureFs.writeFile).mockResolvedValue(undefined);
       vi.mocked(secureFs.rename).mockResolvedValue(undefined);
 

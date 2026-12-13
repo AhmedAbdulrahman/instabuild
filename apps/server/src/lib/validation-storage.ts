@@ -1,7 +1,7 @@
 /**
  * Validation Storage - CRUD operations for GitHub issue validation results
  *
- * Stores validation results in .automaker/validations/{issueNumber}/validation.json
+ * Stores validation results in .instabuild/validations/{issueNumber}/validation.json
  * Results include the validation verdict, metadata, and timestamp for cache invalidation.
  */
 

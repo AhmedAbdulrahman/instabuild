@@ -6,12 +6,13 @@ import type { Request, Response } from 'express';
 import { logError, getErrorMessage } from '../common.js';
 import * as fs from 'fs';
 import * as path from 'path';
+import { getInstabuildDir } from '@instabuild/platform';
 
 export function createAuthOpencodeHandler() {
   return async (_req: Request, res: Response): Promise<void> => {
     try {
       // Remove the disconnected marker file to reconnect the app to the CLI
-      const markerPath = path.join(process.cwd(), '.automaker', '.opencode-disconnected');
+      const markerPath = path.join(getInstabuildDir(process.cwd()), '.opencode-disconnected');
       if (fs.existsSync(markerPath)) {
         fs.unlinkSync(markerPath);
       }

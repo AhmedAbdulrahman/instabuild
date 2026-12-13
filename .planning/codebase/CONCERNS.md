@@ -73,7 +73,7 @@
 
 **API Key Storage in Settings Files:**
 
-- Risk: API keys stored in plaintext in `~/.automaker/settings.json` and `data/settings.json`; file permissions may not be restricted
+- Risk: API keys stored in plaintext in `~/.instabuild/settings.json` and `data/settings.json`; file permissions may not be restricted
 - Files: `apps/server/src/services/settings-service.ts`, uses `atomicWriteJson` without file permission enforcement
 - Current mitigation: Limited by file system permissions; Electron mode has single-user access
 - Recommendations: Encrypt sensitive settings fields (apiKeys, tokens); use OS credential stores (Keychain/Credential Manager) for production; add file permission checks on startup

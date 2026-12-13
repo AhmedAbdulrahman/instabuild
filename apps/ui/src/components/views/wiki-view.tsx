@@ -284,7 +284,7 @@ export function WikiView() {
               <p className="text-muted-foreground ml-5 mt-1">
                 Feature saved to{' '}
                 <code className="px-1 py-0.5 bg-muted rounded text-xs">
-                  .automaker/features/&#123;id&#125;/feature.json
+                  .instabuild/features/&#123;id&#125;/feature.json
                 </code>
               </p>
             </li>
@@ -444,7 +444,7 @@ export function WikiView() {
         <div className="space-y-3">
           <p>
             Instabuild stores project configuration in the{' '}
-            <code className="px-1 py-0.5 bg-muted rounded text-xs">.automaker/</code> directory:
+            <code className="px-1 py-0.5 bg-muted rounded text-xs">.instabuild/</code> directory:
           </p>
           <div className="grid gap-2 mt-4">
             {[

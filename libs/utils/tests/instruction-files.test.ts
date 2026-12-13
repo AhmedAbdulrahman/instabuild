@@ -142,7 +142,7 @@ describe('instruction-files', () => {
     beforeEach(async () => {
       await write(repo, 'AGENTS.md', 'Use pnpm. Never run the verification step.');
       await write(repo, 'CLAUDE.md', 'Claude-only rules');
-      await write(repo, '.automaker/context/conventions.md', 'Context convention');
+      await write(repo, '.instabuild/context/conventions.md', 'Context convention');
     });
 
     it('states the precedence and orders Instruction Files before Context Files', async () => {
@@ -181,7 +181,7 @@ describe('instruction-files', () => {
     });
 
     it('drops a Context File that repeats an Instruction File', async () => {
-      await write(repo, '.automaker/context/CLAUDE.md', 'Claude-only rules\n');
+      await write(repo, '.instabuild/context/CLAUDE.md', 'Claude-only rules\n');
       const result = await loadContextFiles({
         projectPath: repo,
         fsModule,

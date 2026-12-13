@@ -14,7 +14,7 @@ import { resolvePhaseModel } from '@instabuild/model-resolver';
 import { extractJson } from '../../lib/json-extractor.js';
 import { streamingQuery } from '../../providers/simple-query-service.js';
 import { generateFeaturesFromSpec } from './generate-features-from-spec.js';
-import { ensureAutomakerDir, getAppSpecPath } from '@instabuild/platform';
+import { ensureInstabuildDir, getAppSpecPath } from '@instabuild/platform';
 import type { SettingsService } from '../../services/settings-service.js';
 import {
   getAutoLoadClaudeMdSetting,
@@ -253,8 +253,8 @@ Your entire response should be valid JSON starting with { and ending with }. No 
     }
   }
 
-  // Save spec to .automaker directory
-  await ensureAutomakerDir(projectPath);
+  // Save spec to .instabuild directory
+  await ensureInstabuildDir(projectPath);
   const specPath = getAppSpecPath(projectPath);
 
   logger.info('Saving spec to:', specPath);

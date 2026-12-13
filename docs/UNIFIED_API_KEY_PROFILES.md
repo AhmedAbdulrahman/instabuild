@@ -216,7 +216,7 @@ interface Project {
 
 ### Storage
 
-Project overrides are stored in `.automaker/settings.json`:
+Project overrides are stored in `.instabuild/settings.json`:
 
 ```json
 {

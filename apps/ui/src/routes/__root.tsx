@@ -414,7 +414,7 @@ function RootLayoutContent() {
           // discard, page reload), currentProject is already restored from the UI
           // cache (restoreFromUICache ran above). The auto-open effect calls
           // initializeProject() which makes 5+ blocking HTTP calls to verify the
-          // .automaker directory structure — this is needed for first-time opens
+          // .instabuild directory structure — this is needed for first-time opens
           // but redundant for returning users. Marking auto-open as done lets the
           // routing effect navigate to /board immediately without the detour.
           const restoredProject = useAppStore.getState().currentProject;

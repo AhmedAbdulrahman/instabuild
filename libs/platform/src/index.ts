@@ -5,7 +5,7 @@
 
 // Path utilities
 export {
-  getAutomakerDir,
+  getInstabuildDir,
   getFeaturesDir,
   getFeatureDir,
   getFeatureImagesDir,
@@ -25,7 +25,7 @@ export {
   getEventHistoryIndexPath,
   getEventPath,
   ensureEventHistoryDir,
-  ensureAutomakerDir,
+  ensureInstabuildDir,
   getGlobalSettingsPath,
   getCredentialsPath,
   getProjectSettingsPath,
@@ -222,6 +222,22 @@ export {
 
 // Terminal Theme Colors - Raw theme color data for all 40 themes
 export { terminalThemeColors, getTerminalThemeColors } from './terminal-theme-colors.js';
+
+// Legacy project data folder migration (migration code)
+export {
+  LEGACY_DATA_DIR_NAME,
+  DATA_DIR_NAME,
+  resolveProjectDataDir,
+  migrateProjectDataDir,
+  migrateLegacyDataDirForPath,
+  updateGitignoreForDataDir,
+  resetLegacyDataDirState,
+  type LegacyDataDirOutcome,
+  type ProjectDataDirResult,
+  type LegacyFsOps,
+  type LegacyMigrationLog,
+  type LegacyMigrationOptions,
+} from './legacy-data-dir.js';
 
 // Legacy env var fallback (migration code)
 export { readEnv, legacyEnvName } from './legacy-env.js';

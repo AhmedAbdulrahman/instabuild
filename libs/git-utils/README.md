@@ -193,7 +193,7 @@ index 0000000..0000000
 
 When scanning non-git directories, automatically excludes:
 
-- `node_modules`, `.git`, `.automaker`
+- `node_modules`, `.git`, `.instabuild`
 - Build outputs: `dist`, `build`, `out`, `tmp`, `.tmp`
 - Framework caches: `.next`, `.nuxt`, `.cache`, `coverage`
 - Language-specific: `__pycache__` (Python), `target` (Rust), `vendor` (Go/PHP), `.gradle` (Gradle), `.venv`/`venv` (Python)

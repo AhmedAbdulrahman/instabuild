@@ -134,7 +134,7 @@ export function ContextView() {
   // Get context directory path for user-added context files
   const getContextPath = useCallback(() => {
     if (!currentProject) return null;
-    return `${currentProject.path}/.automaker/context`;
+    return `${currentProject.path}/.instabuild/context`;
   }, [currentProject]);
 
   // Load context metadata
@@ -360,7 +360,7 @@ export function ContextView() {
       let imagePathForDescription: string | undefined;
 
       if (isImage) {
-        // For images: sanitize filename, store in .automaker/images
+        // For images: sanitize filename, store in .instabuild/images
         fileName = sanitizeFilename(file.name);
 
         // Read file as base64
@@ -376,7 +376,7 @@ export function ContextView() {
         // Determine mime type from original file
         const mimeType = file.type || 'image/png';
 
-        // Use saveImageToTemp to properly save as binary file in .automaker/images
+        // Use saveImageToTemp to properly save as binary file in .instabuild/images
         const saveResult = await api.saveImageToTemp?.(
           base64Data,
           fileName,

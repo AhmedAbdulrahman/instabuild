@@ -20,7 +20,7 @@ Instabuild directory structure utilities.
 
 ```typescript
 import {
-  getAutomakerDir,
+  getInstabuildDir,
   getFeaturesDir,
   getFeatureDir,
   getFeatureImagesDir,
@@ -30,23 +30,23 @@ import {
   getWorktreesDir,
   getAppSpecPath,
   getBranchTrackingPath,
-  ensureAutomakerDir,
+  ensureInstabuildDir,
 } from '@instabuild/platform';
 
-// Get Instabuild directory: /project/.automaker
-const automakerDir = getAutomakerDir('/project/path');
+// Get Instabuild directory: /project/.instabuild
+const instabuildDir = getInstabuildDir('/project/path');
 
-// Get features directory: /project/.automaker/features
+// Get features directory: /project/.instabuild/features
 const featuresDir = getFeaturesDir('/project/path');
 
-// Get specific feature directory: /project/.automaker/features/feature-id
+// Get specific feature directory: /project/.instabuild/features/feature-id
 const featureDir = getFeatureDir('/project/path', 'feature-id');
 
-// Get feature images: /project/.automaker/features/feature-id/images
+// Get feature images: /project/.instabuild/features/feature-id/images
 const imagesDir = getFeatureImagesDir('/project/path', 'feature-id');
 
-// Ensure .automaker directory exists
-await ensureAutomakerDir('/project/path');
+// Ensure .instabuild directory exists
+await ensureInstabuildDir('/project/path');
 ```
 
 ### Subprocess Management
@@ -117,7 +117,7 @@ const allowed = getAllowedPaths(); // array of all allowed paths
 ```typescript
 import {
   getFeatureDir,
-  ensureAutomakerDir,
+  ensureInstabuildDir,
   spawnJSONLProcess,
   validatePath,
 } from '@instabuild/platform';
@@ -127,7 +127,7 @@ async function executeFeature(projectPath: string, featureId: string) {
   const safePath = validatePath(projectPath);
 
   // Ensure Instabuild directory exists
-  await ensureAutomakerDir(safePath);
+  await ensureInstabuildDir(safePath);
 
   // Get feature directory
   const featureDir = getFeatureDir(safePath, featureId);
@@ -195,7 +195,7 @@ Instabuild uses the following directory structure:
 
 ```
 /project/
-├── .automaker/
+├── .instabuild/
 │   ├── features/          # Feature storage
 │   │   └── {featureId}/
 │   │       ├── feature.json

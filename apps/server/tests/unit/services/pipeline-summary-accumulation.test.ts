@@ -82,7 +82,7 @@ describe('Pipeline Summary Accumulation (Integration)', () => {
 
     manager = new FeatureStateManager(mockEvents, mockFeatureLoader);
 
-    (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/pipeline-feature-1');
+    (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/pipeline-feature-1');
   });
 
   describe('multi-step pipeline summary accumulation', () => {
@@ -108,7 +108,7 @@ describe('Pipeline Summary Accumulation (Integration)', () => {
 
       // --- Step 2: Code Review ---
       vi.clearAllMocks();
-      (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/pipeline-feature-1');
+      (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/pipeline-feature-1');
       (pipelineService.getStep as Mock).mockResolvedValue({ name: 'Code Review', id: 'step2' });
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...baseFeature, status: 'pipeline_step2', summary: step1Feature.summary },
@@ -126,7 +126,7 @@ describe('Pipeline Summary Accumulation (Integration)', () => {
 
       // --- Step 3: Testing ---
       vi.clearAllMocks();
-      (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/pipeline-feature-1');
+      (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/pipeline-feature-1');
       (pipelineService.getStep as Mock).mockResolvedValue({ name: 'Testing', id: 'step3' });
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...baseFeature, status: 'pipeline_step3', summary: step2Feature.summary },
@@ -191,7 +191,7 @@ describe('Pipeline Summary Accumulation (Integration)', () => {
 
       // Step 2 (with accumulated summary from step 1)
       vi.clearAllMocks();
-      (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/pipeline-feature-1');
+      (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/pipeline-feature-1');
       (pipelineService.getStep as Mock).mockResolvedValue({ name: 'Testing', id: 'step2' });
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: {
@@ -314,7 +314,7 @@ describe('Pipeline Summary Accumulation (Integration)', () => {
 
       for (const step of stepConfigs) {
         vi.clearAllMocks();
-        (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/pipeline-feature-1');
+        (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/pipeline-feature-1');
         (pipelineService.getStep as Mock).mockResolvedValue({
           name: step.name,
           id: step.status.replace('pipeline_', ''),
@@ -365,7 +365,7 @@ describe('Pipeline Summary Accumulation (Integration)', () => {
 
       // Step 2
       vi.clearAllMocks();
-      (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/pipeline-feature-1');
+      (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/pipeline-feature-1');
       (pipelineService.getStep as Mock).mockResolvedValue({ name: 'Testing', id: 'step2' });
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...baseFeature, status: 'pipeline_step2', summary: step1Summary },
@@ -416,7 +416,7 @@ describe('Pipeline Summary Accumulation (Integration)', () => {
 
       // Step 2
       vi.clearAllMocks();
-      (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/pipeline-feature-1');
+      (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/pipeline-feature-1');
       (pipelineService.getStep as Mock).mockResolvedValue({ name: 'Beta', id: 'step2' });
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...baseFeature, status: 'pipeline_step2', summary: step1Summary },

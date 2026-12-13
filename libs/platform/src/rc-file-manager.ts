@@ -1,5 +1,5 @@
 /**
- * RC File Manager - Manage shell configuration files in .automaker/terminal/
+ * RC File Manager - Manage shell configuration files in .instabuild/terminal/
  *
  * This module handles file I/O operations for generating and managing shell RC files,
  * including version checking and regeneration logic.
@@ -8,6 +8,7 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
+import { getInstabuildDir } from './paths.js';
 import type { ThemeMode } from '@instabuild/types';
 import {
   generateBashrc,
@@ -29,7 +30,7 @@ const RC_SIGNATURE_FILENAME = 'config.sha256';
  * Get the terminal directory path
  */
 export function getTerminalDir(projectPath: string): string {
-  return path.join(projectPath, '.automaker', 'terminal');
+  return path.join(getInstabuildDir(projectPath), 'terminal');
 }
 
 /**

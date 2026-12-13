@@ -28,7 +28,7 @@ export interface BranchNameRule {
   source: string;
 }
 
-/** Per-Project Branch Pattern settings, stored in `.automaker/settings.json` */
+/** Per-Project Branch Pattern settings, stored in `.instabuild/settings.json` */
 export interface BranchPatternSettings {
   /** Pattern with `{type}`, `{key}`, `{slug}` placeholders, e.g. `feat/{key}-{slug}` */
   pattern: string;

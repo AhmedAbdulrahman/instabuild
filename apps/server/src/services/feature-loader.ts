@@ -1,6 +1,6 @@
 /**
  * Feature Loader - Handles loading and managing features from individual feature folders
- * Each feature is stored in .automaker/features/{featureId}/feature.json
+ * Each feature is stored in .instabuild/features/{featureId}/feature.json
  */
 
 import path from 'path';
@@ -19,7 +19,7 @@ import {
   getFeatureDir,
   getFeatureImagesDir,
   getAppSpecPath,
-  ensureAutomakerDir,
+  ensureInstabuildDir,
 } from '@instabuild/platform';
 import { addImplementedFeature, type ImplementedFeature } from '../lib/xml-extractor.js';
 
@@ -376,8 +376,8 @@ export class FeatureLoader {
     const featureDir = this.getFeatureDir(projectPath, featureId);
     const featureJsonPath = this.getFeatureJsonPath(projectPath, featureId);
 
-    // Ensure automaker directory exists
-    await ensureAutomakerDir(projectPath);
+    // Ensure instabuild directory exists
+    await ensureInstabuildDir(projectPath);
 
     // Create feature directory
     await secureFs.mkdir(featureDir, { recursive: true });

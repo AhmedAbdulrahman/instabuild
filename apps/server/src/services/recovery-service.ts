@@ -15,7 +15,7 @@ import {
   getFeatureDir,
   getFeaturesDir,
   getExecutionStatePath,
-  ensureAutomakerDir,
+  ensureInstabuildDir,
 } from '@instabuild/platform';
 import * as secureFs from '../lib/secure-fs.js';
 import { getPromptCustomization } from '../lib/settings-helpers.js';
@@ -95,7 +95,7 @@ export class RecoveryService {
     maxConcurrency: number
   ): Promise<void> {
     try {
-      await ensureAutomakerDir(projectPath);
+      await ensureInstabuildDir(projectPath);
       const runningFeatureIds = this.concurrencyManager
         .getAllRunning()
         .filter((f) => f.projectPath === projectPath)
@@ -125,7 +125,7 @@ export class RecoveryService {
     maxConcurrency = DEFAULT_MAX_CONCURRENCY
   ): Promise<void> {
     try {
-      await ensureAutomakerDir(projectPath);
+      await ensureInstabuildDir(projectPath);
       const state: ExecutionState = {
         version: 1,
         autoLoopWasRunning,

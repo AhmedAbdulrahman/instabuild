@@ -86,7 +86,7 @@ vi.mock('@instabuild/platform', () => ({
   getFeatureDir: vi
     .fn()
     .mockImplementation(
-      (projectPath: string, featureId: string) => `${projectPath}/.automaker/features/${featureId}`
+      (projectPath: string, featureId: string) => `${projectPath}/.instabuild/features/${featureId}`
     ),
 }));
 
@@ -214,7 +214,7 @@ describe('PipelineOrchestrator', () => {
 
     // Re-setup platform mocks (clearAllMocks resets implementations)
     vi.mocked(getFeatureDir).mockImplementation(
-      (projectPath: string, featureId: string) => `${projectPath}/.automaker/features/${featureId}`
+      (projectPath: string, featureId: string) => `${projectPath}/.instabuild/features/${featureId}`
     );
 
     // Re-setup settings helpers mocks

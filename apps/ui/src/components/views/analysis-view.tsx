@@ -370,7 +370,7 @@ ${Object.entries(projectAnalysis.filesByExtension)
 `;
 
       // Write the spec file
-      const specPath = `${currentProject.path}/.automaker/app_spec.txt`;
+      const specPath = `${currentProject.path}/.instabuild/app_spec.txt`;
       const writeResult = await api.writeFile(specPath, specContent);
 
       if (writeResult.success) {
@@ -386,7 +386,7 @@ ${Object.entries(projectAnalysis.filesByExtension)
     }
   }, [currentProject, projectAnalysis]);
 
-  // Generate features from analysis and save to .automaker/features folder
+  // Generate features from analysis and save to .instabuild/features folder
   const generateFeatureList = useCallback(async () => {
     if (!currentProject || !projectAnalysis) return;
 

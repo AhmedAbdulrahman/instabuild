@@ -87,7 +87,7 @@ export function MemoryView() {
   // Get memory directory path
   const getMemoryPath = useCallback(() => {
     if (!currentProject) return null;
-    return `${currentProject.path}/.automaker/memory`;
+    return `${currentProject.path}/.instabuild/memory`;
   }, [currentProject]);
 
   // Load memory files

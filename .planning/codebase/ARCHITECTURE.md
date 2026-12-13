@@ -10,7 +10,7 @@
 
 - Event-driven communication via WebSocket between frontend and backend
 - Multi-provider AI model abstraction layer (Claude, Cursor, Codex, Gemini, OpenCode, Copilot)
-- Feature-centric workflow stored in `.automaker/` directories
+- Feature-centric workflow stored in `.instabuild/` directories
 - Isolated git worktree execution for each feature
 - State management through Zustand stores with API persistence
 
@@ -62,14 +62,14 @@
 
 1. User creates/updates feature via UI (`apps/ui/src/`)
 2. UI sends HTTP request to backend (`POST /api/features`)
-3. Server route handler invokes FeatureLoader to persist to `.automaker/features/{featureId}/`
+3. Server route handler invokes FeatureLoader to persist to `.instabuild/features/{featureId}/`
 4. When executing, AgentService loads feature, creates isolated git worktree via @instabuild/git-utils
 5. AgentService invokes ProviderFactory to get appropriate AI provider (Claude, Cursor, etc.)
 6. Provider executes with context from CLAUDE.md files via @instabuild/utils loadContextFiles()
 7. Server emits events via EventEmitter throughout execution
 8. Events stream to frontend via WebSocket
 9. UI updates stores and renders real-time progress
-10. Feature results persist back to `.automaker/features/` with generated agent-output.md
+10. Feature results persist back to `.instabuild/features/` with generated agent-output.md
 
 **State Management:**
 
@@ -102,7 +102,7 @@
 - Purpose: Represents a development task/story with rich metadata
 - Location: @instabuild/types → `libs/types/src/feature.ts`
 - Fields: id, title, description, status, images, tasks, priority, etc.
-- Stored: `.automaker/features/{featureId}/feature.json`
+- Stored: `.instabuild/features/{featureId}/feature.json`
 
 **Provider:**
 
@@ -130,7 +130,7 @@
 
 - Purpose: Configuration for global and per-project behavior
 - Location: @instabuild/types → `libs/types/src/settings.ts`
-- Stored: Global in `{DATA_DIR}/settings.json`, per-project in `.automaker/settings.json`
+- Stored: Global in `{DATA_DIR}/settings.json`, per-project in `.instabuild/settings.json`
 - Service: SettingsService in `apps/server/src/services/settings-service.ts`
 
 ## Entry Points

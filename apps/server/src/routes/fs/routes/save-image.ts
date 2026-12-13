@@ -1,5 +1,5 @@
 /**
- * POST /save-image endpoint - Save image to .automaker images directory
+ * POST /save-image endpoint - Save image to .instabuild images directory
  */
 
 import type { Request, Response } from 'express';

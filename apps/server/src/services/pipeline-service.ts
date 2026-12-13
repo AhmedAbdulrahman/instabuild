@@ -2,13 +2,13 @@
  * Pipeline Service - Handles reading/writing pipeline configuration
  *
  * Provides persistent storage for:
- * - Pipeline configuration ({projectPath}/.automaker/pipeline.json)
+ * - Pipeline configuration ({projectPath}/.instabuild/pipeline.json)
  */
 
 import path from 'path';
 import { createLogger } from '@instabuild/utils';
 import * as secureFs from '../lib/secure-fs.js';
-import { ensureAutomakerDir } from '@instabuild/platform';
+import { ensureInstabuildDir, getInstabuildDir } from '@instabuild/platform';
 import type { PipelineConfig, PipelineStep, FeatureStatusWithPipeline } from '@instabuild/types';
 
 const logger = createLogger('PipelineService');
@@ -67,7 +67,7 @@ function generateStepId(): string {
  * Get the pipeline config file path for a project
  */
 function getPipelineConfigPath(projectPath: string): string {
-  return path.join(projectPath, '.automaker', 'pipeline.json');
+  return path.join(getInstabuildDir(projectPath), 'pipeline.json');
 }
 
 /**
@@ -102,7 +102,7 @@ export class PipelineService {
    * @param config - Complete PipelineConfig to save
    */
   async savePipelineConfig(projectPath: string, config: PipelineConfig): Promise<void> {
-    await ensureAutomakerDir(projectPath);
+    await ensureInstabuildDir(projectPath);
     const configPath = getPipelineConfigPath(projectPath);
     await atomicWriteJson(configPath, config);
     logger.info(`Pipeline config saved for project: ${projectPath}`);

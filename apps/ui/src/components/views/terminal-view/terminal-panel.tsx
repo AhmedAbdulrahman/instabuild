@@ -1828,7 +1828,7 @@ export function TerminalPanel({
         if (!api.saveImageToTemp) {
           // Fallback path when Electron API is not available (browser mode)
           logger.warn('saveImageToTemp not available, returning fallback path');
-          return `.automaker/images/${Date.now()}_${filename}`;
+          return `.instabuild/images/${Date.now()}_${filename}`;
         }
 
         const projectPath = currentProject?.path;

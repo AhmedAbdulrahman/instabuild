@@ -7,13 +7,14 @@ import { CopilotProvider } from '../../../providers/copilot-provider.js';
 import { getErrorMessage, logError } from '../common.js';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import { getInstabuildDir } from '@instabuild/platform';
 
 const DISCONNECTED_MARKER_FILE = '.copilot-disconnected';
 
 async function isCopilotDisconnectedFromApp(): Promise<boolean> {
   try {
     const projectRoot = process.cwd();
-    const markerPath = path.join(projectRoot, '.automaker', DISCONNECTED_MARKER_FILE);
+    const markerPath = path.join(getInstabuildDir(projectRoot), DISCONNECTED_MARKER_FILE);
     await fs.access(markerPath);
     return true;
   } catch {

@@ -87,8 +87,8 @@ describe('FeatureStateManager', () => {
     manager = new FeatureStateManager(mockEvents, mockFeatureLoader);
 
     // Default mocks
-    (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/feature-123');
-    (getFeaturesDir as Mock).mockReturnValue('/project/.automaker/features');
+    (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/feature-123');
+    (getFeaturesDir as Mock).mockReturnValue('/project/.instabuild/features');
   });
 
   describe('loadFeature', () => {
@@ -100,7 +100,7 @@ describe('FeatureStateManager', () => {
       expect(feature).toEqual(mockFeature);
       expect(getFeatureDir).toHaveBeenCalledWith('/project', 'feature-123');
       expect(readJsonWithRecovery).toHaveBeenCalledWith(
-        normalizePath('/project/.automaker/features/feature-123/feature.json'),
+        normalizePath('/project/.instabuild/features/feature-123/feature.json'),
         null,
         expect.objectContaining({ autoRestore: true })
       );
@@ -996,7 +996,7 @@ describe('FeatureStateManager', () => {
 
       // Step 2: Testing (summary from step 1 exists)
       vi.clearAllMocks();
-      (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/feature-123');
+      (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/feature-123');
       (pipelineService.getStep as Mock).mockResolvedValue({ name: 'Testing', id: 'step2' });
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...mockFeature, status: 'pipeline_step2', summary: afterStep1.summary },
@@ -1009,7 +1009,7 @@ describe('FeatureStateManager', () => {
 
       // Step 3: Refinement (summaries from steps 1+2 exist)
       vi.clearAllMocks();
-      (getFeatureDir as Mock).mockReturnValue('/project/.automaker/features/feature-123');
+      (getFeatureDir as Mock).mockReturnValue('/project/.instabuild/features/feature-123');
       (pipelineService.getStep as Mock).mockResolvedValue({ name: 'Refinement', id: 'step3' });
       (readJsonWithRecovery as Mock).mockResolvedValue({
         data: { ...mockFeature, status: 'pipeline_step3', summary: afterStep2.summary },

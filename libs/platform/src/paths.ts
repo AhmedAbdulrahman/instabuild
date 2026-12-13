@@ -2,7 +2,7 @@
  * Instabuild Paths - Utilities for managing Instabuild data storage
  *
  * Provides functions to construct paths for:
- * - Project-level data stored in {projectPath}/.automaker/
+ * - Project-level data stored in {projectPath}/.instabuild/
  * - Global user data stored in app userData directory
  *
  * All returned paths are absolute and ready to use with fs module.
@@ -11,18 +11,21 @@
 
 import path from 'path';
 import * as secureFs from './secure-fs.js';
+import { resolveProjectDataDir } from './legacy-data-dir.js';
 
 /**
- * Get the automaker data directory root for a project
+ * Get the instabuild data directory root for a project
  *
- * All project-specific automaker data is stored under {projectPath}/.automaker/
- * This directory is created when needed via ensureAutomakerDir().
+ * All project-specific instabuild data is stored under {projectPath}/.instabuild/
+ * This directory is created when needed via ensureInstabuildDir().
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker
+ * @returns Absolute path to {projectPath}/.instabuild
  */
-export function getAutomakerDir(projectPath: string): string {
-  return path.join(projectPath, '.automaker');
+export function getInstabuildDir(projectPath: string): string {
+  // The first call for a Project moves a pre-rename data folder into place (see
+  // legacy-data-dir.ts). If that move failed, this is the old folder, so nothing is lost.
+  return resolveProjectDataDir(projectPath).dir;
 }
 
 /**
@@ -31,10 +34,10 @@ export function getAutomakerDir(projectPath: string): string {
  * Contains subdirectories for each feature, keyed by featureId.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/features
+ * @returns Absolute path to {projectPath}/.instabuild/features
  */
 export function getFeaturesDir(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'features');
+  return path.join(getInstabuildDir(projectPath), 'features');
 }
 
 /**
@@ -44,7 +47,7 @@ export function getFeaturesDir(projectPath: string): string {
  *
  * @param projectPath - Absolute path to project directory
  * @param featureId - Feature identifier
- * @returns Absolute path to {projectPath}/.automaker/features/{featureId}
+ * @returns Absolute path to {projectPath}/.instabuild/features/{featureId}
  */
 export function getFeatureDir(projectPath: string, featureId: string): string {
   return path.join(getFeaturesDir(projectPath), featureId);
@@ -57,7 +60,7 @@ export function getFeatureDir(projectPath: string, featureId: string): string {
  *
  * @param projectPath - Absolute path to project directory
  * @param featureId - Feature identifier
- * @returns Absolute path to {projectPath}/.automaker/features/{featureId}/images
+ * @returns Absolute path to {projectPath}/.instabuild/features/{featureId}/images
  */
 export function getFeatureImagesDir(projectPath: string, featureId: string): string {
   return path.join(getFeatureDir(projectPath, featureId), 'images');
@@ -69,10 +72,10 @@ export function getFeatureImagesDir(projectPath: string, featureId: string): str
  * Contains board-related data like background images and customization files.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/board
+ * @returns Absolute path to {projectPath}/.instabuild/board
  */
 export function getBoardDir(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'board');
+  return path.join(getInstabuildDir(projectPath), 'board');
 }
 
 /**
@@ -81,10 +84,10 @@ export function getBoardDir(projectPath: string): string {
  * Stores project-level images like background images or shared assets.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/images
+ * @returns Absolute path to {projectPath}/.instabuild/images
  */
 export function getImagesDir(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'images');
+  return path.join(getInstabuildDir(projectPath), 'images');
 }
 
 /**
@@ -93,10 +96,10 @@ export function getImagesDir(projectPath: string): string {
  * Stores user-uploaded context files for reference during generation.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/context
+ * @returns Absolute path to {projectPath}/.instabuild/context
  */
 export function getContextDir(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'context');
+  return path.join(getInstabuildDir(projectPath), 'context');
 }
 
 /**
@@ -105,10 +108,10 @@ export function getContextDir(projectPath: string): string {
  * Stores information about git worktrees associated with the project.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/worktrees
+ * @returns Absolute path to {projectPath}/.instabuild/worktrees
  */
 export function getWorktreesDir(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'worktrees');
+  return path.join(getInstabuildDir(projectPath), 'worktrees');
 }
 
 /**
@@ -117,10 +120,10 @@ export function getWorktreesDir(projectPath: string): string {
  * Stores GitHub issue validation results, organized by issue number.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/validations
+ * @returns Absolute path to {projectPath}/.instabuild/validations
  */
 export function getValidationsDir(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'validations');
+  return path.join(getInstabuildDir(projectPath), 'validations');
 }
 
 /**
@@ -130,7 +133,7 @@ export function getValidationsDir(projectPath: string): string {
  *
  * @param projectPath - Absolute path to project directory
  * @param issueNumber - GitHub issue number
- * @returns Absolute path to {projectPath}/.automaker/validations/{issueNumber}
+ * @returns Absolute path to {projectPath}/.instabuild/validations/{issueNumber}
  */
 export function getValidationDir(projectPath: string, issueNumber: number): string {
   return path.join(getValidationsDir(projectPath), String(issueNumber));
@@ -143,7 +146,7 @@ export function getValidationDir(projectPath: string, issueNumber: number): stri
  *
  * @param projectPath - Absolute path to project directory
  * @param issueNumber - GitHub issue number
- * @returns Absolute path to {projectPath}/.automaker/validations/{issueNumber}/validation.json
+ * @returns Absolute path to {projectPath}/.instabuild/validations/{issueNumber}/validation.json
  */
 export function getValidationPath(projectPath: string, issueNumber: number): string {
   return path.join(getValidationDir(projectPath, issueNumber), 'validation.json');
@@ -155,10 +158,10 @@ export function getValidationPath(projectPath: string, issueNumber: number): str
  * Stores the application specification document used for generation.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/app_spec.txt
+ * @returns Absolute path to {projectPath}/.instabuild/app_spec.txt
  */
 export function getAppSpecPath(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'app_spec.txt');
+  return path.join(getInstabuildDir(projectPath), 'app_spec.txt');
 }
 
 /**
@@ -167,10 +170,10 @@ export function getAppSpecPath(projectPath: string): string {
  * Stores project-level notifications for feature status changes and operation completions.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/notifications.json
+ * @returns Absolute path to {projectPath}/.instabuild/notifications.json
  */
 export function getNotificationsPath(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'notifications.json');
+  return path.join(getInstabuildDir(projectPath), 'notifications.json');
 }
 
 /**
@@ -179,10 +182,10 @@ export function getNotificationsPath(projectPath: string): string {
  * Stores JSON metadata about active git branches and worktrees.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/active-branches.json
+ * @returns Absolute path to {projectPath}/.instabuild/active-branches.json
  */
 export function getBranchTrackingPath(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'active-branches.json');
+  return path.join(getInstabuildDir(projectPath), 'active-branches.json');
 }
 
 /**
@@ -192,25 +195,25 @@ export function getBranchTrackingPath(projectPath: string): string {
  * Tracks which features were running and auto-loop configuration.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/execution-state.json
+ * @returns Absolute path to {projectPath}/.instabuild/execution-state.json
  */
 export function getExecutionStatePath(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'execution-state.json');
+  return path.join(getInstabuildDir(projectPath), 'execution-state.json');
 }
 
 /**
- * Create the automaker directory structure for a project if it doesn't exist
+ * Create the instabuild directory structure for a project if it doesn't exist
  *
- * Creates {projectPath}/.automaker with all subdirectories recursively.
+ * Creates {projectPath}/.instabuild with all subdirectories recursively.
  * Safe to call multiple times - uses recursive: true.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Promise resolving to the created automaker directory path
+ * @returns Promise resolving to the created instabuild directory path
  */
-export async function ensureAutomakerDir(projectPath: string): Promise<string> {
-  const automakerDir = getAutomakerDir(projectPath);
-  await secureFs.mkdir(automakerDir, { recursive: true });
-  return automakerDir;
+export async function ensureInstabuildDir(projectPath: string): Promise<string> {
+  const instabuildDir = getInstabuildDir(projectPath);
+  await secureFs.mkdir(instabuildDir, { recursive: true });
+  return instabuildDir;
 }
 
 // ============================================================================
@@ -223,10 +226,10 @@ export async function ensureAutomakerDir(projectPath: string): Promise<string> {
  * Contains ideas, sessions, and drafts for brainstorming.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/ideation
+ * @returns Absolute path to {projectPath}/.instabuild/ideation
  */
 export function getIdeationDir(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'ideation');
+  return path.join(getInstabuildDir(projectPath), 'ideation');
 }
 
 /**
@@ -235,7 +238,7 @@ export function getIdeationDir(projectPath: string): string {
  * Contains subdirectories for each idea, keyed by ideaId.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/ideation/ideas
+ * @returns Absolute path to {projectPath}/.instabuild/ideation/ideas
  */
 export function getIdeasDir(projectPath: string): string {
   return path.join(getIdeationDir(projectPath), 'ideas');
@@ -248,7 +251,7 @@ export function getIdeasDir(projectPath: string): string {
  *
  * @param projectPath - Absolute path to project directory
  * @param ideaId - Idea identifier
- * @returns Absolute path to {projectPath}/.automaker/ideation/ideas/{ideaId}
+ * @returns Absolute path to {projectPath}/.instabuild/ideation/ideas/{ideaId}
  */
 export function getIdeaDir(projectPath: string, ideaId: string): string {
   return path.join(getIdeasDir(projectPath), ideaId);
@@ -261,7 +264,7 @@ export function getIdeaDir(projectPath: string, ideaId: string): string {
  *
  * @param projectPath - Absolute path to project directory
  * @param ideaId - Idea identifier
- * @returns Absolute path to {projectPath}/.automaker/ideation/ideas/{ideaId}/idea.json
+ * @returns Absolute path to {projectPath}/.instabuild/ideation/ideas/{ideaId}/idea.json
  */
 export function getIdeaPath(projectPath: string, ideaId: string): string {
   return path.join(getIdeaDir(projectPath, ideaId), 'idea.json');
@@ -274,7 +277,7 @@ export function getIdeaPath(projectPath: string, ideaId: string): string {
  *
  * @param projectPath - Absolute path to project directory
  * @param ideaId - Idea identifier
- * @returns Absolute path to {projectPath}/.automaker/ideation/ideas/{ideaId}/attachments
+ * @returns Absolute path to {projectPath}/.instabuild/ideation/ideas/{ideaId}/attachments
  */
 export function getIdeaAttachmentsDir(projectPath: string, ideaId: string): string {
   return path.join(getIdeaDir(projectPath, ideaId), 'attachments');
@@ -286,7 +289,7 @@ export function getIdeaAttachmentsDir(projectPath: string, ideaId: string): stri
  * Contains conversation history for ideation sessions.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/ideation/sessions
+ * @returns Absolute path to {projectPath}/.instabuild/ideation/sessions
  */
 export function getIdeationSessionsDir(projectPath: string): string {
   return path.join(getIdeationDir(projectPath), 'sessions');
@@ -299,7 +302,7 @@ export function getIdeationSessionsDir(projectPath: string): string {
  *
  * @param projectPath - Absolute path to project directory
  * @param sessionId - Session identifier
- * @returns Absolute path to {projectPath}/.automaker/ideation/sessions/{sessionId}.json
+ * @returns Absolute path to {projectPath}/.instabuild/ideation/sessions/{sessionId}.json
  */
 export function getIdeationSessionPath(projectPath: string, sessionId: string): string {
   return path.join(getIdeationSessionsDir(projectPath), `${sessionId}.json`);
@@ -311,7 +314,7 @@ export function getIdeationSessionPath(projectPath: string, sessionId: string): 
  * Stores unsaved conversation drafts.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/ideation/drafts
+ * @returns Absolute path to {projectPath}/.instabuild/ideation/drafts
  */
 export function getIdeationDraftsDir(projectPath: string): string {
   return path.join(getIdeationDir(projectPath), 'drafts');
@@ -323,7 +326,7 @@ export function getIdeationDraftsDir(projectPath: string): string {
  * Stores the cached project analysis result.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/ideation/analysis.json
+ * @returns Absolute path to {projectPath}/.instabuild/ideation/analysis.json
  */
 export function getIdeationAnalysisPath(projectPath: string): string {
   return path.join(getIdeationDir(projectPath), 'analysis.json');
@@ -332,7 +335,7 @@ export function getIdeationAnalysisPath(projectPath: string): string {
 /**
  * Create the ideation directory structure for a project if it doesn't exist
  *
- * Creates {projectPath}/.automaker/ideation with all subdirectories.
+ * Creates {projectPath}/.instabuild/ideation with all subdirectories.
  * Safe to call multiple times - uses recursive: true.
  *
  * @param projectPath - Absolute path to project directory
@@ -357,10 +360,10 @@ export async function ensureIdeationDir(projectPath: string): Promise<string> {
  * Contains stored event records for debugging and replay.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/events
+ * @returns Absolute path to {projectPath}/.instabuild/events
  */
 export function getEventHistoryDir(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'events');
+  return path.join(getInstabuildDir(projectPath), 'events');
 }
 
 /**
@@ -369,7 +372,7 @@ export function getEventHistoryDir(projectPath: string): string {
  * Stores an index of all events for quick listing without scanning directory.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/events/index.json
+ * @returns Absolute path to {projectPath}/.instabuild/events/index.json
  */
 export function getEventHistoryIndexPath(projectPath: string): string {
   return path.join(getEventHistoryDir(projectPath), 'index.json');
@@ -380,7 +383,7 @@ export function getEventHistoryIndexPath(projectPath: string): string {
  *
  * @param projectPath - Absolute path to project directory
  * @param eventId - Event identifier
- * @returns Absolute path to {projectPath}/.automaker/events/{eventId}.json
+ * @returns Absolute path to {projectPath}/.instabuild/events/{eventId}.json
  */
 export function getEventPath(projectPath: string, eventId: string): string {
   return path.join(getEventHistoryDir(projectPath), `${eventId}.json`);
@@ -437,13 +440,13 @@ export function getCredentialsPath(dataDir: string): string {
  * Get the project settings file path
  *
  * Stores project-specific settings that override global settings.
- * Located within the project's .automaker directory.
+ * Located within the project's .instabuild directory.
  *
  * @param projectPath - Absolute path to project directory
- * @returns Absolute path to {projectPath}/.automaker/settings.json
+ * @returns Absolute path to {projectPath}/.instabuild/settings.json
  */
 export function getProjectSettingsPath(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), 'settings.json');
+  return path.join(getInstabuildDir(projectPath), 'settings.json');
 }
 
 /**

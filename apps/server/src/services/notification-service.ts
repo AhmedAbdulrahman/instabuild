@@ -2,7 +2,7 @@
  * Notification Service - Handles reading/writing notifications to JSON files
  *
  * Provides persistent storage for project-level notifications in
- * {projectPath}/.automaker/notifications.json
+ * {projectPath}/.instabuild/notifications.json
  *
  * Notifications alert users when:
  * - Features reach specific statuses (needs_review, verified)
@@ -11,7 +11,7 @@
 
 import { createLogger } from '@instabuild/utils';
 import * as secureFs from '../lib/secure-fs.js';
-import { getNotificationsPath, ensureAutomakerDir } from '@instabuild/platform';
+import { getNotificationsPath, ensureInstabuildDir } from '@instabuild/platform';
 import type { Notification, NotificationsFile, NotificationType } from '@instabuild/types';
 import { DEFAULT_NOTIFICATIONS_FILE } from '@instabuild/types';
 import type { EventEmitter } from '../lib/events.js';
@@ -121,8 +121,8 @@ export class NotificationService {
   async createNotification(input: CreateNotificationInput): Promise<Notification> {
     const { projectPath, type, title, message, featureId } = input;
 
-    // Ensure automaker directory exists
-    await ensureAutomakerDir(projectPath);
+    // Ensure instabuild directory exists
+    await ensureInstabuildDir(projectPath);
 
     const notificationsPath = getNotificationsPath(projectPath);
     const file = await readJsonFile<NotificationsFile>(

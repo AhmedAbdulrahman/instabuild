@@ -9,6 +9,7 @@ import * as fs from 'fs/promises';
 import * as path from 'path';
 import { createLogger } from '@instabuild/utils';
 import { COPILOT_DISCONNECTED_MARKER_FILE } from '../routes/setup/common.js';
+import { getInstabuildDir } from '@instabuild/platform';
 
 const logger = createLogger('CopilotConnectionService');
 
@@ -17,8 +18,8 @@ const logger = createLogger('CopilotConnectionService');
  */
 function getMarkerPath(projectRoot?: string): string {
   const root = projectRoot || process.cwd();
-  const automakerDir = path.join(root, '.automaker');
-  return path.join(automakerDir, COPILOT_DISCONNECTED_MARKER_FILE);
+  const instabuildDir = getInstabuildDir(root);
+  return path.join(instabuildDir, COPILOT_DISCONNECTED_MARKER_FILE);
 }
 
 /**
@@ -51,11 +52,11 @@ export async function connectCopilot(projectRoot?: string): Promise<void> {
  */
 export async function disconnectCopilot(projectRoot?: string): Promise<void> {
   const root = projectRoot || process.cwd();
-  const automakerDir = path.join(root, '.automaker');
-  const markerPath = path.join(automakerDir, COPILOT_DISCONNECTED_MARKER_FILE);
+  const instabuildDir = getInstabuildDir(root);
+  const markerPath = path.join(instabuildDir, COPILOT_DISCONNECTED_MARKER_FILE);
 
-  // Ensure .automaker directory exists
-  await fs.mkdir(automakerDir, { recursive: true });
+  // Ensure .instabuild directory exists
+  await fs.mkdir(instabuildDir, { recursive: true });
 
   // Create the disconnection marker
   await fs.writeFile(markerPath, 'Copilot CLI disconnected from app');

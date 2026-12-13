@@ -24,7 +24,11 @@ import type {
 import { validateBareModelId } from '@instabuild/types';
 import { GEMINI_MODEL_MAP, type GeminiAuthStatus } from '@instabuild/types';
 import { createLogger, isAbortError } from '@instabuild/utils';
-import { spawnJSONLProcess, type SubprocessOptions } from '@instabuild/platform';
+import {
+  spawnJSONLProcess,
+  LEGACY_DATA_DIR_NAME,
+  type SubprocessOptions,
+} from '@instabuild/platform';
 import { normalizeTodos } from './tool-normalization.js';
 
 // Create logger for this module
@@ -646,7 +650,8 @@ export class GeminiProvider extends CliProvider {
       '.next',
       '.nuxt',
       'coverage',
-      '.automaker',
+      '.instabuild',
+      LEGACY_DATA_DIR_NAME,
       '.worktrees',
       '.vscode',
       '.idea',

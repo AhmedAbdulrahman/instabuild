@@ -96,7 +96,7 @@ export async function generateFeaturesFromSpec(
   logger.debug('projectPath:', projectPath);
   logger.debug('maxFeatures:', featureCount);
 
-  // Read existing spec from .automaker directory
+  // Read existing spec from .instabuild directory
   const specPath = getAppSpecPath(projectPath);
   let spec: string;
 

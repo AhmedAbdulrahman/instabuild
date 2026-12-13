@@ -279,7 +279,7 @@ export function DashboardView() {
       }
 
       await api.writeFile(
-        `${projectPath}/.automaker/app_spec.txt`,
+        `${projectPath}/.instabuild/app_spec.txt`,
         `<project_specification>
   <project_name>${projectName}</project_name>
 
@@ -360,7 +360,7 @@ export function DashboardView() {
       }
 
       await api.writeFile(
-        `${projectPath}/.automaker/app_spec.txt`,
+        `${projectPath}/.instabuild/app_spec.txt`,
         `<project_specification>
   <project_name>${projectName}</project_name>
 
@@ -437,7 +437,7 @@ export function DashboardView() {
       }
 
       await api.writeFile(
-        `${projectPath}/.automaker/app_spec.txt`,
+        `${projectPath}/.instabuild/app_spec.txt`,
         `<project_specification>
   <project_name>${projectName}</project_name>
 

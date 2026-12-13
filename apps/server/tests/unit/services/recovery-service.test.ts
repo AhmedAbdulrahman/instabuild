@@ -34,10 +34,10 @@ vi.mock('@instabuild/utils', () => ({
 
 vi.mock('@instabuild/platform', () => ({
   getFeatureDir: (projectPath: string, featureId: string) =>
-    `${projectPath}/.automaker/features/${featureId}`,
-  getFeaturesDir: (projectPath: string) => `${projectPath}/.automaker/features`,
-  getExecutionStatePath: (projectPath: string) => `${projectPath}/.automaker/execution-state.json`,
-  ensureAutomakerDir: vi.fn().mockResolvedValue(undefined),
+    `${projectPath}/.instabuild/features/${featureId}`,
+  getFeaturesDir: (projectPath: string) => `${projectPath}/.instabuild/features`,
+  getExecutionStatePath: (projectPath: string) => `${projectPath}/.instabuild/execution-state.json`,
+  ensureInstabuildDir: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('@/lib/secure-fs.js', () => ({
@@ -172,7 +172,7 @@ describe('recovery-service.ts', () => {
       await service.saveExecutionStateForProject('/test/project', 'feature-branch', 3);
 
       expect(secureFs.writeFile).toHaveBeenCalledWith(
-        '/test/project/.automaker/execution-state.json',
+        '/test/project/.instabuild/execution-state.json',
         expect.any(String),
         'utf-8'
       );
@@ -269,7 +269,9 @@ describe('recovery-service.ts', () => {
     it('removes execution state file', async () => {
       await service.clearExecutionState('/test/project');
 
-      expect(secureFs.unlink).toHaveBeenCalledWith('/test/project/.automaker/execution-state.json');
+      expect(secureFs.unlink).toHaveBeenCalledWith(
+        '/test/project/.instabuild/execution-state.json'
+      );
     });
 
     it('does not throw on ENOENT error', async () => {
@@ -295,7 +297,7 @@ describe('recovery-service.ts', () => {
 
       expect(result).toBe(true);
       expect(secureFs.access).toHaveBeenCalledWith(
-        normalizePath('/test/project/.automaker/features/feature-1/agent-output.md')
+        normalizePath('/test/project/.instabuild/features/feature-1/agent-output.md')
       );
     });
 
@@ -636,7 +638,9 @@ describe('recovery-service.ts', () => {
       await service.resumeInterruptedFeatures('/test/project');
 
       // Should clear execution state after resuming
-      expect(secureFs.unlink).toHaveBeenCalledWith('/test/project/.automaker/execution-state.json');
+      expect(secureFs.unlink).toHaveBeenCalledWith(
+        '/test/project/.instabuild/execution-state.json'
+      );
     });
 
     it('distinguishes features with/without context', async () => {

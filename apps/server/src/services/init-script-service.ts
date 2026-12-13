@@ -1,14 +1,19 @@
 /**
  * Init Script Service - Executes worktree initialization scripts
  *
- * Runs the .automaker/worktree-init.sh script after worktree creation.
+ * Runs the .instabuild/worktree-init.sh script after worktree creation.
  * Uses Git Bash on Windows for cross-platform shell script compatibility.
  */
 
 import { spawn } from 'child_process';
 import path from 'path';
 import { createLogger } from '@instabuild/utils';
-import { systemPathExists, getShellPaths, findGitBashPath } from '@instabuild/platform';
+import {
+  systemPathExists,
+  getShellPaths,
+  findGitBashPath,
+  getInstabuildDir,
+} from '@instabuild/platform';
 import { findCommand } from '../lib/cli-detection.js';
 import type { EventEmitter } from '../lib/events.js';
 import { readWorktreeMetadata, writeWorktreeMetadata } from '../lib/worktree-metadata.js';
@@ -45,7 +50,7 @@ export class InitScriptService {
    * Get the path to the init script for a project
    */
   getInitScriptPath(projectPath: string): string {
-    return path.join(projectPath, '.automaker', 'worktree-init.sh');
+    return path.join(getInstabuildDir(projectPath), 'worktree-init.sh');
   }
 
   /**

@@ -3,7 +3,7 @@
  *
  * This component provides UI for enabling custom terminal prompts that automatically
  * sync with Instabuild's 40 themes. It's an opt-in feature that generates shell configs
- * in .automaker/terminal/ without modifying user's existing RC files.
+ * in .instabuild/terminal/ without modifying user's existing RC files.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -148,7 +148,7 @@ export function TerminalConfigSection() {
             {
               description: enabled
                 ? 'New terminals will use custom prompts'
-                : '.automaker/terminal/ will be cleaned up',
+                : '.instabuild/terminal/ will be cleaned up',
             }
           );
         },
@@ -297,7 +297,7 @@ export function TerminalConfigSection() {
         </div>
         <p className="text-sm text-muted-foreground/80 ml-12">
           Generate custom shell prompts that automatically sync with your app theme. Opt-in feature
-          that creates configs in .automaker/terminal/ without modifying your existing RC files.
+          that creates configs in .instabuild/terminal/ without modifying your existing RC files.
         </p>
       </div>
 
@@ -307,7 +307,7 @@ export function TerminalConfigSection() {
           <div className="space-y-1">
             <Label className="text-foreground font-medium">Enable Custom Configurations</Label>
             <p className="text-xs text-muted-foreground">
-              Create theme-synced shell configs in .automaker/terminal/
+              Create theme-synced shell configs in .instabuild/terminal/
             </p>
           </div>
           <Switch checked={terminalConfig.enabled} onCheckedChange={handleToggleEnabled} />
@@ -648,7 +648,7 @@ export function TerminalConfigSection() {
       >
         <div className="space-y-3 text-sm text-muted-foreground">
           <ul className="list-disc space-y-1 pl-5">
-            <li>Creates shell config files in `.automaker/terminal/`</li>
+            <li>Creates shell config files in `.instabuild/terminal/`</li>
             <li>Applies prompts and colors that match your app theme</li>
             <li>Leaves your existing `~/.bashrc` and `~/.zshrc` untouched</li>
           </ul>

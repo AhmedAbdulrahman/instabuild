@@ -116,7 +116,7 @@ export interface IssueSource<TRaw = unknown> {
   listIssues(ctx: IssueSourceContext): Promise<Issue<TRaw>[]>;
 }
 
-/** Per-Project Jira settings (stored in .automaker/settings.json; no secrets here) */
+/** Per-Project Jira settings (stored in .instabuild/settings.json; no secrets here) */
 export interface JiraProjectSettings {
   /** Jira Cloud site, e.g. `https://your-team.atlassian.net` */
   siteUrl: string;

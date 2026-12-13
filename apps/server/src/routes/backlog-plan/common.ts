@@ -3,7 +3,7 @@
  */
 
 import { createLogger } from '@instabuild/utils';
-import { ensureAutomakerDir, getAutomakerDir } from '@instabuild/platform';
+import { ensureInstabuildDir, getInstabuildDir } from '@instabuild/platform';
 import * as secureFs from '../../lib/secure-fs.js';
 import path from 'path';
 import type { BacklogPlanResult } from '@instabuild/types';
@@ -64,11 +64,11 @@ export function getRunningDetails(): {
 }
 
 function getBacklogPlanPath(projectPath: string): string {
-  return path.join(getAutomakerDir(projectPath), BACKLOG_PLAN_FILENAME);
+  return path.join(getInstabuildDir(projectPath), BACKLOG_PLAN_FILENAME);
 }
 
 export async function saveBacklogPlan(projectPath: string, plan: StoredBacklogPlan): Promise<void> {
-  await ensureAutomakerDir(projectPath);
+  await ensureInstabuildDir(projectPath);
   const filePath = getBacklogPlanPath(projectPath);
   await secureFs.writeFile(filePath, JSON.stringify(plan, null, 2), 'utf-8');
 }

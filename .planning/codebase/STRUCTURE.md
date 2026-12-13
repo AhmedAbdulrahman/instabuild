@@ -84,7 +84,7 @@ automaker/
 │   │
 │   └── tsconfig.base.json       # Base TypeScript config for all packages
 │
-├── .automaker/                  # Project data directory (created by app)
+├── .instabuild/                  # Project data directory (created by app)
 │   ├── features/                # Feature storage
 │   │   └── {featureId}/
 │   │       ├── feature.json     # Feature metadata and content
@@ -309,7 +309,7 @@ automaker/
 - Generated: Yes
 - Committed: No (.gitignore)
 
-**.automaker/features/{featureId}/:**
+**.instabuild/features/{featureId}/:**
 
 - Purpose: Per-feature persistent storage
 - Structure: feature.json, agent-output.md, images/

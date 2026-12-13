@@ -7,7 +7,7 @@ import { useAppStore } from '@/store/app-store';
 import { useNotificationsStore } from '@/store/notifications-store';
 import { useKeyboardShortcuts, useKeyboardShortcutsConfig } from '@/hooks/use-keyboard-shortcuts';
 import { getElectronAPI } from '@/lib/electron';
-import { initializeProject, hasAppSpec, hasAutomakerDir } from '@/lib/project-init';
+import { initializeProject, hasAppSpec, hasInstabuildDir } from '@/lib/project-init';
 import { toast } from 'sonner';
 import { useIsCompact } from '@/hooks/use-media-query';
 import type { Project } from '@/lib/electron';
@@ -216,7 +216,7 @@ export function Sidebar() {
       const name = path.split(/[/\\]/).filter(Boolean).pop() || 'Untitled Project';
 
       try {
-        const hadAutomakerDir = await hasAutomakerDir(path);
+        const hadInstabuildDir = await hasInstabuildDir(path);
         const initResult = await initializeProject(path);
 
         if (!initResult.success) {
@@ -229,7 +229,7 @@ export function Sidebar() {
         upsertAndSetCurrentProject(path, name);
         const specExists = await hasAppSpec(path);
 
-        if (!hadAutomakerDir && !specExists) {
+        if (!hadInstabuildDir && !specExists) {
           setSetupProjectPath(path);
           setShowSetupDialog(true);
           toast.success('Project opened', {
@@ -237,7 +237,7 @@ export function Sidebar() {
           });
         } else if (initResult.createdFiles && initResult.createdFiles.length > 0) {
           toast.success(initResult.isNewProject ? 'Project initialized' : 'Project updated', {
-            description: `Set up ${initResult.createdFiles.length} file(s) in .automaker`,
+            description: `Set up ${initResult.createdFiles.length} file(s) in .instabuild`,
           });
         } else {
           toast.success('Project opened', {
@@ -283,7 +283,7 @@ export function Sidebar() {
 
   const switchProjectSafely = useCallback(
     async (targetProject: Project) => {
-      // Ensure .automaker directory structure exists before switching
+      // Ensure .instabuild directory structure exists before switching
       const initResult = await initializeProject(targetProject.path);
       if (!initResult.success) {
         logger.error('Failed to initialize project during switch:', initResult.error);
